@@ -13,10 +13,13 @@ use Symfony\Component\DomCrawler\Field\FileFormField;
 use Symfony\Component\DomCrawler\Form;
 
 use function array_unique;
+use function dirname;
+use function file_get_contents;
 use function file_put_contents;
 use function is_dir;
 use function json_decode;
 use function mkdir;
+use function strpos;
 use function sys_get_temp_dir;
 use function tempnam;
 
@@ -318,6 +321,17 @@ final class PagesTest extends WebTestCase
             $this->login($person);
             $this->browser->request('GET', '/artifacts/admin');
             self::assertSame($status, $this->code(), $person);
+        }
+    }
+
+    #[Test]
+    public function theKitsScriptComesBeforeTheHeadOfTheLayout(): void
+    {
+        foreach (['list', 'publish', 'view', 'window'] as $template) {
+            $source = (string) file_get_contents(dirname(__DIR__, 3) . '/src/Resources/views/' . $template . '.html.twig');
+            $assets = strpos($source, "include('@NowoArtifactKitBundle/_assets.html.twig')");
+            self::assertIsInt($assets, $template);
+            self::assertGreaterThan($assets, strpos($source, '{{ parent() }}'), $template);
         }
     }
 

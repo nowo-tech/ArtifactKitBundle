@@ -4,7 +4,7 @@
 -#}
 {% extends '@NowoUiKitBundle/page/list.html.twig' %}
 
-{% block nowo_ui_head %}{{ parent() }}{{ include('@NowoArtifactKitBundle/_assets.html.twig') }}{% endblock %}
+{% block nowo_ui_head %}{{ include('@NowoArtifactKitBundle/_assets.html.twig') }}{{ parent() }}{% endblock %}
 
 {% block nowo_ui_list_row %}
     <td class="{{ nowo_ui_class('table_cell', page.bundle) }}" data-label="{{ 'artifact_kit.column.title'|trans({}, 'NowoArtifactKitBundle') }}" data-nowo-ui-phone="primary">

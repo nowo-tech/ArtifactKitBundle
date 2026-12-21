@@ -12,6 +12,7 @@ import {
   serviceWorkerHint,
   setFrameSource,
   stopFrameMessages,
+  watchFields,
 } from './artifact-kit-lib';
 
 function region(mode = 'src', extra = ''): HTMLElement {
@@ -80,6 +81,59 @@ describe('isTextField / findTextField', () => {
     expect(findTextField(document, r)).toBeNull();
     document.body.insertAdjacentHTML('beforeend', '<textarea id="out"></textarea>');
     expect(findTextField(document, r)?.id).toBe('out');
+  });
+});
+
+describe('fields the browser shows as text, and shadow roots (audit ZOI-L3)', () => {
+  function component(parent: Element, html: string, mode: ShadowRootMode = 'open'): ShadowRoot {
+    const host = document.createElement('div');
+    parent.append(host);
+    const root = host.attachShadow({ mode });
+    root.innerHTML = html;
+
+    return root;
+  }
+
+  it('an unknown type is a text field', () => {
+    document.body.innerHTML = '<input id="a" type="foo"><input id="b" type="range">';
+    expect(isTextField(document.getElementById('a') as Element)).toBe(true);
+    expect(isTextField(document.getElementById('b') as Element)).toBe(false);
+  });
+
+  it('finds a field in open shadow roots, nested ones too, never in the region', () => {
+    const r = region();
+    component(r, '<input>');
+    component(document.body, '<input type="checkbox">');
+    expect(findTextField(document, r)).toBeNull();
+    const outer = component(document.body, '<section></section>');
+    component(outer.querySelector('section') as Element, '<input id="deep">');
+    expect(findTextField(document, r)?.id).toBe('deep');
+  });
+
+  it('locks the frame when a field appears in a shadow root later', async () => {
+    const r = region();
+    const root = component(document.body, '<p></p>');
+    const warn = vi.fn();
+    watchFields(document, r, guardFocus(r, document, warn));
+    root.append(document.createElement('textarea'));
+    await vi.waitFor(() => expect(warn).toHaveBeenCalledTimes(1));
+    root.replaceChildren();
+    const enter = r.querySelector('[data-nowo-artifact-kit-enter]') as HTMLButtonElement;
+    await vi.waitFor(() => expect(enter.disabled).toBe(false));
+    // A component added later is watched too.
+    const later = component(document.body, '');
+    await new Promise((done) => setTimeout(done, 0));
+    later.append(document.createElement('select'));
+    await vi.waitFor(() => expect(enter.disabled).toBe(true));
+  });
+
+  it('looks again before it releases the frame', () => {
+    const host = '<div id="host"></div>';
+    const r = region('src', host);
+    guardFocus(r, document, vi.fn());
+    (document.getElementById('host') as HTMLElement).attachShadow({ mode: 'open' }).innerHTML = '<input>';
+    (r.querySelector('[data-nowo-artifact-kit-box]') as HTMLElement).dispatchEvent(new Event('pointerenter'));
+    expect((document.querySelector('iframe') as HTMLIFrameElement).hasAttribute('inert')).toBe(true);
   });
 });
 

@@ -5,7 +5,7 @@
  */
 
 /** The text-like input types: a field where a person types (contract 4.4). */
-const TEXT_TYPES = new Set(['', 'text', 'search', 'email', 'url', 'tel', 'password', 'number', 'date', 'datetime-local', 'month', 'week', 'time']);
+const TEXT_TYPES = new Set(['text', 'search', 'email', 'url', 'tel', 'password', 'number', 'date', 'datetime-local', 'month', 'week', 'time']);
 
 /**
  * Makes a frame inert or not (the attribute: older engines without the `inert` property still keep it).
@@ -55,7 +55,8 @@ export function stopFrameMessages(win: Window): void {
  */
 export function isTextField(element: Element): boolean {
   if (element instanceof HTMLInputElement) {
-    return TEXT_TYPES.has((element.getAttribute('type') ?? '').toLowerCase());
+    // The property, not the attribute: the browser turns a missing or unknown type into `text`.
+    return TEXT_TYPES.has(element.type);
   }
   if (element instanceof HTMLTextAreaElement || element instanceof HTMLSelectElement) {
     return true;
@@ -65,16 +66,66 @@ export function isTextField(element: Element): boolean {
 }
 
 /**
- * The first text field of the page outside the frame region, or null (contract 4.4: the viewer has none).
+ * The page and every open shadow root in it (nested ones too), the frame region excepted. Closed shadow roots and the
+ * documents of frames cannot be seen from here.
+ *
+ * @param doc - The page.
+ * @param region - The frame region.
+ * @returns The page first, then the shadow roots.
+ */
+export function openRoots(doc: Document, region: Element): Array<Document | ShadowRoot> {
+  const roots: Array<Document | ShadowRoot> = [doc];
+  // The list grows while it is walked: a shadow root may hold hosts of its own.
+  for (const root of roots) {
+    root.querySelectorAll('*').forEach((element) => {
+      if (element.shadowRoot !== null && !region.contains(element)) {
+        roots.push(element.shadowRoot);
+      }
+    });
+  }
+
+  return roots;
+}
+
+/**
+ * Runs the check again on every change of the page and of its open shadow roots, also the ones added later.
+ *
+ * @param doc - The page.
+ * @param region - The frame region.
+ * @param check - What {@link guardFocus} returned.
+ * @returns void
+ */
+export function watchFields(doc: Document, region: Element, check: () => void): void {
+  const seen = new WeakSet<Node>();
+  const observer = new MutationObserver(() => {
+    observe();
+    check();
+  });
+  const observe = (): void => {
+    for (const root of openRoots(doc, region)) {
+      if (!seen.has(root)) {
+        seen.add(root);
+        observer.observe(root, { subtree: true, childList: true, attributes: true, attributeFilter: ['contenteditable', 'type'] });
+      }
+    }
+  };
+  observe();
+}
+
+/**
+ * The first text field of the page outside the frame region, or null (contract 4.4: the viewer has none). Fields in
+ * open shadow roots count (a search box that is a web component).
  *
  * @param doc - The page.
  * @param region - The frame region (its own controls are not fields).
  * @returns The field, or null.
  */
 export function findTextField(doc: Document, region: Element): Element | null {
-  for (const element of Array.from(doc.querySelectorAll('input, textarea, select, [contenteditable]'))) {
-    if (!region.contains(element) && isTextField(element)) {
-      return element;
+  for (const root of openRoots(doc, region)) {
+    for (const element of Array.from(root.querySelectorAll('input, textarea, select, [contenteditable]'))) {
+      if (!region.contains(element) && isTextField(element)) {
+        return element;
+      }
     }
   }
 
@@ -137,6 +188,8 @@ export function guardFocus(region: HTMLElement, doc: Document, warn: (message: s
     }
   };
   const release = (): void => {
+    // Look again now: a shadow root attached to an element that was already there changes nothing an observer sees.
+    check();
     if (frame !== null && !locked) {
       setInert(frame, false);
     }

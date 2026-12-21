@@ -5,7 +5,7 @@
 -#}
 {% extends '@NowoUiKitBundle/page/form.html.twig' %}
 
-{% block nowo_ui_head %}{{ parent() }}{{ include('@NowoArtifactKitBundle/_assets.html.twig') }}{% endblock %}
+{% block nowo_ui_head %}{{ include('@NowoArtifactKitBundle/_assets.html.twig') }}{{ parent() }}{% endblock %}
 
 {% block nowo_ui_form_body %}
     <div data-nowo-artifact-kit-publish

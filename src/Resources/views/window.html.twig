@@ -7,10 +7,11 @@
 {% block nowo_ui_document_title %}{{ view.artifact.title }}{% endblock %}
 
 {% block nowo_ui_head %}
+    {#- The kit's script first: its message stopper must be registered before any script of the application. -#}
+    {{ include('@NowoArtifactKitBundle/_assets.html.twig') }}
     {{ parent() }}
     <meta name="turbo-visit-control" content="reload">
     <meta name="referrer" content="no-referrer">
-    {{ include('@NowoArtifactKitBundle/_assets.html.twig') }}
 {% endblock %}
 
 {% block nowo_ui_body %}
