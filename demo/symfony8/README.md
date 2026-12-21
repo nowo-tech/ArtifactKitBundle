@@ -15,11 +15,13 @@ What it shows (bundle 0.1.0: the core, the screens and the isolated content rout
   (fails closed; on the content route it only allows `view`), `App\Artifact\DemoDirectory` (names + a Markdown renderer
   that escapes everything). The store is the kit's filesystem adapter (`var/artifacts`).
 - **Publishing**: from a team's list, an HTML, SVG or Markdown file up to 1 MB; then versions, restore, rename, trash
-  and restore from the trash. `root` blocks and unblocks from `/artifacts/admin` without opening the content.
+  and restore from the trash. `root` (`ROLE_ADMIN`) blocks and unblocks from `/artifacts/admin`
+  without opening the content.
 - **Isolation**: the viewer frames the content in `sandbox="allow-scripts"` (scripts are on in this demo,
   `ARTIFACT_KIT_SCRIPTS=1`) from `/artifacts/r/{ticket}`, a route with no session and its own exact headers.
 - **Web server** (`docker/frankenphp/Caddyfile`): the content and download paths go through an inner site with a
-  60-second write limit (contract 4.6), never compressed; `%2f`, `%5c` and `..` under `/artifacts/r/` answer 400.
+  60-second write limit (contract 4.6), never compressed; anything but a plain ticket address under
+  `/artifacts/r/` answers 400, and `/index.php` 404.
 - **Test harness** (dev only, `src/Harness/`, `config/routes/dev/harness.yaml`): host pages that frame an artifact
   with `frame-src` missing or `'self'` (the isolation must fail there, contract 9.1 test 3), a landing page a hostile
   artifact tries to reach, and what the policy saw on the content route.

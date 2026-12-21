@@ -144,7 +144,7 @@ infrastructure layer and calls its own query handlers from the policy. The kit's
 | Publish a version, rename | `edit` | The artifact |
 | Restore an old version | `restore` | The artifact |
 | Trash, restore from the trash, purge; which rows the trash shows | `delete` | The artifact |
-| Administrators' list rows, block, unblock | `block` | The artifact (any scope) |
+| Administrators' list rows, block, unblock (after the `security` node's check) | `block` | The artifact (any scope) |
 
 Every write asks again under the artifact's row lock.
 
@@ -158,7 +158,10 @@ Every write asks again under the artifact's row lock.
 | Publish new / version | `nowo_artifact_kit_publish_new`, `nowo_artifact_kit_publish_version` | FormKit form; with JavaScript the conflict choices keep the file |
 | Rename | `nowo_artifact_kit_rename` | Carries the title that was read |
 | Trash | `nowo_artifact_kit_trash` | Rows the actor may `delete`, days left, restore and purge |
-| Administration | `nowo_artifact_kit_admin` | Every artifact the actor may `block`, every scope and state; block and unblock without opening |
+| Administration | `nowo_artifact_kit_admin` | Only for `nowo_artifact_kit.security` (`ROLE_ADMIN` by default), otherwise 404; then every artifact the actor may `block`, every scope and state; block and unblock without opening |
+
+No list shows a total: a page says only whether there is a next one, and that can be a page with fewer rows, because
+the rows you may not see are left out.
 
 Link to the viewer with `data-turbo="false"` from Turbo pages. Layout, blocks, translations and overrides:
 [TEMPLATES.md](TEMPLATES.md).
@@ -215,8 +218,8 @@ final class TellReplacedAuthors
 | Command | What it does | Exit codes |
 | --- | --- | --- |
 | `nowo:artifact-kit:generate-key` | Prints a new ticket key (base64 of 32 random bytes) | 0 |
-| `nowo:artifact-kit:check-isolation --url=<origin> [--http=1.1,2] [--wait=N] [--skip-stall]` | Checks the content route behind the real web server ([INSTALLATION.md](INSTALLATION.md#check-the-isolation)) | 0 all passed, 1 a check failed, 2 bad `--url` |
-| `nowo:artifact-kit:maintain` | Daily: `keep()` every reference in use, expire unused bytes older than 24 hours, purge the expired trash (100 per run), forget ended reads; prints the four counts | 0 |
+| `nowo:artifact-kit:check-isolation --url=<origin> [--http=1.1,2] [--wait=N] [--skip-stall]` | Checks the content route behind the real web server ([INSTALLATION.md](INSTALLATION.md#check-the-isolation)) | 0 all passed (also with `--skip-stall`, which prints `NOT CHECKED`), 1 a check failed or HTTP/2 was not checked on an `https` address without `--http`, 2 bad `--url` or `--http` |
+| `nowo:artifact-kit:maintain` | Daily: `keep()` every reference in use, expire unused bytes older than 24 hours (the filesystem store also removes old partial files and empty directories), purge the expired trash (100 per run), forget ended reads; prints the four counts | 0 |
 | `nowo:artifact-kit:personal-data export <personKey>` | One JSON line per version the person published (artifact, title, version, kind, created, base64 bytes) | 0, 2 on bad arguments |
 | `nowo:artifact-kit:personal-data erase <personKey> --force` | Erasure (contract 3.5); prints the records changed | 0, 2 without `--force` or on bad arguments |
 
@@ -255,4 +258,9 @@ The kit ships one page script, `artifact-kit.js` (built from TypeScript in `src/
   and the script logs the element once with `console.warn` (contract 4.4). This warning is always on: the kit's script
   has no debug flag, and the quiet switch silences only the script-loaded line. Remove the field (a search box in your
   navigation, for example) from the viewer layout to get rid of it.
+  The script asks the browser for the type (`<input type="foo">` is a text field) and looks into **open** shadow roots. It
+  cannot see into a closed shadow root or another frame of your page: put no field there.
+- **Web Profiler toolbar**: the toolbar itself has no text field and does not stop the viewer. An extension of it may: Twig
+  Inspector's filter is one, so in development the frame then stays inert. The kit makes no exception for it. Take the
+  toolbar off the viewer page, as the demo does (`demo/symfony8/src/Dev/ViewerToolbarSubscriber.php`).
 - No other console output; no URL, ticket or user data is logged.

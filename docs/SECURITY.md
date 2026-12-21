@@ -46,7 +46,7 @@ keep a few slow readers from stopping the application.
 | Viewer page and its own window | Signed-in people the access policy allows | Makes a ticket only when its own request says `Sec-Fetch-Dest: document` |
 | Download route | Signed-in people the policy allows | `attachment`, `octet-stream`, `sandbox`, through the gate |
 | Publish, rename and the POST actions | Signed-in people the policy allows | CSRF, re-checks under the row lock |
-| Administrators' list, block, unblock | Whoever the policy allows `block` | Never opens the content |
+| Administrators' list, block, unblock | Who passes the `security` node (`ROLE_ADMIN` by default) **and** the policy allows `block` | Never opens the content; everybody else gets the 404 of an unknown page |
 | Console commands | Operators | `check-isolation` calls the `--url` it is given |
 | The artifact itself | Its author | Hostile by assumption (contract 6) |
 
@@ -71,14 +71,22 @@ every artifact tells the person (see [Residual risks](#residual-risks)).
 
 ### The content route
 
-- `ContentIsolationSubscriber` runs first on every request under `<prefix>/r/` (priority 4096): it empties the
+- `ContentIsolationSubscriber` runs first on every request whose **decoded** path is under `<prefix>/r/` (priority 4096;
+  Symfony's router decodes the path, so `/artifacts/%72/` is the same route): it empties the
   request's cookies, the `Cookie` header, `HTTP_COOKIE` and `$_COOKIE` (on purpose: PHP's own session reads the
   superglobal; FrankenPHP fills it again for each request), and sets the security token to null. At the end (response
   -4096 and finish request) the token is null again; a session started during the request answers a plain 500.
+- Only one way to write the address gets content. An encoded letter, `%2F`, a final slash, `/index.php/...`, a base path or
+  a content route imported under a prefix get the isolation and the fixed 404; the last one also writes an error to the
+  log. The matched controller is checked after the router and before the firewall, so a route the path check does not
+  know is isolated too.
 - The last response listener keeps only the allowed headers (`Content-Type`, `Content-Disposition`,
   `Content-Security-Policy`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`,
   `X-DNS-Prefetch-Control`, `Cross-Origin-Resource-Policy`, `Cache-Control`, `X-Robots-Tag`, `Content-Length`, `Date`,
-  and `Location` on the one redirect) and answers a plain 500 unless exactly one of the kit's policies is there.
+  and `Location` on the one redirect) and lets only the kit's own response out, with exactly the kit's policy. When a
+  listener of the application, or the Web Profiler, added to or changed that policy, the kit puts the one it chose back
+  and logs a warning; it can only put back one of its own constants, so this never weakens the page. A response that is
+  not the kit's is replaced by a plain 500. None of this depends on debug mode.
 - The policy (`ContentHeaders`): `sandbox` (or `sandbox allow-scripts` for HTML when `ARTIFACT_KIT_SCRIPTS` is on),
   `default-src 'none'`, `script-src 'none'` (or `'unsafe-inline'`), `connect-src 'none'`, `frame-src 'none'`,
   `worker-src 'none'`, `object-src 'none'`, `form-action 'none'`, `base-uri 'none'`, `frame-ancestors 'self'` (or the
@@ -110,14 +118,16 @@ every artifact tells the person (see [Residual risks](#residual-risks)).
 - `PagePolicySubscriber` adds a **second** `Content-Security-Policy`, `frame-src <content path>; frame-ancestors 'none'`,
   at priority -1300 (after every HttpHardening listener), plus `Cache-Control: no-store, private` and
   `Referrer-Policy: no-referrer`; the host's own policy is never edited, an address must pass both. If a later listener
-  removes the second policy the answer is a plain 500.
+  removes the second policy (the Web Profiler toolbar writes back only one), the kit adds it again after every other
+  listener and logs a warning.
 - The page makes a frame and a ticket only when its own request says `Sec-Fetch-Dest: document`; HTML fetched by a
   script (Turbo, a remote dialog) gets "This window cannot show the page safely". The page sends
   `turbo-visit-control: reload`.
 - The page script is loaded first and stops every `message` event whose source is the frame or an opaque origin. The
   focus guard keeps the frame `inert` until the pointer enters its box or the person chooses "Enter the content", and
   again when a field outside gets the focus. While an `input` that takes text, a `textarea`, a `select` or a
-  `contenteditable` element exists outside the bar, the frame stays `inert` and the bar offers "Open the content in its
+  `contenteditable` element exists outside the bar (by the browser's own type, so also `type="foo"`, and in open shadow
+  roots), the frame stays `inert` and the bar offers "Open the content in its
   own window". This reduces keystroke capture to about one key; it is not a guarantee.
 
 ### Publishing
@@ -138,6 +148,8 @@ every artifact tells the person (see [Residual risks](#residual-risks)).
 - Fail closed: answer `false` for any action, channel or subject kind you do not know.
 - `false`, an exception, an unknown id, another scope, a trashed or blocked artifact: the same 404. May view but not
   act: 403. Failed store or policy: 503.
+- The administrators' pages have a check of their own, the `security` node (REQ-UI-002), before the policy and before
+  CSRF. No list says how many artifacts exist, only whether there is a next page.
 - Every write checks scope, deleted, blocked and permission again under the artifact's row lock.
 
 ### Exact identifiers
@@ -161,7 +173,9 @@ and no token secret.
 
 - Log messages are static with structured context; no ticket, key, content or title.
 - `RedactTicketsProcessor` (Monolog 3, tagged `monolog.processor`) replaces anything after `/r/` that looks like a
-  ticket with `[redacted]` in every record.
+  ticket, the router's `ticket` parameter and any bare text of a ticket's shape with `[redacted]` in the message, the
+  context and the extra data of every record. **It does not look inside objects**: an exception in the context keeps its
+  own message, and a formatter that prints request addresses from it needs its own rule.
 - The web server's access log is outside the kit: keep `<prefix>/r/` out of it, out of your HTTP log bundle and out of
   your error reporter ([INSTALLATION.md](INSTALLATION.md#keep-the-content-path-out-of-logs-and-the-service-worker)).
 - `PersonalDataCommand` prints the exported bytes (base64) to standard output on purpose; run it only where that output
@@ -170,7 +184,8 @@ and no token secret.
 ## Permissions and exposure
 
 - The content route is the only route outside the firewall; it answers `GET` and `HEAD` only.
-- With a content site (`ARTIFACT_KIT_CONTENT_BASE_URL`), the content route answers only on that host; the other routes
+- With a content site (`ARTIFACT_KIT_CONTENT_BASE_URL`), the content route answers only on that host; which must be another host than the application's
+  (cookies ignore the port; the kit refuses the same host); the other routes
   must not answer there and no cookie may be valid for it (your web server and firewall).
 - The administrators' list shows title, scope, kind and state, never the content.
 - Scripts in HTML artifacts are off until the host sets `ARTIFACT_KIT_SCRIPTS` (owner decision O2: for project members,
@@ -180,7 +195,8 @@ and no token secret.
 
 - Sizes: `max_bytes` (1 MB default, 10 MB at most).
 - Rate: `content_requests_per_minute` (120) per person on the content and download routes; used-up tickets are
-  refused before the count.
+  refused before the count. This limit is **approximate**: Symfony's limiter runs without a lock, so parallel requests may
+  pass a few more. The exact limits are those of the download gate.
 - Download gate (exact, in the database, one gate row, 1 s wait): 4 loads at once per person (429), 1 at once and 3 in
   all per ticket (429), half of `ARTIFACT_KIT_DOWNLOADS_TOTAL` per artifact (503), `ARTIFACT_KIT_DOWNLOADS_TOTAL`
   overall (503), at most a quarter of `ARTIFACT_KIT_DOWNLOADS_WORKERS`.
@@ -197,8 +213,10 @@ server on these paths only, at or above `downloads.seconds` and below `downloads
 is per server (listener address), not per route: use a separate listener for these paths, or accept a server-wide
 value. Full examples: [INSTALLATION.md](INSTALLATION.md#web-server-write-limit).
 
-The web server must also refuse `%2f`, `%5c` and `..` under the content path: with them, a by-path `frame-src` let a
-static file of the public folder pass ([INSTALLATION.md](INSTALLATION.md#path-tricks-under-the-content-path)).
+The web server must also refuse, on the **decoded** path, everything under the content path that is not a plain ticket
+address: with `%2f`, `%5c` or `..` a by-path `frame-src` let a static file of the public folder pass, also behind an
+encoded letter (`/artifacts/%72/`). And it must refuse `/index.php`: `/index.php/artifacts/...` matches no path rule and
+skips the write limit ([INSTALLATION.md](INSTALLATION.md#path-tricks-under-the-content-path)).
 
 ### What check-isolation verifies
 
@@ -207,10 +225,12 @@ static file of the public folder pass ([INSTALLATION.md](INSTALLATION.md#path-tr
 carry exactly the headers of 4.3 (one policy, the expected one, no cookie or extra header) or is not `max_bytes` long;
 `Range` or a conditional request gets anything but 200 and the full body; a load without `Sec-Fetch-Dest` gets a
 redirect, or the content while `require_fetch_metadata` is on; a `document` load gets anything but 404; `%2f`, `%5c` or
-`..` under the content path answers 2xx or 3xx; or **a reader that stops reading still holds its worker**: for each
+`..` under the content path (also written with an encoded letter) answers 2xx or 3xx or reaches the application; the
+content address behind `/index.php` reaches the application; or **a reader that stops reading still holds its worker**: for each
 version of `--http` (`1.1`, `2`; `2` needs https) it stalls a reader, waits `downloads.seconds` + 30 seconds, and
 requires the gate row of that ticket to show `open_until` NULL within 5 more seconds, which happens only when the
-worker left the write. The command does not detect the HTTP versions your server offers; pass them all. Without a
+worker left the write. The command does not detect the HTTP versions your server offers; pass them all. On an `https`
+address without `--http` it checks only HTTP/1.1, says that HTTP/2 was not checked and fails. Without a
 passing check, no production.
 
 ## CSRF
@@ -247,6 +267,9 @@ needs `ext-sodium` for the tickets and `ext-xmlreader` / `ext-libxml` for the SV
   signing out or changing "as a member", an old ticket still works for up to `ticket_seconds`.
 - **Direct opening** becomes possible with `ARTIFACT_KIT_REQUIRE_FETCH_METADATA=false` (internal networks without
   HTTPS); the isolation stays.
+- **Text fields the script cannot see**: one in a closed shadow root or in another frame of the host's page does not keep
+  the artifact's frame inert.
+- **A download answer replaced by a listener of the application** keeps its place until `downloads.seconds` + 30 seconds.
 - **Pruning**: a version that was current for a time *t* can be lost about 50 × *t* after it was replaced; the last
   version current for 24 hours is kept 90 days. In 0.1.0 only a person who may publish can cause it.
 - **Without the write limit**, a few slow readers stop the whole application.

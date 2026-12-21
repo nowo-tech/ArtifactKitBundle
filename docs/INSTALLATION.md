@@ -134,8 +134,9 @@ implementation). The rules of each port: [USAGE.md](USAGE.md#ports).
   `purge.retention_days` must be **2 or more**: the adapter's `olderThan()` lists nothing, so StorageKit's own purge
   cleans orphans, and the kit's `keep()` must have run first (contract 5.2: a store with its own cleaning waits at
   least 48 hours).
-- **Filesystem** (`store.adapter: filesystem`, `store.directory`): one server, or a volume all servers share; the
-  directory must be outside the public folder.
+- **Filesystem** (`store.adapter: filesystem`, `store.directory`): for **one server**; several servers need StorageKit or
+  a store of your own (or a volume they all share, which the kit does not test). The directory must be outside the
+  public folder.
 - **Your own**: leave `store.adapter` null and alias `ArtifactContentStoreInterface`. `open()` must stream (no full
   copy in memory or in a temporary file), and a reference of another scope or artifact opens nothing.
 
@@ -149,6 +150,12 @@ nowo_artifact_kit:
     resource: .
     type: nowo_artifact_kit
 ```
+
+**Import them without a `prefix`** (nor a prefix from a parent import, a locale prefix for example): the firewall, the
+web server rules and the viewer's policy all name `<route_prefix>/r/`. Change `route_prefix` instead. When the content
+route is reached under another path, the kit isolates the request all the same, answers the fixed 404 and logs an error
+that says so. For the same reason the kit does not work in a subdirectory of a host (a base path, also one from a
+trusted `X-Forwarded-Prefix`): the content route then answers 404.
 
 | Route | Path (default prefix `/artifacts`) | Methods |
 | --- | --- | --- |
@@ -181,8 +188,12 @@ security:
         main:
             # your firewall; the kit's pages under /artifacts/s/ and /artifacts/admin need a signed-in user
     access_control:
-        - { path: '^/artifacts/(s|admin)/', roles: ROLE_USER }
+        - { path: '^/artifacts/(s|admin)(/|$)', roles: ROLE_USER }
 ```
+
+The administrators' pages (`/artifacts/admin`) have a check of their own besides the access policy: `ROLE_ADMIN` by
+default, or the roles or checker of `nowo_artifact_kit.security`
+([CONFIGURATION.md](CONFIGURATION.md#administrators-pages)). Whoever fails it gets the same 404 as for an unknown page.
 
 Even so, the kit removes the cookies and the security token on the content route before any other listener and
 answers 500 if a session starts during the request. Your access policy must never read the session or the current
@@ -192,8 +203,9 @@ user: it gets the person in the call.
 
 - **HTTP access log and error reports**: a ticket address is a bearer secret for `ticket_seconds`. Keep
   `<prefix>/r/` out of your web server's access log, your HTTP log bundle and your error reporter. The kit's Monolog
-  processor (`RedactTicketsProcessor`, active when Monolog 3 is installed) replaces ticket addresses in the kit's and
-  your Monolog records with `[redacted]`; it cannot see the web server's log.
+  processor (`RedactTicketsProcessor`, active when Monolog 3 is installed) replaces tickets in the texts of your Monolog
+  records with `[redacted]` (addresses, the router's `ticket` parameter and bare tickets). It cannot see the web
+  server's log, nor inside an object in the context, such as the exception of an error record.
 - **Service worker**: a service worker that answers page loads turns `Sec-Fetch-Dest` into `empty`, and nobody sees
   an artifact (the failure is safe: no frame, no ticket, only the "cannot show" page, plus a hint when
   `navigator.serviceWorker.controller` is set). With PwaBundle, add the kit's paths to
@@ -258,11 +270,24 @@ rest of the application keeps the server-wide default.
 # Main site: everything else, with the default timeouts.
 :80 {
 	root * /app/public
+
+	# See "Path tricks under the content path": both `handle` blocks go first.
+	@front path /index.php /index.php/*
+	handle @front {
+		respond 404
+	}
+	@artifact_tricks expression `{http.request.uri.path}.startsWith("/artifacts/r/") && !{http.request.orig_uri}.matches("^/artifacts/r/[A-Za-z0-9_-]+([?].*)?$")`
+	handle @artifact_tricks {
+		respond 400
+	}
+
 	@artifact_content path_regexp ^/artifacts/(r/|s/[^/]+/a/[^/]+/v/[0-9]+/download$)
 	handle @artifact_content {
 		reverse_proxy 127.0.0.1:8081
 	}
-	php_server    # keep your own php_server / worker lines here
+	handle {
+		php_server    # keep your own php_server / worker lines here
+	}
 }
 
 # Content listener: only the content and download paths, with the write limit above.
@@ -276,7 +301,8 @@ rest of the application keeps the server-wide default.
 ```
 
 With the hop through `reverse_proxy`, the inner listener sees `127.0.0.1` as the client: set Caddy's
-`trusted_proxies` and Symfony's `trusted_proxies` for the forwarded address and scheme. When an outer proxy (Traefik, an
+`trusted_proxies` and Symfony's `trusted_proxies` for the forwarded address and scheme. With a content site this is
+required: the kit compares the whole origin (`https://host`), and PHP must see `https`. When an outer proxy (Traefik, an
 Ingress) can route by path, point the two path patterns straight at `:8081` instead and skip the hop. With a separate
 content site (`ARTIFACT_KIT_CONTENT_BASE_URL`) on its own listener, that listener's server-wide write timeout is
 enough.
@@ -290,14 +316,33 @@ syntax above is valid Caddyfile, the freeing of the worker must be confirmed by 
 
 ### Path tricks under the content path
 
-The content path is the only `frame-src` of the viewer page. **The web server must refuse `%2f`, `%5c` and `..` under
-it**: with them, a by-path `frame-src` rule let a static file of the public folder pass (contract 4.4, measured). In
-Caddy, on the server that receives the browser's request:
+The content path is the only `frame-src` of the viewer page, and a browser compares it with the **decoded** path. So the
+web server must do two things on the server that receives the browser's request:
+
+1. **Refuse everything under the content path that is not a plain ticket address.** Without it,
+   `/artifacts/r/..%2f..%2fbundles/x.js` reaches a static file of the public folder, and a rule that looks at the raw
+   text only misses `/artifacts/%72/..%2f..%2fbundles/x.js` (both measured). Compare the decoded path, and require the
+   raw one to be exactly the prefix and a ticket of `[A-Za-z0-9_-]`.
+2. **Give the front controller no address of its own.** `/index.php/artifacts/r/<ticket>` and
+   `/index.php/artifacts/s/.../download` match no path rule and so skip the write limit. The kit refuses the first
+   itself; only the web server can refuse the second.
+
+In Caddy (the same lines are in the example above):
 
 ```caddyfile
-@artifact_tricks vars_regexp {http.request.uri} (?i)^/artifacts/r/.*(%2f|%5c|\.\.)
-respond @artifact_tricks 400
+@front path /index.php /index.php/*
+handle @front {
+	respond 404
+}
+@artifact_tricks expression `{http.request.uri.path}.startsWith("/artifacts/r/") && !{http.request.orig_uri}.matches("^/artifacts/r/[A-Za-z0-9_-]+([?].*)?$")`
+handle @artifact_tricks {
+	respond 400
+}
 ```
+
+`{http.request.uri.path}` is the decoded path, `{http.request.orig_uri}` the text the browser sent. Use `handle` blocks,
+not a bare `respond`: Caddy runs `handle` before `respond`, so another `handle` would win. Everything else of the site
+must then be in a `handle` too. Another web server needs the same two rules; whatever you use, `check-isolation` decides.
 
 An outer proxy in front may decode or normalise the path before Caddy sees it; `check-isolation` fails when any of
 these addresses reaches something.
@@ -318,16 +363,22 @@ no data) with its own tickets, through the real web server, and fails when:
 2. `Range`, `If-None-Match` or `If-Modified-Since` get anything but 200 and the full body;
 3. a load without `Sec-Fetch-Dest` gets a redirect, or gets the content while `require_fetch_metadata` is on;
 4. a `Sec-Fetch-Dest: document` load of a check ticket gets anything but 404 (and never a redirect);
-5. `%2f`, `%2F`, `%5c`, `%5C`, `..%2f` or `%2e%2e/` under the content path answers 2xx or 3xx;
+5. `%2f`, `%2F`, `%5c`, `%5C`, `..%2f`, `%2e%2e/` and the like under the content path, also with a letter of the path
+   itself encoded (`/artifacts/%72/`), answer 2xx or 3xx or reach the application; a valid ticket under such an encoded
+   path answers anything but 4xx; or the content address behind the front controller (`/index.php/artifacts/r/...`,
+   `/%69ndex.php/...`) is not refused by the web server itself;
 6. **a stalled reader still holds its worker**: for each HTTP version of `--http` (`1.1` and `2`, comma separated;
    default `1.1`; `2` needs https) it opens the check page, stops reading, waits `downloads.seconds` + 30 seconds (or
    `--wait`), then up to 5 more seconds for the gate row of that ticket to show `open_until` NULL, which happens only
    when the PHP worker left the write and freed its place. If the row still holds the place, the web server's write
    limit is missing or too long.
 
-`--skip-stall` skips check 6 (it takes about 95 seconds per HTTP version with the defaults). The command does not
+`--skip-stall` skips check 6 (it takes about 95 seconds per HTTP version with the defaults), prints `NOT CHECKED` and
+does not make the command fail: use it while you write the other rules, never as the last run. The command does not
 detect which HTTP versions your server offers: pass every version browsers can use (`--http=1.1,2`; HTTP/3 is not
-tested). Exit code 0 only when every check passes. **Without a passing check, no production**, and raise `max_bytes`
+tested). Without `--http` it checks HTTP/1.1; with an `https` address it then also prints
+`NOT CHECKED stalled reader, HTTP/2` and **fails**, because browsers use HTTP/2 there. Pass `--http=1.1` only when your
+server offers nothing else. Exit code 0 only when every check passes. **Without a passing check, no production**, and raise `max_bytes`
 to 10 MB only after the check passes at that size.
 
 ## Daily maintenance
@@ -361,6 +412,8 @@ Facts from Beacon, the first host application (for its DEVOPS team; open items a
 2. Tables created; the four required ports implemented; the access policy fails closed and never reads the session.
 3. Content route in a firewall without security; content path out of the access log, the HTTP log, the error
    reporter and the service worker.
-4. Web server write limit on the content and download paths; `%2f`, `%5c` and `..` refused under the content path.
+4. Web server write limit on the content and download paths; everything but a plain ticket address refused under the
+   content path (decoded), and `/index.php` refused.
 5. `nowo:artifact-kit:check-isolation --url=… --http=1.1,2` passes behind the real web server and the outer proxy.
-6. `nowo:artifact-kit:maintain` scheduled daily; StorageKit `purge.retention_days` >= 2 when StorageKit is the store.
+6. The routes imported without a prefix; `nowo_artifact_kit.security` names who opens the administrators' pages.
+7. `nowo:artifact-kit:maintain` scheduled daily; StorageKit `purge.retention_days` >= 2 when StorageKit is the store.

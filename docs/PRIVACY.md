@@ -30,7 +30,7 @@ does not copy them.
 
 No IP address, user agent, e-mail address, display name, session id or ticket address. Tickets live only in the frame's
 address, for `ticket_seconds`. The kit's logs hold no content, title, ticket or key (`RedactTicketsProcessor` removes
-ticket addresses from every record).
+tickets from the texts of every Monolog record; it does not look inside objects, such as the exception of an error).
 
 ## Retention
 

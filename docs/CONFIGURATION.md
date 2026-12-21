@@ -9,6 +9,7 @@
 - [Downloads and slow readers](#downloads-and-slow-readers)
 - [Transaction](#transaction)
 - [Content store](#content-store)
+- [Administrators' pages](#administrators-pages)
 - [Doctrine](#doctrine)
 - [Separate content site](#separate-content-site)
 - [Rules checked at build time and at first use](#rules-checked-at-build-time-and-at-first-use)
@@ -39,6 +40,10 @@ nowo_artifact_kit:
         max_replays: 2                  # 0..5; replays of a write after a deadlock or lock wait timeout
         lock_seconds: 5                 # 1..30; longest wait for a row lock of a write
     rate_limiter_pool: cache.rate_limiter   # cache pool of the content rate, shared by all servers
+    security:                           # the administrators' pages, besides the access policy (REQ-UI-002)
+        access_roles: [ROLE_ADMIN]      # any of these; []: no role check here
+        access_checker: ~               # service id of ArtifactKitAccessCheckerInterface (instead of the roles)
+        allow_unauthenticated: false    # development only: skips this check, the access policy alone decides
     store:
         adapter: ~                      # storage_kit | filesystem | ~ (you alias ArtifactContentStoreInterface)
         directory: ~                    # filesystem: the directory, outside the public folder (required then)
@@ -58,7 +63,7 @@ nowo_artifact_kit:
 | `ARTIFACT_KIT_DOWNLOADS_WORKERS` | **Yes** | none | Positive integer: the PHP workers that serve requests, over all servers |
 | `ARTIFACT_KIT_DOWNLOADS_TOTAL` | **Yes** | none | Positive integer, at most a quarter of `ARTIFACT_KIT_DOWNLOADS_WORKERS` (integer division): loads of all servers together |
 | `ARTIFACT_KIT_SCRIPTS` | No | `false` | Boolean (`1`, `true`, `on`, `yes` / `0`, `false`, `off`, `no`). Turns scripts on in HTML artifacts (`sandbox allow-scripts`, `script-src 'unsafe-inline'`). Off: HTML is sent without scripts, with its own warning |
-| `ARTIFACT_KIT_CONTENT_BASE_URL` | No | empty (same host) | `https://host` or `https://host:port`, lowercase, no path. The content route then answers only on that host |
+| `ARTIFACT_KIT_CONTENT_BASE_URL` | No | empty (same host) | `https://host` or `https://host:port`, lowercase, no path, **another host** than `ARTIFACT_KIT_APP_ORIGIN`. The content route then answers only on that host |
 | `ARTIFACT_KIT_APP_ORIGIN` | With a content base | empty | `http(s)://host[:port]`, no path: the application's origin, used as `frame-ancestors` of the content when it has a site of its own. Required when `ARTIFACT_KIT_CONTENT_BASE_URL` is set |
 | `ARTIFACT_KIT_REQUIRE_FETCH_METADATA` | No | `true` | Boolean. `false` accepts a **missing** `Sec-Fetch-Dest` (an internal network without HTTPS, where browsers send no `Sec-Fetch-*`); a wrong value is still refused |
 
@@ -120,8 +125,22 @@ replays answers 409 with `X-Conflict-Code` ([CONCURRENCY.md](CONCURRENCY.md)).
 | `store.adapter` | Needs | Notes |
 | --- | --- | --- |
 | `storage_kit` | `nowo-tech/storage-kit-bundle` >= 2.2.3 and `store.user_resolver` | Bytes in StorageKit's context `artifact_kit`; reads through `FileReader` / `StorageConnection::readRange()`; StorageKit's `purge.retention_days` must be 2 or more |
-| `filesystem` | `store.directory` | One server or a shared volume; outside the public folder |
+| `filesystem` | `store.directory` | One server only (a volume shared by several is not tested); outside the public folder. The daily command also removes partial files and empty directories a crash left more than 24 hours ago |
 | `~` (null) | Your alias of `ArtifactContentStoreInterface` | The container does not build without it |
+
+## Administrators' pages
+
+`<prefix>/admin` and its block and unblock actions pass two checks: the `security` node, then your access policy
+(`block` for each artifact).
+
+| Key | Meaning |
+| --- | --- |
+| `access_roles` | Roles that open the pages, any of them (default `[ROLE_ADMIN]`; the role hierarchy applies). An empty list: no role check here, only the access policy |
+| `access_checker` | Service id of your `Nowo\ArtifactKitBundle\Infrastructure\Symfony\Security\ArtifactKitAccessCheckerInterface`; it replaces the role check |
+| `allow_unauthenticated` | Development only: `true` skips this check. The pages still need a signed-in person and the access policy's yes |
+
+A signed-in person who fails the check gets the same 404 as for an unknown page; with nobody signed in, your firewall's
+entry point answers. No list of the kit says how many artifacts exist: the pages say only whether there is a next one.
 
 ## Doctrine
 
@@ -132,8 +151,9 @@ or attribute mapping for schema tools; `doctrine.table_prefix` prefixes the tabl
 
 Contract 4.5: required before sharing with people outside (0.4.0), optional before. Set
 `ARTIFACT_KIT_CONTENT_BASE_URL=https://content.example` (not a subdomain of the application) and
-`ARTIFACT_KIT_APP_ORIGIN=https://app.example`. The content route then answers only on that host (other hosts get the
-fixed 404), the content's `frame-ancestors` is the application's origin, and the viewer's second policy allows that
+`ARTIFACT_KIT_APP_ORIGIN=https://app.example`. Both on the same host are refused, also with another port: cookies
+ignore the port. The content route then answers only on that host (other hosts get the
+fixed 404; the whole origin is compared, so behind a proxy set `trusted_proxies` for PHP to see `https`), the content's `frame-ancestors` is the application's origin, and the viewer's second policy allows that
 address. No other route should answer there and no cookie should be valid for it; that is your web server's and
 firewall's job. If your own `Content-Security-Policy` does not allow the content site in `frame-src`, the frame stays
 empty: add it to your policy for the kit's pages.

@@ -20,7 +20,8 @@ make down-symfony8
   password is generated per checkout and printed by `make -C symfony8 users`; the ticket key is made at first start
   by `bin/console nowo:artifact-kit:generate-key` and kept in `.env` only.
 - The content route `/artifacts/r/{ticket}` is outside the firewall's session and goes through an inner Caddy site
-  with a 60-second write limit (`downloads.seconds`, contract 4.6); `%2f`, `%5c` and `..` under it answer 400.
+  with a 60-second write limit (`downloads.seconds`, contract 4.6); anything but a plain ticket
+  address under it answers 400, and `/index.php` 404.
 - The port is bound to 127.0.0.1. MySQL 8.4 runs on the private Compose network (no published port, demo credentials).
 - `make demo-smoke` from the repository root boots each demo in turn and expects HTTP 200 (REQ-TEST-011);
   `make test-e2e` runs the Playwright isolation suite in Chromium, Firefox and WebKit (`--workers=2`).

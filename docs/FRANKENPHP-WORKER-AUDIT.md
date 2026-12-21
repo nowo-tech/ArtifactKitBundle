@@ -54,6 +54,10 @@ header and `HTTP_COOKIE`, **empties the `$_COOKIE` superglobal**, and sets the s
 the request (response -4096 and finish request) the token is null again. A session started during the request makes
 the answer a plain 500.
 
+The listener recognises the route by the **decoded** path, and by the matched controller when the routes were imported
+under a prefix. What it keeps between the first and the last response listener (the answer and its policy, the download
+place to free) lives in the request's attributes, not in the service, so nothing passes to the next request.
+
 Writing `$_COOKIE` is deliberate: PHP's own session reads the superglobal, not Symfony's request. FrankenPHP fills it
 again for each request, so emptying it does not leak into the next one. The line carries `@igor-ignore` and a PHPStan
 ignore of `frankenphp.worker.noSuperglobalAccess`, each with that reason.

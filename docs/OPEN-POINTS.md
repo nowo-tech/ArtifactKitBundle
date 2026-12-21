@@ -32,7 +32,7 @@ Part of OP-2, for Beacon's DEVOPS team:
 | OP-2a | What Traefik (in front of Caddy `:80`) does with the content route's response headers (does it add, merge or drop any?) | Host team (DEVOPS) | Production |
 | OP-2b | Whether Traefik decodes or normalises `%2f`, `%5c` and `..` before Caddy, and whether it refuses them | Host team (DEVOPS) | Production |
 | OP-2c | How Traefik handles a slow reader (its own write timeouts and buffering), and whether the worker is freed within `downloads.seconds` + 30 through it | Host team (DEVOPS) | Production |
-| OP-2d | `check-isolation --http=1.1,2` passing through Traefik on Compose and through the Ingress on Kubernetes (where Caddy speaks h2c) | Host team (DEVOPS) | Production |
+| OP-2d | The web server rules of [INSTALLATION.md](INSTALLATION.md#path-tricks-under-the-content-path) (decoded content path, `/index.php`) in the host's own configuration, and `check-isolation --http=1.1,2` passing through Traefik on Compose and through the Ingress on Kubernetes (where Caddy speaks h2c) | Host team (DEVOPS) | Production |
 
 ## From the 0.1.0 build
 
@@ -41,3 +41,5 @@ Part of OP-2, for Beacon's DEVOPS team:
 | OP-10 | Browser isolation tests with the hostile fixture (`demo/symfony8/e2e/fixtures/`) green in Chromium, Firefox and WebKit (contract 9.1 tests 1-4) | Builder (demo Playwright suite, `make test-e2e`) | 0.1.0 tag |
 | OP-11 | A gate load test with 30 parallel connections (contract 9.1 test 13); the two-connection races and the 1,000-request flat-memory test are in the suite | Builder / DEVOPS (load test against a staging host) | 0.1.0 tag |
 | OP-12 | The REQ-SEC-004 audit of the code (contract 9.2), repeating the list of appendix ZOG and the changes of ZOG-v | Auditor | 0.1.0 tag |
+| OP-13 | The changes made after the audit ZOI (findings M1-M3, L1-L6, I1-I5), checked by an auditor on those parts only | Auditor | 0.1.0 tag |
+| OP-14 | HTTP/2 with a stalled reader: `check-isolation --http=2` needs TLS, which the demo does not have; only HTTP/1.1 was measured there | Host team (DEVOPS), on the first https installation | Production |

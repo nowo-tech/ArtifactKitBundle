@@ -54,7 +54,8 @@ written to `docs/images/demo/`.
   ticket, half of the total per artifact, `ARTIFACT_KIT_DOWNLOADS_TOTAL` overall); a place is freed when the download
   ends, or `downloads.seconds` + 30 seconds after a crash.
 - **`nowo:artifact-kit:check-isolation`** checks what really arrives through your web server: headers, `Range`,
-  `Sec-Fetch-Dest`, `%2f` / `%5c` / `..`, and a stalled reader for each HTTP version. Without a passing check, no
+  `Sec-Fetch-Dest`, `%2f` / `%5c` / `..` (also behind an encoded path), the way through `/index.php`, and a stalled reader
+  for each HTTP version you name. Without a passing check, no
   production.
 - **Content stores**: StorageKit (`nowo-tech/storage-kit-bundle` ^2.2.3, streamed reads), a filesystem directory, or
   your own `ArtifactContentStoreInterface`.

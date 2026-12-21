@@ -66,8 +66,10 @@ mapping). The client API, MCP and idempotency are 0.2.0; the card and embed page
 
 ### US-05 — Block (Priority: P1)
 
-- **Given** a person the policy allows `block` (an instance administrator), **when** they block an artifact from the
+- **Given** a person who passes the `security` node (`ROLE_ADMIN` by default) and whom the policy allows `block` (an
+  instance administrator), **when** they block an artifact from the
   administrators' list without opening it, **then** it gives 404 everywhere and cannot be purged until unblocked.
+- **Given** a person who fails the `security` node, **then** the administrators' pages are the same 404 as an unknown page.
 
 ### US-06 — Integrate through ports (Priority: P1)
 

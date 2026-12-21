@@ -98,4 +98,8 @@ Put the file in `templates/bundles/NowoArtifactKitBundle/`; it wins over the bun
 when the container is built (the bundle registers it as the first Twig path for the namespace), so clear the cache
 after creating it. In `view.html.twig` and `window.html.twig` keep `{{ nowo_artifact_kit_frame(frame) }}`, the include
 of `_assets.html.twig` in the head, the Turbo and referrer metas, and add no text field. The viewer's second policy and
-`Cache-Control` are added by a listener, not by the template; a page without them answers 500.
+`Cache-Control` are added by a listener, not by the template; the kit puts its policy back when a later listener removed it.
+
+`_assets.html.twig` must come **before** `{{ parent() }}` in the `nowo_ui_head` block: the kit's script has to register its
+`message` listener first. A script that your layout prints before that block still runs earlier and sees the frame's
+messages; move it after the block or load it with `defer`.

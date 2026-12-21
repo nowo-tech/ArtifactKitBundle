@@ -14,6 +14,10 @@ nowo_artifact_kit:
         max_replays: 2
         lock_seconds: 5
     rate_limiter_pool: cache.rate_limiter
+    security:                           # the administrators' pages, besides your access policy
+        access_roles: [ROLE_ADMIN]
+        access_checker: ~
+        allow_unauthenticated: false
     store:
         adapter: ~                      # storage_kit | filesystem | ~ (you alias ArtifactContentStoreInterface)
         # directory: '%kernel.project_dir%/var/artifacts'   # filesystem: outside the public folder

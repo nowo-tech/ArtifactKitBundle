@@ -82,7 +82,7 @@ final readonly class WebContext
     {
         $actor = $this->actor(null);
         $user  = $this->tokens?->getToken()?->getUser();
-        if (!$this->allowUnauthenticated && !($user instanceof UserInterface && $this->administrators->canAccess($user))) {
+        if (!$this->allowUnauthenticated && (!$user instanceof UserInterface || !$this->administrators->canAccess($user))) {
             throw new ArtifactNotFoundException();
         }
 

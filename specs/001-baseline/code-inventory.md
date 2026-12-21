@@ -121,6 +121,8 @@ assets). Audit command: `find src -type f | wc -l` → **150**. Requirement IDs 
 | `src/Infrastructure/Symfony/Probe/HttpProbeInterface.php` | Operations | FR-OPS-001 |
 | `src/Infrastructure/Symfony/Probe/ProbeResponse.php` | Operations | FR-OPS-001 |
 | `src/Infrastructure/Symfony/Routing/ArtifactKitRouteLoader.php` | Pages | FR-PAGE-001, FR-CONTENT-001 |
+| `src/Infrastructure/Symfony/Security/ArtifactKitAccessCheckerInterface.php` | Pages | FR-PAGE-001, FR-TRASH-001 |
+| `src/Infrastructure/Symfony/Security/RoleArtifactKitAccessChecker.php` | Pages | FR-PAGE-001, FR-TRASH-001 |
 | `src/Infrastructure/Symfony/Security/UserIdentifierSubjectKeyResolver.php` | Ports | FR-BUNDLE-002, FR-ACCESS-001 |
 | `src/Infrastructure/Symfony/Twig/ArtifactFrameExtension.php` | Pages | FR-PAGE-001 |
 | `src/Infrastructure/Symfony/Twig/FrameView.php` | Pages | FR-PAGE-001 |

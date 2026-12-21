@@ -38,7 +38,8 @@ A small Symfony 8.1 application on FrankenPHP worker mode and MySQL 8.4 that use
   closed; on the content route it only allows `view`), `App\Artifact\DemoDirectory` (names and a Markdown renderer that
   escapes everything). The store is the kit's filesystem adapter (`var/artifacts`, outside `public/`).
 - **Publishing**: from a team's list, an HTML, SVG or Markdown file up to 1 MB; then versions, restore, rename, trash and
-  restore from the trash. `root` blocks and unblocks from `/artifacts/admin` without opening the content.
+  restore from the trash. `root` (`ROLE_ADMIN`) blocks and unblocks from `/artifacts/admin` without opening the content; the
+  others get 404 there.
 - **Isolation**: scripts are on in this demo (`ARTIFACT_KIT_SCRIPTS=1`, the kit's default is off) so the hostile pages
   show what the sandbox stops; the content comes from `/artifacts/r/{ticket}`, outside the firewall
   (`security.yaml`: firewall `artifact_content`, `security: false`).
@@ -59,7 +60,9 @@ the FormKit `demo` profile (REQ-DEMO-015).
 - the content route and the download route go from `:80` to an inner site `:8081` (not published by Compose) whose
   server has `timeouts { write 60s }` (`downloads.seconds` is 60), with `flush_interval -1`, and without `Via` /
   `Server`; the other pages are compressed, the content never is;
-- `%2f`, `%5c` and `..` under `/artifacts/r/` (on the raw path) answer 400.
+- everything under `/artifacts/r/` (compared decoded, so `/artifacts/%72/` too) that is not a plain ticket address answers
+  400: no `%2f`, `%5c` or `..` reaches a file of the public folder;
+- `/index.php` and `/index.php/...` answer 404: that way would skip the write limit.
 
 Run the check against it: `docker compose exec php bin/console nowo:artifact-kit:check-isolation --url=http://localhost`.
 
@@ -115,8 +118,10 @@ environment.
 | Nowo Twig Inspector | `nowo-tech/twig-inspector-bundle` | `dev`, `test` |
 | Nowo Hot Reload | `nowo-tech/hot-reload-bundle` | `dev`, `test` |
 
-The content route never gets the toolbar or the profiler's headers (`src/Dev/`): its answer must keep the exact headers
-of contract 4.3.
+The kit itself keeps the profiler away from the content route and its policy on the viewer page; the demo adds nothing for
+that. It has one dev-only listener, `src/Dev/ViewerToolbarSubscriber.php`, that shows no toolbar on the viewer page: Twig
+Inspector's filter in the toolbar is a text field, and with a text field on the page the frame stays inert (contract
+4.4). An application whose toolbar has no text field does not need it.
 
 ## Bundle registration
 
@@ -149,7 +154,7 @@ application, to reach the network, open pop-ups, submit forms and navigate the t
 - The frame shows "Open this artifact from its page": the browser did not send `Sec-Fetch-Dest` (an old browser or a
   proxy that drops it); with plain HTTP on another host than `localhost`, set
   `ARTIFACT_KIT_REQUIRE_FETCH_METADATA=false` and recreate the container.
-- The viewer answers 500: something removed the kit's second `Content-Security-Policy` or started a session on the
-  content route (see the log).
+- The content answers 500: something started a session on the content route or replaced its answer (see the log). A log
+  warning that another listener dropped or changed the kit's policy names a mistake of the application; the kit repaired it.
 - Changes not visible in worker mode: `watch` restarts the workers on file changes; if a change is still not picked up,
   switch to `FRANKENPHP_MODE=classic` and recreate the container.
