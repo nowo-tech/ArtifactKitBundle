@@ -43,3 +43,7 @@ Part of OP-2, for Beacon's DEVOPS team:
 | OP-12 | The REQ-SEC-004 audit of the code (contract 9.2), repeating the list of appendix ZOG and the changes of ZOG-v | Auditor | 0.1.0 tag |
 | OP-13 | The changes made after the audit ZOI (findings M1-M3, L1-L6, I1-I5), checked by an auditor on those parts only | Auditor | 0.1.0 tag |
 | OP-14 | HTTP/2 with a stalled reader: `check-isolation --http=2` needs TLS, which the demo does not have; only HTTP/1.1 was measured there | Host team (DEVOPS), on the first https installation | Production |
+| OP-15 | `RedactTicketsProcessor` has no tag priority, so a processor that runs after it can add a ticket address again: give it a low one and say so in INSTALLATION (audit ZOJ-I4) | Builder | 0.1.1 |
+| OP-16 | A host listener that calls `setCallback()` on the kit's streamed answer sends its own body under the kit's policy, and the place stays taken for `downloads.seconds` + 30 s: document or detect (ZOJ-I5) | Builder | 0.1.1 |
+| OP-17 | The CI jobs named "Symfony 8.1" install 8.2 (`^8.1`); 8.1 runs only in the demo: pin or rename them (ZOJ-I7) | Builder | 0.1.1 |
+| OP-18 | The stalled-reader check keeps a CPU core busy while it waits: a short sleep in `CurlHttpProbe::stall()` (ZOJ-I8) | Builder | 0.1.1 |

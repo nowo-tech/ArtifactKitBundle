@@ -9,6 +9,7 @@ use Monolog\Level;
 use Monolog\LogRecord;
 use Nowo\ArtifactKitBundle\Bridge\Monolog\RedactTicketsProcessor;
 use Nowo\ArtifactKitBundle\Infrastructure\Dbal\TableNames;
+use Nowo\ArtifactKitBundle\Infrastructure\Symfony\Controller\ContentController;
 use Nowo\ArtifactKitBundle\Infrastructure\Symfony\EventSubscriber\ContentIsolationSubscriber;
 use Nowo\ArtifactKitBundle\Infrastructure\Symfony\Http\ContentHeaders;
 use Nowo\ArtifactKitBundle\Tests\Fixtures\Host\MisbehavingHost;
@@ -92,6 +93,18 @@ final class IsolationTest extends WebTestCase
         $ticket = $this->ticket($this->publish(self::HTML)->artifactId);
         $this->assertFixedNotFound('/es/artifacts/r/' . $ticket, []);
         self::assertStringContainsString('import the routes without a prefix', implode("\n", $this->logger()->messages('error')));
+    }
+
+    #[Test]
+    public function aHostThatCallsTheContentControllerItselfGetsNotFound(): void
+    {
+        $this->web();
+        $request = Request::create('/host/page', 'GET', [], ['PHPSESSID' => 'abc'], [], ['HTTP_SEC_FETCH_DEST' => 'iframe']);
+        $request->attributes->add(['_controller' => ContentController::class . '::__invoke', 'ticket' => $this->ticket($this->publish(self::HTML)->artifactId)]);
+        $response = $this->kernelHandle($request);
+        self::assertSame(404, $response->getStatusCode());
+        self::assertStringNotContainsString('Hello', (string) $response->getContent());
+        self::assertSame(0, $this->placesHeld());
     }
 
     /**

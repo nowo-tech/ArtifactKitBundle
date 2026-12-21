@@ -140,7 +140,8 @@ replays answers 409 with `X-Conflict-Code` ([CONCURRENCY.md](CONCURRENCY.md)).
 | `allow_unauthenticated` | Development only: `true` skips this check. The pages still need a signed-in person and the access policy's yes |
 
 A signed-in person who fails the check gets the same 404 as for an unknown page; with nobody signed in, your firewall's
-entry point answers. No list of the kit says how many artifacts exist: the pages say only whether there is a next one.
+entry point answers. No list of the kit shows a total, only whether there is a next page; a short page
+that has a next one still tells how many of its rows the policy hides.
 
 ## Doctrine
 

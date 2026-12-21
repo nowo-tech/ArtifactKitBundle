@@ -84,6 +84,10 @@ final class CommandsTest extends KernelTestCase
         $tester = $this->command('nowo:artifact-kit:check-isolation', ['--url' => 'http://localhost/', '--wait' => '1', '--http' => '1.1,2,3']);
         self::assertSame(Command::SUCCESS, $tester->getStatusCode(), $tester->getDisplay());
         self::assertStringContainsString('PASS stalled reader, HTTP/2', $tester->getDisplay());
+        $tester = $this->command('nowo:artifact-kit:check-isolation', ['--url' => 'http://localhost', '--skip-stall' => true]);
+        self::assertSame(Command::SUCCESS, $tester->getStatusCode(), $tester->getDisplay());
+        self::assertStringEndsWith("The checks that ran passed. Not checked: the stalled reader.\n", $tester->getDisplay());
+        self::assertStringNotContainsString('All checks passed', $tester->getDisplay());
         $probe              = $this->service('test.probe', KernelProbe::class);
         $probe->extraHeader = 'x-powered-by';
         $probe->stall       = 'hold';

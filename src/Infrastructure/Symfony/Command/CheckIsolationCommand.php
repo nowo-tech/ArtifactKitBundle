@@ -176,7 +176,7 @@ final class CheckIsolationCommand extends Command
                 $failures += $http === null ? 1 : 0;
             }
         }
-        $output->writeln($failures === 0 ? '<info>All checks passed.</info>' : sprintf('<error>%d check(s) failed: do not go to production.</error>', $failures));
+        $output->writeln($failures === 0 ? ($input->getOption('skip-stall') === true ? '<comment>The checks that ran passed. Not checked: the stalled reader.</comment>' : '<info>All checks passed.</info>') : sprintf('<error>%d check(s) failed: do not go to production.</error>', $failures));
 
         return $failures === 0 ? Command::SUCCESS : Command::FAILURE;
     }

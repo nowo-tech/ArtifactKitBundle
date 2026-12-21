@@ -78,14 +78,16 @@ every artifact tells the person (see [Residual risks](#residual-risks)).
   -4096 and finish request) the token is null again; a session started during the request answers a plain 500.
 - Only one way to write the address gets content. An encoded letter, `%2F`, a final slash, `/index.php/...`, a base path or
   a content route imported under a prefix get the isolation and the fixed 404; the last one also writes an error to the
-  log. The matched controller is checked after the router and before the firewall, so a route the path check does not
-  know is isolated too.
+  log. A host that calls the content controller itself (a forward, a route of its own) also gets the 404: the controller
+  serves nothing without the mark of the isolation.
 - The last response listener keeps only the allowed headers (`Content-Type`, `Content-Disposition`,
   `Content-Security-Policy`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`,
   `X-DNS-Prefetch-Control`, `Cross-Origin-Resource-Policy`, `Cache-Control`, `X-Robots-Tag`, `Content-Length`, `Date`,
   and `Location` on the one redirect) and lets only the kit's own response out, with exactly the kit's policy. When a
   listener of the application, or the Web Profiler, added to or changed that policy, the kit puts the one it chose back
-  and logs a warning; it can only put back one of its own constants, so this never weakens the page. A response that is
+  and logs a warning; it can only put back one of its own constants. So a policy of the
+  application never applies on this route, not even a stricter one: `ARTIFACT_KIT_SCRIPTS` is the switch for scripts. A
+  response that is
   not the kit's is replaced by a plain 500. None of this depends on debug mode.
 - The policy (`ContentHeaders`): `sandbox` (or `sandbox allow-scripts` for HTML when `ARTIFACT_KIT_SCRIPTS` is on),
   `default-src 'none'`, `script-src 'none'` (or `'unsafe-inline'`), `connect-src 'none'`, `frame-src 'none'`,
@@ -149,7 +151,8 @@ every artifact tells the person (see [Residual risks](#residual-risks)).
 - `false`, an exception, an unknown id, another scope, a trashed or blocked artifact: the same 404. May view but not
   act: 403. Failed store or policy: 503.
 - The administrators' pages have a check of their own, the `security` node (REQ-UI-002), before the policy and before
-  CSRF. No list says how many artifacts exist, only whether there is a next page.
+  CSRF. No list shows a total. A page is cut before the policy filters its rows, so a
+  short page that has a next one tells how many of its rows are hidden.
 - Every write checks scope, deleted, blocked and permission again under the artifact's row lock.
 
 ### Exact identifiers

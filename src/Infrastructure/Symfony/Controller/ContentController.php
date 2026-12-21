@@ -55,6 +55,10 @@ final readonly class ContentController
         $settings  = $this->settings->settings();
         $ancestors = self::frameAncestors($settings);
         $origin    = $settings->contentOrigin();
+        if ($request->attributes->get(ContentIsolationSubscriber::MARKER) !== true) {
+            // Called by the host itself (a forward, a route of its own): the request was not isolated.
+            return $this->fixed->notFound($request, $ancestors);
+        }
         if ($origin !== null && $request->getSchemeAndHttpHost() !== $origin) {
             return $this->fixed->notFound($request, $ancestors);
         }

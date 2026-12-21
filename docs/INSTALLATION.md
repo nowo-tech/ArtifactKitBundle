@@ -373,8 +373,8 @@ no data) with its own tickets, through the real web server, and fails when:
    when the PHP worker left the write and freed its place. If the row still holds the place, the web server's write
    limit is missing or too long.
 
-`--skip-stall` skips check 6 (it takes about 95 seconds per HTTP version with the defaults), prints `NOT CHECKED` and
-does not make the command fail: use it while you write the other rules, never as the last run. The command does not
+`--skip-stall` skips check 6 (it takes about 95 seconds per HTTP version with the defaults), says so in
+its last line and does not make the command fail: use it while you write the other rules, never as the last run. The command does not
 detect which HTTP versions your server offers: pass every version browsers can use (`--http=1.1,2`; HTTP/3 is not
 tested). Without `--http` it checks HTTP/1.1; with an `https` address it then also prints
 `NOT CHECKED stalled reader, HTTP/2` and **fails**, because browsers use HTTP/2 there. Pass `--http=1.1` only when your
