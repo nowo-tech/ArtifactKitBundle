@@ -7,7 +7,6 @@ namespace Nowo\ArtifactKitBundle\Infrastructure\Symfony\Probe;
 use RuntimeException;
 
 use function count;
-use function curl_close;
 use function curl_exec;
 use function curl_getinfo;
 use function curl_init;
@@ -96,7 +95,7 @@ final class CurlHttpProbe implements HttpProbeInterface
         curl_exec($handle);
         $status  = curl_getinfo($handle, CURLINFO_RESPONSE_CODE);
         $version = curl_getinfo($handle, CURLINFO_HTTP_VERSION);
-        curl_close($handle);
+        unset($handle); // frees the handle and its connection (curl_close() is a no-op since PHP 8, deprecated in 8.5)
         if ($status === 0) {
             throw new RuntimeException('No answer from ' . $url);
         }
@@ -128,7 +127,7 @@ final class CurlHttpProbe implements HttpProbeInterface
             }
         } while ($running > 0 && hrtime(true) < $until);
         curl_multi_remove_handle($multi, $handle);
-        curl_close($handle);
+        unset($handle); // frees the handle and its connection (curl_close() is a no-op since PHP 8, deprecated in 8.5)
         curl_multi_close($multi);
     }
 

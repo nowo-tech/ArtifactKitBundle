@@ -69,6 +69,9 @@ abstract class ArtifactContentStoreContractTestCase extends TestCase
         parent::tearDown();
     }
 
+    /**
+     * The bytes come back whole, in reads never larger than asked; a reference holds at most 255 characters; keep() may be repeated.
+     */
     #[Test]
     public function storedBytesComeBackWholeInBoundedReads(): void
     {
@@ -90,6 +93,9 @@ abstract class ArtifactContentStoreContractTestCase extends TestCase
         self::assertSame($bytes, $read);
     }
 
+    /**
+     * The same bytes stored twice give two references.
+     */
     #[Test]
     public function everyPutHasItsOwnReference(): void
     {
@@ -101,6 +107,9 @@ abstract class ArtifactContentStoreContractTestCase extends TestCase
         self::assertCount(3, array_unique($references), 'the same bytes stored twice give two references');
     }
 
+    /**
+     * A reference opens nothing for another scope or artifact, and an unknown reference opens nothing.
+     */
     #[Test]
     public function aReferenceOpensOnlyForItsScopeAndArtifact(): void
     {
@@ -113,6 +122,9 @@ abstract class ArtifactContentStoreContractTestCase extends TestCase
         self::assertRefused($store, 'unknown-reference', 'scope-1', 'artifact-1');
     }
 
+    /**
+     * expire() takes effect at once for open(), may be repeated and leaves other references alone.
+     */
     #[Test]
     public function expiredReferencesAreGoneAtOnce(): void
     {
@@ -128,6 +140,9 @@ abstract class ArtifactContentStoreContractTestCase extends TestCase
         $stream->close();
     }
 
+    /**
+     * olderThan() lists each object written before the date once, in pages that end with an empty one.
+     */
     #[Test]
     public function oldObjectsAreListedInStablePages(): void
     {

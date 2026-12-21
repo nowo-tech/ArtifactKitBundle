@@ -231,7 +231,7 @@ final class ContentRouteTest extends WebTestCase
     /**
      * Only the headers of 4.3 (and Location on a redirect).
      *
-     * @param array<string, list<string|null>> $headers
+     * @param array<array-key, list<string|null>> $headers
      */
     private static function assertExactHeaders(array $headers, bool $redirect = false): void
     {
