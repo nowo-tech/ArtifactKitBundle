@@ -16,10 +16,17 @@
 		anonymous
 	}
 
-	# Contract 4.4: refuse %2f, %5c and ".." (any escape, "..", or backslash) under the content path.
-	@content_escape expression `{http.request.orig_uri}.matches("^/artifacts/r/[^?#]*(%|\\.\\.|\\\\)")`
+	# The front controller has no address of its own: /index.php/artifacts/r/… would skip the write limit below.
+	@front path /index.php /index.php/*
+	# Contract 4.4: the web server refuses %2f, %5c, ".." and every other escape under the content path. The path is
+	# compared decoded, as browsers (frame-src) and PHP do: /artifacts/%72/..%2f..%2fbundles/… would else reach a
+	# static file of the public folder. A real address is /artifacts/r/ and a ticket of [A-Za-z0-9_-], nothing else.
+	@content_escape expression `{http.request.uri.path}.startsWith("/artifacts/r/") && !{http.request.orig_uri}.matches("^/artifacts/r/[A-Za-z0-9_-]+([?].*)?$")`
 	@content_paths path_regexp ^/artifacts/(r/|s/[^/]+/a/[^/]+/v/[0-9]+/download$)
 
+	handle @front {
+		respond 404
+	}
 	handle @content_escape {
 		respond 400
 	}

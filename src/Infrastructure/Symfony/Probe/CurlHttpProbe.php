@@ -38,6 +38,7 @@ use const CURLOPT_HEADERFUNCTION;
 use const CURLOPT_HTTP_VERSION;
 use const CURLOPT_HTTPHEADER;
 use const CURLOPT_NOBODY;
+use const CURLOPT_PATH_AS_IS;
 use const CURLOPT_TIMEOUT;
 use const CURLOPT_URL;
 use const CURLOPT_WRITEFUNCTION;
@@ -74,6 +75,7 @@ final class CurlHttpProbe implements HttpProbeInterface
             CURLOPT_CUSTOMREQUEST  => $method,
             CURLOPT_NOBODY         => $method === 'HEAD',
             CURLOPT_FOLLOWLOCATION => false,
+            CURLOPT_PATH_AS_IS     => true, // `..` must reach the server as written
             CURLOPT_TIMEOUT        => self::TIMEOUT,
             CURLOPT_HTTPHEADER     => self::lines($headers),
             CURLOPT_HEADERFUNCTION => static function (mixed $curl, string $line) use (&$seen): int {

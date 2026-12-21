@@ -10,6 +10,7 @@ use Nowo\ArtifactKitBundle\Tests\Fixtures\Host\KernelProbe;
 use Nowo\ArtifactKitBundle\Tests\Integration\Kernel\KernelTestCase;
 use PHPUnit\Framework\Attributes\Test;
 use Symfony\Component\Console\Command\Command;
+use Symfony\Component\Console\Tester\CommandTester;
 
 use function base64_decode;
 use function json_decode;
@@ -91,7 +92,8 @@ final class CommandsTest extends KernelTestCase
         self::assertStringContainsString('unexpected header x-powered-by', $tester->getDisplay());
         self::assertStringContainsString('the worker was still held', $tester->getDisplay());
         $tester = $this->command('nowo:artifact-kit:check-isolation', ['--url' => 'http://localhost', '--skip-stall' => true]);
-        self::assertStringNotContainsString('stalled', $tester->getDisplay());
+        self::assertStringContainsString('NOT CHECKED stalled reader (--skip-stall)', $tester->getDisplay());
+        self::assertStringNotContainsString('PASS stalled', $tester->getDisplay());
         $probe->extraHeader = null;
         foreach (['policy' => 'policy is not exactly', 'value' => 'X-Content-Type-Options is not', 'redirect' => 'a redirect', 'throw' => 'No answer from'] as $tamper => $message) {
             $probe->tamper = $tamper;
@@ -99,5 +101,46 @@ final class CommandsTest extends KernelTestCase
             self::assertSame(Command::FAILURE, $tester->getStatusCode());
             self::assertStringContainsString($message, $tester->getDisplay());
         }
+    }
+
+    #[Test]
+    public function checkIsolationSeesTheWaysAroundTheWebServerRules(): void
+    {
+        $this->boot([], ['memory_store' => true]);
+        $probe        = $this->service('test.probe', KernelProbe::class);
+        $probe->rules = 'raw';
+        $tester       = $this->command('nowo:artifact-kit:check-isolation', ['--url' => 'http://localhost', '--skip-stall' => true]);
+        self::assertSame(Command::FAILURE, $tester->getStatusCode());
+        $display = $tester->getDisplay();
+        self::assertStringContainsString('FAIL path trick /artifacts/%72/..%2f..%2fbundles/nowoartifactkit/js/artifact-kit.js: status 200', $display);
+        self::assertStringContainsString('FAIL path trick /%61rtifacts/r/..%2f..%2fbundles/nowoartifactkit/js/artifact-kit.js: status 200', $display);
+        self::assertStringContainsString('PASS path trick /artifacts/r/..%2f..%2fbundles/nowoartifactkit/js/artifact-kit.js', $display);
+        self::assertStringContainsString('FAIL content address behind the front controller, /index.php/artifacts/r/: it reached the application', $display);
+        self::assertStringContainsString('FAIL content address behind the front controller, /%69ndex.php/artifacts/r/: it reached the application', $display);
+        // The kit itself answers an encoded letter with its 404.
+        self::assertStringContainsString('PASS content address with an encoded letter, /artifacts/%72/', $display);
+        $probe->rules  = 'none';
+        $probe->tamper = 'moved';
+        $display       = $this->command('nowo:artifact-kit:check-isolation', ['--url' => 'http://localhost', '--skip-stall' => true])->getDisplay();
+        self::assertStringContainsString('FAIL content address with an encoded letter, /artifacts/%72/: status 301, expected 4xx', $display);
+        self::assertContains('http://localhost/artifacts/r/%2f..%2findex.php', $probe->urls);
+    }
+
+    #[Test]
+    public function checkIsolationFailsWhenHttp2WasNotChecked(): void
+    {
+        $this->boot([], ['memory_store' => true]);
+        $run    = fn (?string $http): CommandTester => $this->command('nowo:artifact-kit:check-isolation', ['--url' => 'https://localhost', '--wait' => '1'] + ($http === null ? [] : ['--http' => $http]));
+        $tester = $run(null);
+        self::assertSame(Command::FAILURE, $tester->getStatusCode());
+        self::assertStringContainsString('NOT CHECKED stalled reader, HTTP/2', $tester->getDisplay());
+        self::assertStringContainsString('1 check(s) failed', $tester->getDisplay());
+        $tester = $run('1.1');
+        self::assertSame(Command::SUCCESS, $tester->getStatusCode(), $tester->getDisplay());
+        self::assertStringContainsString('NOT CHECKED stalled reader, HTTP/2', $tester->getDisplay());
+        $tester = $run('1.1,2');
+        self::assertSame(Command::SUCCESS, $tester->getStatusCode(), $tester->getDisplay());
+        self::assertStringNotContainsString('NOT CHECKED', $tester->getDisplay());
+        self::assertSame(Command::INVALID, $run('3')->getStatusCode());
     }
 }

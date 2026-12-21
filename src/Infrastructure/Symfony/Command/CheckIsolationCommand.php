@@ -21,6 +21,7 @@ use Throwable;
 
 use function array_intersect;
 use function array_keys;
+use function bin2hex;
 use function count;
 use function explode;
 use function in_array;
@@ -30,6 +31,10 @@ use function preg_match;
 use function rtrim;
 use function sleep;
 use function sprintf;
+use function str_repeat;
+use function str_starts_with;
+use function substr;
+use function substr_count;
 
 /**
  * `nowo:artifact-kit:check-isolation --url=https://app.example`: checks what really arrives through the web server
@@ -41,9 +46,14 @@ use function sprintf;
  * - `Range` or a conditional request gets anything but 200 and the full body;
  * - a load without `Sec-Fetch-Dest` gets the content (with `require_fetch_metadata` on) or any load gets a redirect
  *   that is not the `document` one;
- * - `%2f`, `%5c` or `..` under the content path reach anything (the web server must refuse them, 4.4);
+ * - `%2f`, `%5c` or `..` under the content path, also with a letter of the path encoded, reach a file or the
+ *   application (the web server must refuse them, 4.4);
+ * - a content address with an encoded letter gets anything but 4xx, or one behind the front controller
+ *   (`/index.php/artifacts/r/…`) is not refused by the web server itself: that way skips the write limit (4.6), also
+ *   for the download route;
  * - **a reader that stops reading still holds its PHP worker after `downloads.seconds` + 30 seconds**, for each HTTP
- *   version the server offers (4.6). Without a passing check: no production.
+ *   version the server offers (4.6). Without a passing check: no production. With an https URL and no `--http`, HTTP/2
+ *   is reported as not checked, and that is a failure.
  *
  * Exit code 0 only when every check passes.
  */
@@ -75,7 +85,7 @@ final class CheckIsolationCommand extends Command
             ->addOption('url', null, InputOption::VALUE_REQUIRED, 'Origin the browsers use for the content route (https://app.example, or the content site).')
             ->addOption('skip-stall', null, InputOption::VALUE_NONE, 'Skip the stalled-reader check (it waits downloads.seconds + 30 seconds per HTTP version).')
             ->addOption('wait', null, InputOption::VALUE_REQUIRED, 'Seconds to wait for the stalled reader (default downloads.seconds + 30).')
-            ->addOption('http', null, InputOption::VALUE_REQUIRED, 'HTTP versions of the stalled-reader check, comma separated: 1.1 and 2 (2 needs https).', '1.1');
+            ->addOption('http', null, InputOption::VALUE_REQUIRED, 'HTTP versions of the stalled-reader check, comma separated: 1.1 and 2 (2 needs https). Default 1.1; with an https URL name every version browsers can use, or the command fails.');
     }
 
     /**
@@ -89,8 +99,17 @@ final class CheckIsolationCommand extends Command
 
             return Command::INVALID;
         }
+        $http     = $input->getOption('http');
+        $versions = array_intersect(['1.1', '2'], explode(',', is_string($http) ? $http : '1.1'));
+        if ($versions === []) {
+            $output->writeln('<error>--http must be 1.1, 2 or 1.1,2</error>');
+
+            return Command::INVALID;
+        }
         $settings = $this->settings->settings();
-        $base     = rtrim($url, '/') . ArtifactKitRouteLoader::contentPath($this->prefix);
+        $origin   = rtrim($url, '/');
+        $path     = ArtifactKitRouteLoader::contentPath($this->prefix);
+        $base     = $origin . $path;
         $policy   = ContentHeaders::staticPolicy(ContentController::frameAncestors($settings));
         $failures = 0;
 
@@ -117,18 +136,29 @@ final class CheckIsolationCommand extends Command
 
             return $answer->status !== 404 || $answer->first('location') !== null ? 'status ' . $answer->status : null;
         });
-        foreach (['%2f', '%2F', '%5c', '%5C', '..%2f', '%2e%2e/'] as $trick) {
-            $failures += $this->check($output, 'path trick ' . $trick, function () use ($base, $trick): ?string {
-                $answer = $this->probe->request('GET', $base . $trick . '..' . $trick . 'index.php', ['Sec-Fetch-Dest' => 'iframe']);
+        // The same path with one letter encoded: servers that read the raw address miss it, browsers and PHP do not.
+        $encoded = [substr($path, 0, -2) . '%72/', '/%' . bin2hex($path[1]) . substr($path, 2)];
+        foreach ([$path, ...$encoded] as $prefix) {
+            foreach ($this->tricks($path) as $trick) {
+                $failures += $this->check($output, 'path trick ' . $prefix . $trick, fn (): ?string => $this->refusedByServer($this->probe->request('GET', $origin . $prefix . $trick, ['Sec-Fetch-Dest' => 'iframe']), $policy));
+            }
+        }
+        foreach ($encoded as $prefix) {
+            $failures += $this->check($output, 'content address with an encoded letter, ' . $prefix, function () use ($origin, $prefix): ?string {
+                $answer = $this->probe->request('GET', $origin . $prefix . $this->gateway->issueCheck(), ['Sec-Fetch-Dest' => 'iframe']);
 
-                return $answer->status >= 200 && $answer->status < 400 ? 'status ' . $answer->status . ' (the web server must refuse it)' : null;
+                return $answer->status < 400 || $answer->status > 499 ? 'status ' . $answer->status . ', expected 4xx' : null;
             });
         }
-        if (!$input->getOption('skip-stall')) {
-            $wait     = $input->getOption('wait');
-            $wait     = is_numeric($wait) ? (int) $wait : $settings->placeSeconds();
-            $versions = $input->getOption('http');
-            foreach (array_intersect(['1.1', '2'], explode(',', is_string($versions) ? $versions : '1.1')) as $version) {
+        foreach (['/index.php', '/%69ndex.php'] as $front) {
+            $failures += $this->check($output, 'content address behind the front controller, ' . $front . $path, fn (): ?string => $this->refusedByServer($this->probe->request('GET', $origin . $front . $path . $this->gateway->issueCheck(), ['Sec-Fetch-Dest' => 'iframe']), $policy));
+        }
+        if ($input->getOption('skip-stall') === true) {
+            $output->writeln('<comment>NOT CHECKED</comment> stalled reader (--skip-stall): run it before production');
+        } else {
+            $wait = $input->getOption('wait');
+            $wait = is_numeric($wait) ? (int) $wait : $settings->placeSeconds();
+            foreach ($versions as $version) {
                 $failures += $this->check($output, 'stalled reader, HTTP/' . $version . ' (waits ' . $wait . ' s)', function () use ($base, $version, $wait): ?string {
                     $token  = $this->gateway->issueCheck();
                     $ticket = $this->gateway->ticket($token) ?? throw new RuntimeException('no ticket');
@@ -141,10 +171,46 @@ final class CheckIsolationCommand extends Command
                     return $this->gate->released($ticket->id) ? null : 'the worker was still held: set the web server\'s write limit for the content paths (at or above downloads.seconds) so it frees a stalled worker';
                 });
             }
+            if (!in_array('2', $versions, true) && str_starts_with($url, 'https://')) {
+                $output->writeln('<comment>NOT CHECKED</comment> stalled reader, HTTP/2: browsers use it over https; run with --http=1.1,2 (or --http=1.1 when the server does not offer it)');
+                $failures += $http === null ? 1 : 0;
+            }
         }
         $output->writeln($failures === 0 ? '<info>All checks passed.</info>' : sprintf('<error>%d check(s) failed: do not go to production.</error>', $failures));
 
         return $failures === 0 ? Command::SUCCESS : Command::FAILURE;
+    }
+
+    /**
+     * Addresses under the content path that try to leave it: to the front controller, and to a file every installation
+     * has (the kit's own page script).
+     *
+     * @return list<string>
+     */
+    private function tricks(string $path): array
+    {
+        $up     = substr_count($path, '/') - 1;
+        $tricks = [];
+        foreach (['%2f', '%2F', '%5c', '%5C', '..%2f', '%2e%2e/'] as $trick) {
+            $tricks[] = $trick . '..' . $trick . 'index.php';
+        }
+        foreach (['..%2f', '..%2F', '%2e%2e%2f', '..%5c'] as $trick) {
+            $tricks[] = str_repeat($trick, $up) . 'bundles/nowoartifactkit/js/artifact-kit.js';
+        }
+
+        return $tricks;
+    }
+
+    /**
+     * Null when the web server itself refused the address: 4xx, and not an answer of the application.
+     */
+    private function refusedByServer(ProbeResponse $answer, string $policy): ?string
+    {
+        if ($answer->status < 400 || $answer->status > 499) {
+            return 'status ' . $answer->status . ' (the web server must refuse it)';
+        }
+
+        return in_array($policy, $answer->all('content-security-policy'), true) ? 'it reached the application (the web server must refuse it)' : null;
     }
 
     /**
