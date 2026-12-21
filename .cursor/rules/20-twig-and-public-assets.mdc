@@ -1,0 +1,24 @@
+---
+description: Twig templates and public bundle assets
+globs:
+  - "templates/**/*.twig"
+  - "src/**/Resources/views/**/*.twig"
+  - "src/Resources/public/**/*"
+alwaysApply: false
+---
+
+ArtifactKitBundle ships one Twig template, `src/Resources/views/join.html.twig` (namespace `@NowoArtifactKitBundle`),
+on the UiKit auth scaffold, with the FormKit Join form (never raw `<form>` / `<input>` tags: `make
+check-no-raw-html-form`). It has no public assets of its own (no `src/Resources/public`). The manage UI arrives in 0.2.
+Demo templates live in `demo/symfony8/templates`. Hosts override the page in `templates/bundles/NowoArtifactKitBundle/`
+(docs/TEMPLATES.md).
+
+Prefer:
+- small, backward-compatible template and public asset changes
+- preserving current block structure
+- local DOM updates
+- reusing existing classes, ids, and hooks
+- minimal asset changes
+
+Do not edit generated files inside src/Resources/public/build.
+Do not rewrite entire templates or public asset trees for a local change.

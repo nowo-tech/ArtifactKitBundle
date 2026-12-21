@@ -1,0 +1,138 @@
+# Translations of NowoArtifactKitBundle (eu).
+# The warning.* texts are security texts (contract 6.1, REQ-I18N-002): this language still needs a reviewer.
+artifact_kit:
+    admin:
+        block: "Blokeatu"
+        block_confirm:
+            text: "Inork ezin du ireki desblokeatu arte. Froga gisa gordetzen da."
+            title: "Artefaktu hau blokeatu?"
+        empty: "Ez dago artefakturik."
+        intro: "Blokeatu artefaktu bat leku guztietan gelditzeko, ireki gabe. Blokeatutako artefaktu bat ezin da ezabatu."
+        title: "Artefaktuak: administrazioa"
+        unblock: "Desblokeatu"
+    bar:
+        old_version: "ez da uneko bertsioa"
+        through_token: "token baten bidez argitaratua"
+        version: "%version% bertsioa"
+    column:
+        days_left: "Gainerako egunak"
+        kind: "Mota"
+        scope: "Esparrua"
+        state: "Egoera"
+        title: "Izenburua"
+        updated: "Eguneratua"
+        version: "Bertsioa"
+    content:
+        limit:
+            many: "Jende askok artefaktuak irekitzen ari da orain."
+            person: "Hainbat artefaktu kargatzen ari dituzu."
+            reload: "Itxaron segundo batzuk eta sakatu Birkargatu."
+        not_found:
+            text: "Eduki hau ezin da erakutsi. Ireki artefaktua bere orritik."
+            title: "Ez da aurkitu"
+        open_from_page:
+            text: "Helbide honek artefaktuaren orriaren barruan bakarrik funtzionatzen du."
+            title: "Ireki artefaktu hau bere orritik"
+        unavailable:
+            title: "Edukia ez dago eskuragarri oraintxe."
+    flash:
+        blocked: "Artefaktua blokeatu da."
+        lock_conflict: "Beste norbait artefaktu hau aldatzen ari da. Saiatu berriro une batean."
+        purged: "Artefaktua ezabatu da."
+        restored: "Bertsioa bertsio berri gisa berreskuratu da."
+        trashed: "Artefaktua zakarrontzira eraman da."
+        unblocked: "Artefaktua desblokeatu da."
+        untrashed: "Artefaktua berreskuratu da."
+        version_conflict: "Norbaitek bertsio berri bat argitaratu du bitartean; ez da ezer aldatu."
+    form:
+        cancel: "Utzi"
+        file: "Fitxategia"
+        file_help: "HTML, SVG edo Markdown fitxategi bat, UTF-8 kodetzean."
+        lock_conflict: "Beste norbait artefaktu hau aldatzen ari da. Saiatu berriro une batean."
+        title: "Izenburua"
+        title_changed: "Beste norbaitek izenburua aldatu du bitartean. Egiaztatu eta saiatu berriro."
+    frame:
+        back: "Itzuli barrara"
+        cannot_show: "Leiho honek ezin du orria modu seguruan erakutsi. Ireki ezazu zure nabigatzailean:"
+        enter: "Sartu edukian"
+        fields: "Orri honek idatz daitekeen eremu bat du, beraz edukia blokeatuta geratzen da."
+        not_loading: "Ez al da kargatzen?"
+        open_browser: "ireki zure nabigatzailean"
+        own_window: "Ireki edukia bere leihoan"
+        reload: "Birkargatu"
+        service_worker: "Gune honetako service worker batek orri hau kudeatzen du; ikusi instalazio-gida."
+        skip: "Saltatu edukia"
+        title: "%title%, %version% bertsioa"
+    kind:
+        html: "HTML"
+        markdown: "Markdown"
+        svg: "SVG"
+    list:
+        empty:
+            no_publish: "Hemen ez da oraindik ezer argitaratu."
+            publish: "Argitaratu HTML, SVG edo Markdown orri bat hemen partekatzeko."
+            title: "Oraindik ez dago artefakturik"
+        publish: "Argitaratu"
+        title: "Artefaktuak"
+        trash: "Zakarrontzia"
+    person:
+        unknown: "Pertsona ezezaguna"
+    publish:
+        as_new: "Gorde artefaktu berri gisa"
+        conflict: "Norbaitek bertsio berri bat argitaratu du bitartean."
+        conflict_no_js: "%version% bertsioa argitaratu da bitartean. Ireki ezazu, edo aukeratu berriro zure fitxategia gainean argitaratzeko."
+        hint: "HTML, SVG edo Markdown, %size% MB arte"
+        intro: "Zerbitzariak fitxategitik erabakitzen du mota: HTML, SVG edo Markdown."
+        new_title: "Argitaratu artefaktu bat"
+        open_new: "Ireki bertsio berria"
+        over: "Argitaratu gainean"
+        rules: "Orria isolatuta exekutatzen da: ezin ditu cookieak, biltegiratzea, inprimakiak, leiho gainerakorrak, plugin-ak edo beste zerbitzarietarako eskaerak erabili, eta ezin du aplikazio honetara iritsi. Scriptak administratzaileak aktibatu baditu soilik exekutatzen dira. SVG batek ezin du DOCTYPE, entitaterik edo link zein meta elementurik izan. Osagaien iturburu-kodea (React, Vue, Svelte) baztertzen da: argitaratu konpilatutako HTMLa."
+        submit: "Argitaratu"
+        version_title: "Argitaratu %title% artefaktuaren bertsio berri bat"
+    refused:
+        binary: "Fitxategia ez da testua."
+        component: "Osagai baten iturburu-kodea dirudi. Argitaratu konpilatutako HTMLa."
+        empty: "Fitxategia hutsik dago."
+        markdown_off: "Markdown ez dago eskuragarri hemen; argitaratu HTML edo SVG."
+        not_utf8: "Fitxategia ez da baliozko UTF-8 testua."
+        quota_exceeded: "Ez da lekurik geratzen fitxategi honentzat."
+        svg_doctype: "SVG batek ezin du DOCTYPE edo entitaterik izan."
+        svg_encoding: "SVGak UTF-8 izan behar du."
+        svg_link: "SVG batek ezin du link edo meta elementurik izan."
+        svg_malformed: "SVGa ez da ondo osatutako XML."
+        title: "Izenburuak 1 eta 200 karaktere artean izan behar ditu, kontrol-karaktererik gabe."
+        too_large: "Fitxategia handiegia da."
+    rename:
+        submit: "Gorde"
+        title: "Aldatu izena"
+    state:
+        blocked: "Blokeatua"
+        live: "Argitaratua"
+        trashed: "Zakarrontzian"
+    trash:
+        back: "Itzuli zerrendara"
+        days_left: "%count% egun"
+        empty: "Zakarrontzia hutsik dago."
+        intro: "Artefaktuak hemen geratzen dira %days% egunez, eta gero ezabatu egiten dira."
+        purge: "Ezabatu orain"
+        purge_confirm:
+            text: "Bere bertsio guztiak ezabatzen dira. Ezin da desegin."
+            title: "Artefaktu hau orain ezabatu?"
+        title: "Zakarrontzia"
+        untrash: "Berreskuratu"
+    view:
+        current: "unekoa"
+        download: "Deskargatu"
+        download_note: "Deskargatutako HTML edo SVG fitxategi batek ez du inolako isolamendurik: ez ezazu zure diskotik ireki."
+        publish_version: "Argitaratu bertsio berri bat"
+        rename: "Aldatu izena"
+        restore: "Berreskuratu %version% bertsioa"
+        trash: "Eraman zakarrontzira"
+        trash_confirm:
+            text: "Zakarrontzitik berreskura daiteke denbora batez."
+            title: "Artefaktu hau zakarrontzira eraman?"
+        versions: "Bertsioak"
+    warning:
+        scripts: "%name% egilearen lana. Orri honek bere kodea exekutatzen du. Bere egileak jakin dezake ireki duzula, eta bertan idazten, itsasten edo aukeratzen duzuna jaso dezake. Bertan klik egin ondoren, fitxa honetako beste toki batean teklatzen dituzun teklak ere atzeman ditzake. Ez sartu pasahitzik edo datu pertsonalik irekita dagoen bitartean."
+        scripts_off: "%name% egilearen lana. Orri honen kodea desaktibatuta dago, beraz bere zati batzuek agian ez dute funtzionatuko. Bere egileak jakin dezake ireki duzula. Bere estekek beste gune batzuetara eraman dezakete."
+        static: "%name% egilearen lana. Orri honek ez du kodea exekutatzen. Bere estekek beste gune batzuetara eraman dezakete."

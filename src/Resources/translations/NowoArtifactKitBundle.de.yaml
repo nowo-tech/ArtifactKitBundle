@@ -1,0 +1,138 @@
+# Translations of NowoArtifactKitBundle (de).
+# The warning.* texts are security texts (contract 6.1, REQ-I18N-002): this language still needs a reviewer.
+artifact_kit:
+    admin:
+        block: "Sperren"
+        block_confirm:
+            text: "Niemand kann es öffnen, bis es entsperrt wird. Es wird als Beweis aufbewahrt."
+            title: "Dieses Artefakt sperren?"
+        empty: "Keine Artefakte."
+        intro: "Sperre ein Artefakt, um es überall zu stoppen, ohne es zu öffnen. Ein gesperrtes Artefakt kann nicht gelöscht werden."
+        title: "Artefakte: Verwaltung"
+        unblock: "Entsperren"
+    bar:
+        old_version: "nicht die aktuelle Version"
+        through_token: "über ein Token veröffentlicht"
+        version: "Version %version%"
+    column:
+        days_left: "Verbleibende Tage"
+        kind: "Art"
+        scope: "Bereich"
+        state: "Status"
+        title: "Titel"
+        updated: "Aktualisiert"
+        version: "Version"
+    content:
+        limit:
+            many: "Viele Leute öffnen gerade Artefakte."
+            person: "Bei dir werden mehrere Artefakte geladen."
+            reload: "Warte ein paar Sekunden und klicke auf Neu laden."
+        not_found:
+            text: "Dieser Inhalt kann nicht angezeigt werden. Öffne das Artefakt von seiner Seite aus."
+            title: "Nicht gefunden"
+        open_from_page:
+            text: "Diese Adresse funktioniert nur innerhalb der Seite des Artefakts."
+            title: "Öffne dieses Artefakt von seiner Seite aus"
+        unavailable:
+            title: "Der Inhalt ist gerade nicht verfügbar."
+    flash:
+        blocked: "Das Artefakt wurde gesperrt."
+        lock_conflict: "Jemand anderes ändert dieses Artefakt gerade. Versuche es gleich noch einmal."
+        purged: "Das Artefakt wurde gelöscht."
+        restored: "Die Version wurde als neue Version wiederhergestellt."
+        trashed: "Das Artefakt wurde in den Papierkorb verschoben."
+        unblocked: "Das Artefakt wurde entsperrt."
+        untrashed: "Das Artefakt wurde wiederhergestellt."
+        version_conflict: "Jemand hat in der Zwischenzeit eine neue Version veröffentlicht; nichts wurde geändert."
+    form:
+        cancel: "Abbrechen"
+        file: "Datei"
+        file_help: "Eine HTML-, SVG- oder Markdown-Datei in UTF-8."
+        lock_conflict: "Jemand anderes ändert dieses Artefakt gerade. Versuche es gleich noch einmal."
+        title: "Titel"
+        title_changed: "Der Titel wurde in der Zwischenzeit von jemand anderem geändert. Prüfe ihn und versuche es erneut."
+    frame:
+        back: "Zurück zur Leiste"
+        cannot_show: "Dieses Fenster kann die Seite nicht sicher anzeigen. Öffne sie in deinem Browser:"
+        enter: "Inhalt betreten"
+        fields: "Diese Seite hat ein Feld, in das du tippen kannst, deshalb bleibt der Inhalt gesperrt."
+        not_loading: "Lädt es nicht?"
+        open_browser: "in deinem Browser öffnen"
+        own_window: "Inhalt in einem eigenen Fenster öffnen"
+        reload: "Neu laden"
+        service_worker: "Ein Service Worker dieser Website verarbeitet diese Seite; siehe die Installationsanleitung."
+        skip: "Inhalt überspringen"
+        title: "%title%, Version %version%"
+    kind:
+        html: "HTML"
+        markdown: "Markdown"
+        svg: "SVG"
+    list:
+        empty:
+            no_publish: "Hier wurde noch nichts veröffentlicht."
+            publish: "Veröffentliche eine HTML-, SVG- oder Markdown-Seite, um sie hier zu teilen."
+            title: "Noch keine Artefakte"
+        publish: "Veröffentlichen"
+        title: "Artefakte"
+        trash: "Papierkorb"
+    person:
+        unknown: "Unbekannte Person"
+    publish:
+        as_new: "Als neues Artefakt speichern"
+        conflict: "Jemand hat in der Zwischenzeit eine neue Version veröffentlicht."
+        conflict_no_js: "Version %version% wurde in der Zwischenzeit veröffentlicht. Öffne sie, oder wähle deine Datei erneut aus, um darüber zu veröffentlichen."
+        hint: "HTML, SVG oder Markdown, bis zu %size% MB"
+        intro: "Der Server bestimmt die Art anhand der Datei: HTML, SVG oder Markdown."
+        new_title: "Ein Artefakt veröffentlichen"
+        open_new: "Neue Version öffnen"
+        over: "Darüber veröffentlichen"
+        rules: "Die Seite läuft isoliert: Sie kann keine Cookies, keinen Speicher, keine Formulare, keine Pop-ups, keine Plug-ins und keine Anfragen an andere Server verwenden, und sie kann diese Anwendung nicht erreichen. Skripte laufen nur, wenn der Administrator sie eingeschaltet hat. Ein SVG darf kein DOCTYPE, keine Entitäten und keine link- oder meta-Elemente enthalten. Quellcode von Komponenten (React, Vue, Svelte) wird abgelehnt: Veröffentliche das gebaute HTML."
+        submit: "Veröffentlichen"
+        version_title: "Neue Version von %title% veröffentlichen"
+    refused:
+        binary: "Die Datei ist kein Text."
+        component: "Das sieht nach Quellcode einer Komponente aus. Veröffentliche stattdessen das gebaute HTML."
+        empty: "Die Datei ist leer."
+        markdown_off: "Markdown ist hier nicht verfügbar; veröffentliche HTML oder SVG."
+        not_utf8: "Die Datei ist kein gültiger UTF-8-Text."
+        quota_exceeded: "Für diese Datei ist kein Platz mehr vorhanden."
+        svg_doctype: "Das SVG darf kein DOCTYPE und keine Entitäten enthalten."
+        svg_encoding: "Das SVG muss UTF-8 sein."
+        svg_link: "Das SVG darf keine link- oder meta-Elemente enthalten."
+        svg_malformed: "Das SVG ist kein wohlgeformtes XML."
+        title: "Der Titel muss 1 bis 200 Zeichen haben, ohne Steuerzeichen."
+        too_large: "Die Datei ist zu groß."
+    rename:
+        submit: "Speichern"
+        title: "Umbenennen"
+    state:
+        blocked: "Gesperrt"
+        live: "Veröffentlicht"
+        trashed: "Im Papierkorb"
+    trash:
+        back: "Zurück zur Liste"
+        days_left: "%count% Tage"
+        empty: "Der Papierkorb ist leer."
+        intro: "Artefakte bleiben hier %days% Tage, dann werden sie gelöscht."
+        purge: "Jetzt löschen"
+        purge_confirm:
+            text: "Alle seine Versionen werden gelöscht. Das kann nicht rückgängig gemacht werden."
+            title: "Dieses Artefakt jetzt löschen?"
+        title: "Papierkorb"
+        untrash: "Wiederherstellen"
+    view:
+        current: "aktuell"
+        download: "Herunterladen"
+        download_note: "Eine heruntergeladene HTML- oder SVG-Datei hat keinerlei Isolierung: Öffne sie nicht von deiner Festplatte."
+        publish_version: "Neue Version veröffentlichen"
+        rename: "Umbenennen"
+        restore: "Version %version% wiederherstellen"
+        trash: "In den Papierkorb verschieben"
+        trash_confirm:
+            text: "Es kann eine Zeit lang aus dem Papierkorb wiederhergestellt werden."
+            title: "Dieses Artefakt in den Papierkorb verschieben?"
+        versions: "Versionen"
+    warning:
+        scripts: "Erstellt von %name%. Diese Seite führt ihren eigenen Code aus. Ihr Autor kann erfahren, dass du sie geöffnet hast, und kann erhalten, was du darin eingibst, einfügst oder auswählst. Nachdem du darin geklickt hast, kann sie auch Tasten erfassen, die du an anderer Stelle in diesem Tab tippst. Gib keine Passwörter oder persönlichen Daten ein, solange sie geöffnet ist."
+        scripts_off: "Erstellt von %name%. Der Code dieser Seite ist ausgeschaltet, daher funktionieren Teile davon möglicherweise nicht. Ihr Autor kann erfahren, dass du sie geöffnet hast. Ihre Links können zu anderen Websites führen."
+        static: "Erstellt von %name%. Diese Seite führt keinen Code aus. Ihre Links können zu anderen Websites führen."

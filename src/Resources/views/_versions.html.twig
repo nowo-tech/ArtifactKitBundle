@@ -1,0 +1,13 @@
+{#- The versions of an artifact (side panel body). Variables: versions (PageViews::viewer()['versions']). -#}
+<ol class="nowo-artifact-kit__versions" reversed data-testid="artifact-kit-versions">
+    {% for version in versions %}
+        <li data-testid="artifact-kit-version-{{ version.number }}">
+            <a href="{{ version.href }}" data-turbo="false">{{ 'artifact_kit.bar.version'|trans({'%version%': version.number}, 'NowoArtifactKitBundle') }}</a>
+            · <time datetime="{{ version.created|date('c') }}">{{ version.created|date('Y-m-d H:i') }}</time>
+            · {{ ('artifact_kit.kind.' ~ version.kind)|trans({}, 'NowoArtifactKitBundle') }}
+            {%- if version.through_token %} · {{ 'artifact_kit.bar.through_token'|trans({}, 'NowoArtifactKitBundle') }}{% endif %}
+            {%- if version.current %} · <strong>{{ 'artifact_kit.view.current'|trans({}, 'NowoArtifactKitBundle') }}</strong>{% endif %}
+            {%- if version.restore %} {{ include(nowo_ui_partial('action', 'NowoArtifactKitBundle'), {action: version.restore, context: 'row', bundle: 'NowoArtifactKitBundle'}, false) }}{% endif %}
+        </li>
+    {% endfor %}
+</ol>

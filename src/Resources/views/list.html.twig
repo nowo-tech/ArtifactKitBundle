@@ -1,0 +1,21 @@
+{#-
+  ArtifactKit list (contract 8, REQ-UI-003 page/list). Variable: page (View\ListPage). Rows: id, title, href, kind,
+  version, updated, blocked, state (Label). Links to the viewer carry data-turbo="false" (contract 4.2).
+-#}
+{% extends '@NowoUiKitBundle/page/list.html.twig' %}
+
+{% block nowo_ui_head %}{{ parent() }}{{ include('@NowoArtifactKitBundle/_assets.html.twig') }}{% endblock %}
+
+{% block nowo_ui_list_row %}
+    <td class="{{ nowo_ui_class('table_cell', page.bundle) }}" data-label="{{ 'artifact_kit.column.title'|trans({}, 'NowoArtifactKitBundle') }}" data-nowo-ui-phone="primary">
+        {%- if row.blocked -%}
+            <span data-testid="artifact-kit-row-title">{{ row.title }}</span>
+        {%- else -%}
+            <a href="{{ row.href }}" data-turbo="false" data-testid="artifact-kit-row-title">{{ row.title }}</a>
+        {%- endif -%}
+    </td>
+    <td class="{{ nowo_ui_class('table_cell', page.bundle) }}" data-label="{{ 'artifact_kit.column.kind'|trans({}, 'NowoArtifactKitBundle') }}">{{ ('artifact_kit.kind.' ~ row.kind)|trans({}, 'NowoArtifactKitBundle') }}</td>
+    <td class="{{ nowo_ui_class('table_cell', page.bundle) }} nowo-ui-cell--end" data-label="{{ 'artifact_kit.column.version'|trans({}, 'NowoArtifactKitBundle') }}">{{ row.version }}</td>
+    <td class="{{ nowo_ui_class('table_cell', page.bundle) }}" data-label="{{ 'artifact_kit.column.updated'|trans({}, 'NowoArtifactKitBundle') }}" data-nowo-ui-priority="2">{{ row.updated }}</td>
+    <td class="{{ nowo_ui_class('table_cell', page.bundle) }}" data-label="{{ 'artifact_kit.column.state'|trans({}, 'NowoArtifactKitBundle') }}">{{ row.state|nowo_ui_trans }}</td>
+{% endblock %}

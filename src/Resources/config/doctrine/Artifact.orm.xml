@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Read-only mapping of <prefix>artifact_kit_artifact (the prefix and the binary collations are added by SchemaMetadataListener). -->
+<doctrine-mapping xmlns="http://doctrine-project.org/schemas/orm/doctrine-mapping"
+                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  xsi:schemaLocation="http://doctrine-project.org/schemas/orm/doctrine-mapping https://www.doctrine-project.org/schemas/orm/doctrine-mapping.xsd">
+    <entity name="Nowo\ArtifactKitBundle\Infrastructure\Doctrine\Entity\Artifact" table="artifact_kit_artifact" read-only="true">
+        <indexes>
+            <index name="artifact_kit_artifact_scope_idx" columns="scope_key,deleted_at,updated_at"/>
+            <index name="artifact_kit_artifact_trash_idx" columns="deleted_at,blocked_at"/>
+        </indexes>
+        <unique-constraints>
+            <unique-constraint name="artifact_kit_artifact_public_uniq" columns="public_id"/>
+        </unique-constraints>
+        <id name="id" type="integer" column="id">
+            <generator strategy="AUTO"/>
+        </id>
+        <field name="publicId" type="string" column="public_id" length="36"/>
+        <field name="scopeKey" type="string" column="scope_key" length="190"/>
+        <field name="title" type="string" column="title" length="200"/>
+        <field name="kind" type="string" column="kind" length="16"/>
+        <field name="currentVersion" type="integer" column="current_version"/>
+        <field name="creatorKey" type="string" column="creator_key" length="190" nullable="true"/>
+        <field name="createdAt" type="datetime_immutable" column="created_at"/>
+        <field name="updatedAt" type="datetime_immutable" column="updated_at"/>
+        <field name="deletedAt" type="datetime_immutable" column="deleted_at" nullable="true"/>
+        <field name="deletedBy" type="string" column="deleted_by" length="190" nullable="true"/>
+        <field name="blockedAt" type="datetime_immutable" column="blocked_at" nullable="true"/>
+        <field name="blockedBy" type="string" column="blocked_by" length="190" nullable="true"/>
+    </entity>
+</doctrine-mapping>

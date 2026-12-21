@@ -1,0 +1,203 @@
+{
+    "name": "nowo-tech/artifact-kit-bundle",
+    "description": "Isolated artifacts for Symfony: single-file HTML, SVG and Markdown pages published into a project, with versions, restore, conflict detection, trash, block and purge, shown in a sandboxed frame through a stateless content route with encrypted one-use tickets, exact security headers, a download gate and a focus guard. Host ports for access, scope, view context, storage (StorageKit adapter) and page addresses. FrankenPHP worker safe.",
+    "type": "symfony-bundle",
+    "license": "MIT",
+    "keywords": [
+        "php",
+        "symfony",
+        "symfony-bundle",
+        "artifacts",
+        "sandbox",
+        "iframe",
+        "content-security-policy",
+        "isolation",
+        "html",
+        "svg",
+        "markdown",
+        "versions",
+        "nowo",
+        "frankenphp"
+    ],
+    "homepage": "https://github.com/nowo-tech/ArtifactKitBundle",
+    "support": {
+        "issues": "https://github.com/nowo-tech/ArtifactKitBundle/issues",
+        "source": "https://github.com/nowo-tech/ArtifactKitBundle",
+        "docs": "https://github.com/nowo-tech/ArtifactKitBundle/tree/main/docs",
+        "changelog": "https://github.com/nowo-tech/ArtifactKitBundle/blob/main/docs/CHANGELOG.md"
+    },
+    "authors": [
+        {
+            "name": "Héctor Franco Aceituno",
+            "email": "hectorfranco@nowo.tech",
+            "homepage": "https://github.com/HecFranco",
+            "role": "Developer"
+        },
+        {
+            "name": "Nowo.tech",
+            "homepage": "https://nowo.tech"
+        }
+    ],
+    "require": {
+        "php": ">=8.2 <8.7",
+        "ext-json": "*",
+        "ext-mbstring": "*",
+        "ext-sodium": "*",
+        "ext-xmlreader": "*",
+        "ext-libxml": "*",
+        "doctrine/dbal": "^3.8.2 || ^4.0",
+        "doctrine/doctrine-bundle": "^2.8 || ^3.0",
+        "doctrine/orm": "^3.7",
+        "doctrine/persistence": "^3.4 || ^4.0",
+        "nowo-tech/form-kit-bundle": "^2.25.1",
+        "nowo-tech/transaction-contract": "^1.1",
+        "nowo-tech/transaction-doctrine": "^1.10.1",
+        "nowo-tech/ui-kit-bundle": "^2.88.1",
+        "psr/clock": "^1.0",
+        "psr/event-dispatcher": "^1.0",
+        "psr/log": "^2.0 || ^3.0",
+        "symfony/asset": "^7.4 || ^8.0",
+        "symfony/clock": "^7.4 || ^8.0",
+        "symfony/config": "^7.4 || ^8.0",
+        "symfony/console": "^7.4 || ^8.0",
+        "symfony/dependency-injection": "^7.4 || ^8.0",
+        "symfony/event-dispatcher": "^7.4 || ^8.0",
+        "symfony/form": "^7.4 || ^8.0",
+        "symfony/framework-bundle": "^7.4 || ^8.0",
+        "symfony/http-foundation": "^7.4 || ^8.0",
+        "symfony/http-kernel": "^7.4 || ^8.0",
+        "symfony/rate-limiter": "^7.4 || ^8.0",
+        "symfony/routing": "^7.4 || ^8.0",
+        "symfony/security-bundle": "^7.4 || ^8.0",
+        "symfony/security-csrf": "^7.4 || ^8.0",
+        "symfony/translation-contracts": "^2.5 || ^3.0",
+        "symfony/twig-bundle": "^7.4 || ^8.0",
+        "symfony/uid": "^7.4 || ^8.0",
+        "symfony/validator": "^7.4 || ^8.0",
+        "twig/extra-bundle": "^3.12",
+        "twig/string-extra": "^3.12"
+    },
+    "require-dev": {
+        "deptrac/deptrac": "^4.7.2",
+        "friendsofphp/php-cs-fixer": "^3.95",
+        "igor-php/igor-php": "^0.11",
+        "monolog/monolog": "^3.9",
+        "nowo-tech/phpstan-frankenphp": "^1.4",
+        "nowo-tech/storage-kit-bundle": "^2.2.3",
+        "phpstan/extension-installer": "^1.4",
+        "phpstan/phpstan": "^2.3",
+        "phpstan/phpstan-phpunit": "^2.0",
+        "phpstan/phpstan-symfony": "^2.0",
+        "phpunit/phpunit": "^11.5",
+        "rector/rector": "^2.8",
+        "symfony/browser-kit": "^7.4 || ^8.0",
+        "symfony/css-selector": "^7.4 || ^8.0",
+        "symfony/dom-crawler": "^7.4 || ^8.0",
+        "symfony/phpunit-bridge": "^7.4 || ^8.0",
+        "symfony/translation": "^7.4 || ^8.0",
+        "symfony/yaml": "^7.4 || ^8.0",
+        "twbs/bootstrap-icons": "^1.13.2"
+    },
+    "suggest": {
+        "symfony/monolog-bundle": "Ticket addresses redacted from every log record (Monolog 3)",
+        "nowo-tech/storage-kit-bundle": "Content store adapter (store.storage_kit): artifact bytes in StorageKit buckets, streamed reads (^2.2.3)",
+        "symfony/translation": "Translated pages and the fixed warning (domain NowoArtifactKitBundle, 10 locales)",
+        "phpunit/phpunit": "Nowo\\ArtifactKitBundle\\Testing\\ArtifactContentStoreContractTestCase for your content store adapter"
+    },
+    "autoload": {
+        "psr-4": {
+            "Nowo\\ArtifactKitBundle\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Nowo\\ArtifactKitBundle\\Tests\\": "tests/"
+        }
+    },
+    "archive": {
+        "exclude": [
+            "/.coderabbit.yaml",
+            "/.cursor",
+            "/.cursorignore",
+            "/.githooks",
+            "/.github",
+            "/.php-cs-fixer.dist.php",
+            "/.scripts",
+            "/.scrutinizer.yml",
+            "/.specify",
+            "/.symfony",
+            "/Dockerfile",
+            "/Makefile",
+            "/build-info.json",
+            "/demo",
+            "/deptrac.yaml",
+            "/docker-compose.yml",
+            "/docs/images",
+            "/igor.json",
+            "/package.json",
+            "/phpstan.neon.dist",
+            "/phpunit.xml.dist",
+            "/pnpm-lock.yaml",
+            "/rector.php",
+            "/specs",
+            "/src/Resources/assets",
+            "/tests",
+            "/tsconfig.json",
+            "/vite.config.ts",
+            "/vitest.config.ts"
+        ]
+    },
+    "extra": {
+        "symfony": {
+            "bundle": "Nowo\\ArtifactKitBundle\\NowoArtifactKitBundle"
+        }
+    },
+    "config": {
+        "sort-packages": true,
+        "allow-plugins": {
+            "phpstan/extension-installer": true
+        },
+        "platform": {
+            "php": "8.2.0"
+        }
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true,
+    "scripts": {
+        "test": "@php -d memory_limit=512M vendor/bin/phpunit --color=always",
+        "test-coverage": "@php -d memory_limit=512M vendor/bin/phpunit --color=always --coverage-html coverage --coverage-clover coverage.xml --coverage-text",
+        "test-coverage-100": [
+            "@test-coverage",
+            "php .scripts/check-coverage.php coverage.xml --min-percent=100"
+        ],
+        "validate-phpdoc": "php .scripts/complete-public-phpdoc.php",
+        "cs-check": "php-cs-fixer fix --dry-run --diff",
+        "cs-fix": "php-cs-fixer fix",
+        "rector": "rector process",
+        "rector-dry": "rector process --dry-run --no-progress-bar",
+        "phpstan": "phpstan analyse --memory-limit=1G",
+        "qa": [
+            "@cs-check",
+            "@test"
+        ],
+        "igor": "igor-php --no-agent .",
+        "deptrac": [
+            "deptrac analyse --no-progress --fail-on-uncovered --report-uncovered",
+            "deptrac debug:unassigned"
+        ]
+    },
+    "scripts-descriptions": {
+        "test": "Run PHPUnit tests",
+        "test-coverage": "Run PHPUnit tests with code coverage",
+        "test-coverage-100": "Run test-coverage and fail if statement or element coverage is below 100% (REQ-TEST-003)",
+        "validate-phpdoc": "Fail when a class or public method in src/ has no PHPDoc (REQ-CS-001)",
+        "cs-check": "Check code style with PHP-CS-Fixer",
+        "cs-fix": "Fix code style with PHP-CS-Fixer",
+        "rector": "Apply Rector refactoring",
+        "rector-dry": "Run Rector in dry-run mode",
+        "phpstan": "Run PHPStan static analysis",
+        "qa": "Run all quality assurance checks",
+        "igor": "Run Igor FrankenPHP worker-state audit (REQ-CS-008)",
+        "deptrac": "Check the layer dependencies of src/ with Deptrac; fail on violations, uncovered dependencies and unassigned classes (REQ-ARCH-002)"
+    }
+}

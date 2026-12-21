@@ -1,0 +1,137 @@
+# Translations of NowoArtifactKitBundle (en).
+artifact_kit:
+    admin:
+        block: "Block"
+        block_confirm:
+            text: "Nobody can open it until it is unblocked. It is kept as evidence."
+            title: "Block this artifact?"
+        empty: "No artifacts."
+        intro: "Block an artifact to stop it everywhere without opening it. A blocked artifact cannot be deleted."
+        title: "Artifacts: administration"
+        unblock: "Unblock"
+    bar:
+        old_version: "not the current version"
+        through_token: "published through a token"
+        version: "Version %version%"
+    column:
+        days_left: "Days left"
+        kind: "Kind"
+        scope: "Scope"
+        state: "State"
+        title: "Title"
+        updated: "Updated"
+        version: "Version"
+    content:
+        limit:
+            many: "Many people are opening artifacts now."
+            person: "You have several artifacts loading."
+            reload: "Wait a few seconds and press Reload."
+        not_found:
+            text: "This content cannot be shown. Open the artifact from its page."
+            title: "Not found"
+        open_from_page:
+            text: "This address works only inside the artifact's page."
+            title: "Open this artifact from its page"
+        unavailable:
+            title: "The content is not available right now."
+    flash:
+        blocked: "The artifact was blocked."
+        lock_conflict: "Somebody else is changing this artifact. Try again in a moment."
+        purged: "The artifact was deleted."
+        restored: "The version was restored as a new version."
+        trashed: "The artifact was moved to the trash."
+        unblocked: "The artifact was unblocked."
+        untrashed: "The artifact was restored."
+        version_conflict: "Somebody published a new version meanwhile; nothing was changed."
+    form:
+        cancel: "Cancel"
+        file: "File"
+        file_help: "An HTML, SVG or Markdown file, in UTF-8."
+        lock_conflict: "Somebody else is changing this artifact. Try again in a moment."
+        title: "Title"
+        title_changed: "The title was changed by somebody else meanwhile. Check it and try again."
+    frame:
+        back: "Back to the bar"
+        cannot_show: "This window cannot show the page safely. Open it in your browser:"
+        enter: "Enter the content"
+        fields: "This page has a field you can type in, so the content stays locked."
+        not_loading: "Does it not load?"
+        open_browser: "open in your browser"
+        own_window: "Open the content in its own window"
+        reload: "Reload"
+        service_worker: "A service worker of this site handles this page; see the installation guide."
+        skip: "Skip the content"
+        title: "%title%, version %version%"
+    kind:
+        html: "HTML"
+        markdown: "Markdown"
+        svg: "SVG"
+    list:
+        empty:
+            no_publish: "Nothing has been published here yet."
+            publish: "Publish an HTML, SVG or Markdown page to share it here."
+            title: "No artifacts yet"
+        publish: "Publish"
+        title: "Artifacts"
+        trash: "Trash"
+    person:
+        unknown: "Unknown person"
+    publish:
+        as_new: "Save as a new artifact"
+        conflict: "Somebody published a new version meanwhile."
+        conflict_no_js: "Version %version% was published meanwhile. Open it, or choose your file again to publish over it."
+        hint: "HTML, SVG or Markdown, up to %size% MB"
+        intro: "The server decides the kind from the file: HTML, SVG or Markdown."
+        new_title: "Publish an artifact"
+        open_new: "Open the new version"
+        over: "Publish over it"
+        rules: "The page runs isolated: it cannot use cookies, storage, forms, pop-ups, plug-ins or requests to other servers, and it cannot reach this application. Scripts run only if the administrator turned them on. SVG may not contain a DOCTYPE, entities, or link or meta elements. Component source code (React, Vue, Svelte) is refused: publish the built HTML."
+        submit: "Publish"
+        version_title: "Publish a new version of %title%"
+    refused:
+        binary: "The file is not text."
+        component: "This looks like component source code. Publish the built HTML instead."
+        empty: "The file is empty."
+        markdown_off: "Markdown is not available here; publish HTML or SVG."
+        not_utf8: "The file is not valid UTF-8 text."
+        quota_exceeded: "There is no space left for this file."
+        svg_doctype: "The SVG may not contain a DOCTYPE or entities."
+        svg_encoding: "The SVG must be UTF-8."
+        svg_link: "The SVG may not contain link or meta elements."
+        svg_malformed: "The SVG is not well-formed XML."
+        title: "The title must have 1 to 200 characters, without control characters."
+        too_large: "The file is too large."
+    rename:
+        submit: "Save"
+        title: "Rename"
+    state:
+        blocked: "Blocked"
+        live: "Published"
+        trashed: "In the trash"
+    trash:
+        back: "Back to the list"
+        days_left: "%count% days"
+        empty: "The trash is empty."
+        intro: "Artifacts stay here for %days% days, then they are deleted."
+        purge: "Delete now"
+        purge_confirm:
+            text: "All its versions are deleted. This cannot be undone."
+            title: "Delete this artifact now?"
+        title: "Trash"
+        untrash: "Restore"
+    view:
+        current: "current"
+        download: "Download"
+        download_note: "A downloaded HTML or SVG file has no isolation at all: do not open it from your disk."
+        publish_version: "Publish a new version"
+        rename: "Rename"
+        restore: "Restore version %version%"
+        trash: "Move to the trash"
+        trash_confirm:
+            text: "It can be restored from the trash for a while."
+            title: "Move this artifact to the trash?"
+        versions: "Versions"
+    warning:
+        scripts: "Made by %name%. This page runs its own code. Its author can find out that you opened it, and can receive what you type, paste or choose in it. After you click in it, it may also catch keys you type elsewhere in this tab. Do not enter passwords or personal data while it is open."
+        scripts_off: "Made by %name%. The code of this page is turned off, so parts of it may not work. Its author may find out that you opened it. Its links may lead to other sites."
+        static: "Made by %name%. This page does not run code. Its links may lead to other sites."

@@ -1,0 +1,35 @@
+{#-
+  ArtifactKit publish (contract 3.2, 3.3, 8; REQ-UI-003 page/form + dropzone). Variables: page (View\FormPage),
+  conflict (null, or {current, open, new, title} after a version conflict), max_bytes. The fixed text says what does
+  not work; the kit's script sends the form by fetch and keeps the file on a conflict.
+-#}
+{% extends '@NowoUiKitBundle/page/form.html.twig' %}
+
+{% block nowo_ui_head %}{{ parent() }}{{ include('@NowoArtifactKitBundle/_assets.html.twig') }}{% endblock %}
+
+{% block nowo_ui_form_body %}
+    <div data-nowo-artifact-kit-publish
+         data-conflict-text="{{ 'artifact_kit.publish.conflict'|trans({}, 'NowoArtifactKitBundle') }}"
+         data-open-text="{{ 'artifact_kit.publish.open_new'|trans({}, 'NowoArtifactKitBundle') }}"
+         data-over-text="{{ 'artifact_kit.publish.over'|trans({}, 'NowoArtifactKitBundle') }}"
+         data-new-text="{{ 'artifact_kit.publish.as_new'|trans({}, 'NowoArtifactKitBundle') }}">
+        {{ form_errors(page.form) }}
+        {% if conflict %}
+            <div class="nowo-ui-alert nowo-ui-alert--warning" role="alert" data-testid="artifact-kit-conflict">
+                <p>{{ 'artifact_kit.publish.conflict_no_js'|trans({'%version%': conflict.current}, 'NowoArtifactKitBundle') }}</p>
+                <p>
+                    <a href="{{ conflict.open }}" data-turbo="false">{{ 'artifact_kit.publish.open_new'|trans({}, 'NowoArtifactKitBundle') }}</a> ·
+                    <a href="{{ conflict.new }}">{{ 'artifact_kit.publish.as_new'|trans({}, 'NowoArtifactKitBundle') }}</a>
+                </p>
+            </div>
+        {% endif %}
+        {% if page.form.title is defined %}{{ form_row(page.form.title) }}{% endif %}
+        {{ include(nowo_ui_partial('dropzone', 'NowoArtifactKitBundle'), {field: page.form.file, max_bytes: max_bytes, hint: 'artifact_kit.publish.hint'|trans({'%size%': (max_bytes / 1048576)|round(1)}, 'NowoArtifactKitBundle')}, false) }}
+        {% if page.form.base is defined %}{{ form_widget(page.form.base) }}{% endif %}
+        <div class="nowo-ui-help" data-testid="artifact-kit-publish-rules">
+            <p>{{ 'artifact_kit.publish.rules'|trans({}, 'NowoArtifactKitBundle') }}</p>
+        </div>
+        <div hidden data-nowo-artifact-kit-choices data-testid="artifact-kit-conflict-choices"></div>
+        {{ form_rest(page.form) }}
+    </div>
+{% endblock %}

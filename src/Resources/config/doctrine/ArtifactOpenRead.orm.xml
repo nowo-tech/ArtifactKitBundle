@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Read-only mapping of <prefix>artifact_kit_open_read (the prefix and the binary collations are added by SchemaMetadataListener). -->
+<doctrine-mapping xmlns="http://doctrine-project.org/schemas/orm/doctrine-mapping"
+                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  xsi:schemaLocation="http://doctrine-project.org/schemas/orm/doctrine-mapping https://www.doctrine-project.org/schemas/orm/doctrine-mapping.xsd">
+    <entity name="Nowo\ArtifactKitBundle\Infrastructure\Doctrine\Entity\ArtifactOpenRead" table="artifact_kit_open_read" read-only="true">
+        <indexes>
+            <index name="artifact_kit_open_read_subject_idx" columns="subject_kind,subject_key,open_until"/>
+            <index name="artifact_kit_open_read_artifact_idx" columns="artifact,open_until"/>
+            <index name="artifact_kit_open_read_forget_idx" columns="forget_at"/>
+        </indexes>
+        <unique-constraints>
+            <unique-constraint name="artifact_kit_open_read_ticket_uniq" columns="ticket_id"/>
+        </unique-constraints>
+        <id name="id" type="integer" column="id">
+            <generator strategy="AUTO"/>
+        </id>
+        <field name="subjectKind" type="string" column="subject_kind" length="16"/>
+        <field name="subjectKey" type="string" column="subject_key" length="190"/>
+        <field name="artifact" type="string" column="artifact" length="36"/>
+        <field name="ticketId" type="string" column="ticket_id" length="32"/>
+        <field name="starts" type="integer" column="starts"/>
+        <field name="openUntil" type="datetime_immutable" column="open_until" nullable="true"/>
+        <field name="forgetAt" type="datetime_immutable" column="forget_at"/>
+    </entity>
+</doctrine-mapping>

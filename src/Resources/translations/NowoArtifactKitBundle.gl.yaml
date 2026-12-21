@@ -1,0 +1,138 @@
+# Translations of NowoArtifactKitBundle (gl).
+# The warning.* texts are security texts (contract 6.1, REQ-I18N-002): this language still needs a reviewer.
+artifact_kit:
+    admin:
+        block: "Bloquear"
+        block_confirm:
+            text: "Ninguén poderá abrilo ata que se desbloquee. Consérvase como proba."
+            title: "Bloquear este artefacto?"
+        empty: "Non hai artefactos."
+        intro: "Bloquea un artefacto para detelo en todas partes sen abrilo. Un artefacto bloqueado non se pode eliminar."
+        title: "Artefactos: administración"
+        unblock: "Desbloquear"
+    bar:
+        old_version: "non é a versión actual"
+        through_token: "publicado mediante un token"
+        version: "Versión %version%"
+    column:
+        days_left: "Días restantes"
+        kind: "Tipo"
+        scope: "Ámbito"
+        state: "Estado"
+        title: "Título"
+        updated: "Actualizado"
+        version: "Versión"
+    content:
+        limit:
+            many: "Moita xente está abrindo artefactos agora."
+            person: "Tes varios artefactos cargando."
+            reload: "Agarda uns segundos e preme Recargar."
+        not_found:
+            text: "Este contido non se pode mostrar. Abre o artefacto desde a súa páxina."
+            title: "Non se atopou"
+        open_from_page:
+            text: "Este enderezo só funciona dentro da páxina do artefacto."
+            title: "Abre este artefacto desde a súa páxina"
+        unavailable:
+            title: "O contido non está dispoñible agora mesmo."
+    flash:
+        blocked: "O artefacto bloqueouse."
+        lock_conflict: "Outra persoa está a cambiar este artefacto. Inténtao de novo dentro dun momento."
+        purged: "O artefacto eliminouse."
+        restored: "A versión restaurouse como unha versión nova."
+        trashed: "O artefacto moveuse á lixeira."
+        unblocked: "O artefacto desbloqueouse."
+        untrashed: "O artefacto restaurouse."
+        version_conflict: "Alguén publicou unha versión nova mentres tanto; non se cambiou nada."
+    form:
+        cancel: "Cancelar"
+        file: "Ficheiro"
+        file_help: "Un ficheiro HTML, SVG ou Markdown, en UTF-8."
+        lock_conflict: "Outra persoa está a cambiar este artefacto. Inténtao de novo dentro dun momento."
+        title: "Título"
+        title_changed: "Outra persoa cambiou o título mentres tanto. Revísao e volve intentalo."
+    frame:
+        back: "Volver á barra"
+        cannot_show: "Esta xanela non pode mostrar a páxina de forma segura. Ábrea no teu navegador:"
+        enter: "Entrar no contido"
+        fields: "Esta páxina ten un campo onde se pode escribir, así que o contido queda bloqueado."
+        not_loading: "Non carga?"
+        open_browser: "abrir no teu navegador"
+        own_window: "Abrir o contido na súa propia xanela"
+        reload: "Recargar"
+        service_worker: "Un service worker deste sitio xestiona esta páxina; consulta a guía de instalación."
+        skip: "Saltar o contido"
+        title: "%title%, versión %version%"
+    kind:
+        html: "HTML"
+        markdown: "Markdown"
+        svg: "SVG"
+    list:
+        empty:
+            no_publish: "Aquí aínda non se publicou nada."
+            publish: "Publica unha páxina HTML, SVG ou Markdown para compartila aquí."
+            title: "Aínda non hai artefactos"
+        publish: "Publicar"
+        title: "Artefactos"
+        trash: "Lixeira"
+    person:
+        unknown: "Persoa descoñecida"
+    publish:
+        as_new: "Gardar como artefacto novo"
+        conflict: "Alguén publicou unha versión nova mentres tanto."
+        conflict_no_js: "Mentres tanto publicouse a versión %version%. Ábrea, ou volve escoller o teu ficheiro para publicar enriba."
+        hint: "HTML, SVG ou Markdown, ata %size% MB"
+        intro: "O servidor decide o tipo a partir do ficheiro: HTML, SVG ou Markdown."
+        new_title: "Publicar un artefacto"
+        open_new: "Abrir a versión nova"
+        over: "Publicar enriba"
+        rules: "A páxina execútase illada: non pode usar cookies, almacenamento, formularios, xanelas emerxentes, complementos nin peticións a outros servidores, e non pode chegar a esta aplicación. Os scripts só se executan se o administrador os activou. Un SVG non pode conter DOCTYPE, entidades nin elementos link ou meta. Rexéitase o código fonte de compoñentes (React, Vue, Svelte): publica o HTML compilado."
+        submit: "Publicar"
+        version_title: "Publicar unha versión nova de %title%"
+    refused:
+        binary: "O ficheiro non é texto."
+        component: "Parece código fonte dun compoñente. Publica o HTML compilado."
+        empty: "O ficheiro está baleiro."
+        markdown_off: "Markdown non está dispoñible aquí; publica HTML ou SVG."
+        not_utf8: "O ficheiro non é texto UTF-8 válido."
+        quota_exceeded: "Non queda espazo para este ficheiro."
+        svg_doctype: "O SVG non pode conter DOCTYPE nin entidades."
+        svg_encoding: "O SVG debe estar en UTF-8."
+        svg_link: "O SVG non pode conter elementos link nin meta."
+        svg_malformed: "O SVG non é XML ben formado."
+        title: "O título debe ter de 1 a 200 caracteres, sen caracteres de control."
+        too_large: "O ficheiro é demasiado grande."
+    rename:
+        submit: "Gardar"
+        title: "Cambiar o nome"
+    state:
+        blocked: "Bloqueado"
+        live: "Publicado"
+        trashed: "Na lixeira"
+    trash:
+        back: "Volver á lista"
+        days_left: "%count% días"
+        empty: "A lixeira está baleira."
+        intro: "Os artefactos quedan aquí %days% días e despois elimínanse."
+        purge: "Eliminar agora"
+        purge_confirm:
+            text: "Elimínanse todas as súas versións. Non se pode desfacer."
+            title: "Eliminar este artefacto agora?"
+        title: "Lixeira"
+        untrash: "Restaurar"
+    view:
+        current: "actual"
+        download: "Descargar"
+        download_note: "Un ficheiro HTML ou SVG descargado non ten ningún illamento: non o abras desde o teu disco."
+        publish_version: "Publicar unha versión nova"
+        rename: "Cambiar o nome"
+        restore: "Restaurar a versión %version%"
+        trash: "Mover á lixeira"
+        trash_confirm:
+            text: "Pódese restaurar desde a lixeira durante un tempo."
+            title: "Mover este artefacto á lixeira?"
+        versions: "Versións"
+    warning:
+        scripts: "Feito por %name%. Esta páxina executa o seu propio código. O seu autor pode saber que a abriches e pode recibir o que escribas, pegues ou escollas nela. Despois de facer clic nela, tamén pode captar o que teclees noutra parte desta lapela. Non introduzas contrasinais nin datos persoais mentres estea aberta."
+        scripts_off: "Feito por %name%. O código desta páxina está desactivado, así que partes dela poden non funcionar. O seu autor pode saber que a abriches. As súas ligazóns poden levar a outros sitios."
+        static: "Feito por %name%. Esta páxina non executa código. As súas ligazóns poden levar a outros sitios."

@@ -1,0 +1,11 @@
+{#-
+  ArtifactKit trash (contract 3.4, 8, REQ-UI-003 page/list + confirm). Variable: page (View\ListPage). Rows: id,
+  title, kind, days_left. Trashed artifacts are not opened from here; restore them first.
+-#}
+{% extends '@NowoUiKitBundle/page/list.html.twig' %}
+
+{% block nowo_ui_list_row %}
+    <td class="{{ nowo_ui_class('table_cell', page.bundle) }}" data-label="{{ 'artifact_kit.column.title'|trans({}, 'NowoArtifactKitBundle') }}" data-nowo-ui-phone="primary"><span data-testid="artifact-kit-row-title">{{ row.title }}</span></td>
+    <td class="{{ nowo_ui_class('table_cell', page.bundle) }}" data-label="{{ 'artifact_kit.column.kind'|trans({}, 'NowoArtifactKitBundle') }}">{{ ('artifact_kit.kind.' ~ row.kind)|trans({}, 'NowoArtifactKitBundle') }}</td>
+    <td class="{{ nowo_ui_class('table_cell', page.bundle) }} nowo-ui-cell--end" data-label="{{ 'artifact_kit.column.days_left'|trans({}, 'NowoArtifactKitBundle') }}">{{ 'artifact_kit.trash.days_left'|trans({'%count%': row.days_left}, 'NowoArtifactKitBundle') }}</td>
+{% endblock %}

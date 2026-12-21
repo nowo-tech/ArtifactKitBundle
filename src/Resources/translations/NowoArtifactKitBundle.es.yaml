@@ -1,0 +1,137 @@
+# Translations of NowoArtifactKitBundle (es).
+artifact_kit:
+    admin:
+        block: "Bloquear"
+        block_confirm:
+            text: "Nadie podrá abrirlo hasta que se desbloquee. Se conserva como prueba."
+            title: "¿Bloquear este artefacto?"
+        empty: "No hay artefactos."
+        intro: "Bloquea un artefacto para detenerlo en todas partes sin abrirlo. Un artefacto bloqueado no se puede eliminar."
+        title: "Artefactos: administración"
+        unblock: "Desbloquear"
+    bar:
+        old_version: "no es la versión actual"
+        through_token: "publicado mediante un token"
+        version: "Versión %version%"
+    column:
+        days_left: "Días restantes"
+        kind: "Tipo"
+        scope: "Ámbito"
+        state: "Estado"
+        title: "Título"
+        updated: "Actualizado"
+        version: "Versión"
+    content:
+        limit:
+            many: "Mucha gente está abriendo artefactos ahora."
+            person: "Tienes varios artefactos cargando."
+            reload: "Espera unos segundos y pulsa Recargar."
+        not_found:
+            text: "Este contenido no se puede mostrar. Abre el artefacto desde su página."
+            title: "No encontrado"
+        open_from_page:
+            text: "Esta dirección solo funciona dentro de la página del artefacto."
+            title: "Abre este artefacto desde su página"
+        unavailable:
+            title: "El contenido no está disponible ahora mismo."
+    flash:
+        blocked: "El artefacto se ha bloqueado."
+        lock_conflict: "Otra persona está cambiando este artefacto. Inténtalo de nuevo dentro de un momento."
+        purged: "El artefacto se ha eliminado."
+        restored: "La versión se ha restaurado como una versión nueva."
+        trashed: "El artefacto se ha movido a la papelera."
+        unblocked: "El artefacto se ha desbloqueado."
+        untrashed: "El artefacto se ha restaurado."
+        version_conflict: "Alguien ha publicado una versión nueva mientras tanto; no se ha cambiado nada."
+    form:
+        cancel: "Cancelar"
+        file: "Archivo"
+        file_help: "Un archivo HTML, SVG o Markdown, en UTF-8."
+        lock_conflict: "Otra persona está cambiando este artefacto. Inténtalo de nuevo dentro de un momento."
+        title: "Título"
+        title_changed: "Otra persona ha cambiado el título mientras tanto. Revísalo y vuelve a intentarlo."
+    frame:
+        back: "Volver a la barra"
+        cannot_show: "Esta ventana no puede mostrar la página de forma segura. Ábrela en tu navegador:"
+        enter: "Entrar en el contenido"
+        fields: "Esta página tiene un campo en el que se puede escribir, así que el contenido queda bloqueado."
+        not_loading: "¿No carga?"
+        open_browser: "abrir en el navegador"
+        own_window: "Abrir el contenido en su propia ventana"
+        reload: "Recargar"
+        service_worker: "Un service worker de este sitio gestiona esta página; consulta la guía de instalación."
+        skip: "Saltar el contenido"
+        title: "%title%, versión %version%"
+    kind:
+        html: "HTML"
+        markdown: "Markdown"
+        svg: "SVG"
+    list:
+        empty:
+            no_publish: "Aquí todavía no se ha publicado nada."
+            publish: "Publica una página HTML, SVG o Markdown para compartirla aquí."
+            title: "Todavía no hay artefactos"
+        publish: "Publicar"
+        title: "Artefactos"
+        trash: "Papelera"
+    person:
+        unknown: "Persona desconocida"
+    publish:
+        as_new: "Guardar como artefacto nuevo"
+        conflict: "Alguien ha publicado una versión nueva mientras tanto."
+        conflict_no_js: "Mientras tanto se ha publicado la versión %version%. Ábrela, o vuelve a elegir tu archivo para publicar encima."
+        hint: "HTML, SVG o Markdown, hasta %size% MB"
+        intro: "El servidor decide el tipo a partir del archivo: HTML, SVG o Markdown."
+        new_title: "Publicar un artefacto"
+        open_new: "Abrir la versión nueva"
+        over: "Publicar encima"
+        rules: "La página se ejecuta aislada: no puede usar cookies, almacenamiento, formularios, ventanas emergentes, complementos ni peticiones a otros servidores, y no puede llegar a esta aplicación. Los scripts solo se ejecutan si el administrador los ha activado. Un SVG no puede contener DOCTYPE, entidades ni elementos link o meta. Se rechaza el código fuente de componentes (React, Vue, Svelte): publica el HTML compilado."
+        submit: "Publicar"
+        version_title: "Publicar una versión nueva de %title%"
+    refused:
+        binary: "El archivo no es texto."
+        component: "Parece código fuente de un componente. Publica el HTML compilado."
+        empty: "El archivo está vacío."
+        markdown_off: "Markdown no está disponible aquí; publica HTML o SVG."
+        not_utf8: "El archivo no es texto UTF-8 válido."
+        quota_exceeded: "No queda espacio para este archivo."
+        svg_doctype: "El SVG no puede contener DOCTYPE ni entidades."
+        svg_encoding: "El SVG debe estar en UTF-8."
+        svg_link: "El SVG no puede contener elementos link ni meta."
+        svg_malformed: "El SVG no es XML bien formado."
+        title: "El título debe tener de 1 a 200 caracteres, sin caracteres de control."
+        too_large: "El archivo es demasiado grande."
+    rename:
+        submit: "Guardar"
+        title: "Cambiar el nombre"
+    state:
+        blocked: "Bloqueado"
+        live: "Publicado"
+        trashed: "En la papelera"
+    trash:
+        back: "Volver a la lista"
+        days_left: "%count% días"
+        empty: "La papelera está vacía."
+        intro: "Los artefactos se quedan aquí %days% días y después se eliminan."
+        purge: "Eliminar ahora"
+        purge_confirm:
+            text: "Se eliminan todas sus versiones. No se puede deshacer."
+            title: "¿Eliminar este artefacto ahora?"
+        title: "Papelera"
+        untrash: "Restaurar"
+    view:
+        current: "actual"
+        download: "Descargar"
+        download_note: "Un archivo HTML o SVG descargado no tiene ningún aislamiento: no lo abras desde tu disco."
+        publish_version: "Publicar una versión nueva"
+        rename: "Cambiar el nombre"
+        restore: "Restaurar la versión %version%"
+        trash: "Mover a la papelera"
+        trash_confirm:
+            text: "Se puede restaurar desde la papelera durante un tiempo."
+            title: "¿Mover este artefacto a la papelera?"
+        versions: "Versiones"
+    warning:
+        scripts: "Hecho por %name%. Esta página ejecuta su propio código. Su autor puede saber que la has abierto y recibir lo que escribas, pegues o elijas en ella. Después de hacer clic en ella, también puede captar lo que teclees en otra parte de esta pestaña. No introduzcas contraseñas ni datos personales mientras esté abierta."
+        scripts_off: "Hecho por %name%. El código de esta página está desactivado, así que partes de ella pueden no funcionar. Su autor puede saber que la has abierto. Sus enlaces pueden llevar a otros sitios."
+        static: "Hecho por %name%. Esta página no ejecuta código. Sus enlaces pueden llevar a otros sitios."

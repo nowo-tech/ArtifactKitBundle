@@ -1,0 +1,187 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Nowo\ArtifactKitBundle\Infrastructure\Symfony\Command;
+
+use Nowo\ArtifactKitBundle\Application\ContentGateway;
+use Nowo\ArtifactKitBundle\Application\Settings\ArtifactKitSettingsProviderInterface;
+use Nowo\ArtifactKitBundle\Domain\Port\DownloadGateInterface;
+use Nowo\ArtifactKitBundle\Infrastructure\Symfony\Controller\ContentController;
+use Nowo\ArtifactKitBundle\Infrastructure\Symfony\Http\ContentHeaders;
+use Nowo\ArtifactKitBundle\Infrastructure\Symfony\Probe\HttpProbeInterface;
+use Nowo\ArtifactKitBundle\Infrastructure\Symfony\Probe\ProbeResponse;
+use Nowo\ArtifactKitBundle\Infrastructure\Symfony\Routing\ArtifactKitRouteLoader;
+use Symfony\Component\Console\Command\Command;
+use Symfony\Component\Console\Input\InputInterface;
+use Symfony\Component\Console\Input\InputOption;
+use Symfony\Component\Console\Output\OutputInterface;
+use Throwable;
+
+use function array_keys;
+use function count;
+use function in_array;
+use function is_numeric;
+use function is_string;
+use function preg_match;
+use function rtrim;
+use function sleep;
+use function sprintf;
+
+/**
+ * `nowo:artifact-kit:check-isolation --url=https://app.example`: checks what really arrives through the web server
+ * (contract 4.4 "Guards", 4.6, 9.1 test 5). It serves the **check page** (`max_bytes` of filler, no artifact, no data)
+ * with tickets of its own, and fails when:
+ *
+ * - the content answer does not carry exactly the headers of 4.3 (one policy, the expected one; no cookie, `Link`,
+ *   `Refresh`, report or CORS header);
+ * - `Range` or a conditional request gets anything but 200 and the full body;
+ * - a load without `Sec-Fetch-Dest` gets the content (with `require_fetch_metadata` on) or any load gets a redirect
+ *   that is not the `document` one;
+ * - `%2f`, `%5c` or `..` under the content path reach anything (the web server must refuse them, 4.4);
+ * - **a reader that stops reading still holds its PHP worker after `downloads.seconds` + 30 seconds**, for each HTTP
+ *   version the server offers (4.6). Without a passing check: no production.
+ *
+ * Exit code 0 only when every check passes.
+ */
+final class CheckIsolationCommand extends Command
+{
+    /** Headers a web server may add to any answer (transport); reported, not failed. */
+    public const TRANSPORT = ['date', 'server', 'alt-svc', 'via', 'connection', 'keep-alive', 'transfer-encoding', 'vary', 'strict-transport-security'];
+
+    /**
+     * Dependencies.
+     */
+    public function __construct(
+        private readonly ContentGateway $gateway,
+        private readonly DownloadGateInterface $gate,
+        private readonly ArtifactKitSettingsProviderInterface $settings,
+        private readonly HttpProbeInterface $probe,
+        private readonly string $prefix,
+    ) {
+        parent::__construct();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    protected function configure(): void
+    {
+        $this
+            ->setDescription('Checks the content route behind the real web server: headers, Range, Sec-Fetch-Dest, path tricks and stalled readers.')
+            ->addOption('url', null, InputOption::VALUE_REQUIRED, 'Origin the browsers use for the content route (https://app.example, or the content site).')
+            ->addOption('skip-stall', null, InputOption::VALUE_NONE, 'Skip the stalled-reader check (it waits downloads.seconds + 30 seconds per HTTP version).')
+            ->addOption('wait', null, InputOption::VALUE_REQUIRED, 'Seconds to wait for the stalled reader (default downloads.seconds + 30).');
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    protected function execute(InputInterface $input, OutputInterface $output): int
+    {
+        $url = $input->getOption('url');
+        if (!is_string($url) || preg_match('#^https?://[^/\s]+$#D', rtrim($url, '/')) !== 1) {
+            $output->writeln('<error>--url must be an origin such as https://app.example</error>');
+
+            return Command::INVALID;
+        }
+        $settings = $this->settings->settings();
+        $base     = rtrim($url, '/') . ArtifactKitRouteLoader::contentPath($this->prefix);
+        $policy   = ContentHeaders::staticPolicy(ContentController::frameAncestors($settings));
+        $failures = 0;
+
+        $failures += $this->check($output, 'content load (iframe)', function () use ($base, $policy, $settings): ?string {
+            $answer = $this->probe->request('GET', $base . $this->gateway->issueCheck(), ['Sec-Fetch-Dest' => 'iframe']);
+
+            return $answer->status !== 200 ? 'status ' . $answer->status : (self::headers($answer, $policy) ?? ($answer->bodyLength !== $settings->maxBytes ? 'body ' . $answer->bodyLength . ' bytes, expected ' . $settings->maxBytes : null));
+        });
+        $failures += $this->check($output, 'Range and conditional requests', function () use ($base, $settings): ?string {
+            $answer = $this->probe->request('GET', $base . $this->gateway->issueCheck(), ['Sec-Fetch-Dest' => 'iframe', 'Range' => 'bytes=0-9', 'If-None-Match' => '*', 'If-Modified-Since' => 'Sat, 01 Jan 2000 00:00:00 GMT']);
+
+            return $answer->status !== 200 || $answer->bodyLength !== $settings->maxBytes ? sprintf('status %d with %d bytes', $answer->status, $answer->bodyLength) : null;
+        });
+        $failures += $this->check($output, 'no Sec-Fetch-Dest', function () use ($base, $settings): ?string {
+            $answer = $this->probe->request('GET', $base . $this->gateway->issueCheck(), []);
+            if ($answer->first('location') !== null) {
+                return 'a redirect';
+            }
+
+            return $settings->requireFetchMetadata && $answer->status === 200 ? 'the content was served' : null;
+        });
+        $failures += $this->check($output, 'Sec-Fetch-Dest: document (check ticket)', function () use ($base): ?string {
+            $answer = $this->probe->request('GET', $base . $this->gateway->issueCheck(), ['Sec-Fetch-Dest' => 'document']);
+
+            return $answer->status !== 404 || $answer->first('location') !== null ? 'status ' . $answer->status : null;
+        });
+        foreach (['%2f', '%2F', '%5c', '%5C', '..%2f', '%2e%2e/'] as $trick) {
+            $failures += $this->check($output, 'path trick ' . $trick, function () use ($base, $trick): ?string {
+                $answer = $this->probe->request('GET', $base . $trick . '..' . $trick . 'index.php', ['Sec-Fetch-Dest' => 'iframe']);
+
+                return $answer->status >= 200 && $answer->status < 400 ? 'status ' . $answer->status . ' (the web server must refuse it)' : null;
+            });
+        }
+        if (!$input->getOption('skip-stall')) {
+            $wait = $input->getOption('wait');
+            $wait = is_numeric($wait) ? (int) $wait : $settings->placeSeconds();
+            foreach ($this->probe->versions($base) as $version) {
+                $failures += $this->check($output, 'stalled reader, HTTP/' . $version . ' (waits ' . $wait . ' s)', function () use ($base, $version, $wait): ?string {
+                    $token  = $this->gateway->issueCheck();
+                    $ticket = $this->gateway->ticket($token);
+                    $this->probe->stall($base . $token, ['Sec-Fetch-Dest' => 'iframe'], $version, $wait);
+                    if ($ticket === null) {
+                        return 'no ticket';
+                    }
+                    for ($i = 0; $i < 5 && !$this->gate->released($ticket->id); ++$i) {
+                        // A console command, never a request: waiting is the point.
+                        sleep(1); // @phpstan-ignore frankenphp.hardening.noBlockingSleep
+                    }
+
+                    return $this->gate->released($ticket->id) ? null : 'the worker was still held: set the web server\'s write limit for the content paths (at or above downloads.seconds) so it frees a stalled worker';
+                });
+            }
+        }
+        $output->writeln($failures === 0 ? '<info>All checks passed.</info>' : sprintf('<error>%d check(s) failed: do not go to production.</error>', $failures));
+
+        return $failures === 0 ? Command::SUCCESS : Command::FAILURE;
+    }
+
+    /**
+     * The header problems of a content answer, or null.
+     */
+    public static function headers(ProbeResponse $answer, string $policy): ?string
+    {
+        foreach (array_keys($answer->headers) as $name) {
+            if (!ContentHeaders::allowed($name, false) && !in_array($name, self::TRANSPORT, true)) {
+                return 'unexpected header ' . $name;
+            }
+        }
+        $policies = $answer->all('content-security-policy');
+        if (count($policies) !== 1 || $policies[0] !== $policy) {
+            return 'policy is not exactly the expected one';
+        }
+        foreach (ContentHeaders::base($policy) as $name => $value) {
+            if ($answer->all($name) !== [$value]) {
+                return $name . ' is not "' . $value . '"';
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Runs one check and prints its result. Returns 1 on failure.
+     *
+     * @param callable(): ?string $check the failure text, or null
+     */
+    private function check(OutputInterface $output, string $name, callable $check): int
+    {
+        try {
+            $failure = $check();
+        } catch (Throwable $error) {
+            $failure = $error->getMessage();
+        }
+        $output->writeln($failure === null ? sprintf('<info>PASS</info> %s', $name) : sprintf('<error>FAIL</error> %s: %s', $name, $failure));
+
+        return $failure === null ? 0 : 1;
+    }
+}
