@@ -95,6 +95,7 @@
         "symfony/dom-crawler": "^7.4 || ^8.0",
         "symfony/phpunit-bridge": "^7.4 || ^8.0",
         "symfony/translation": "^7.4 || ^8.0",
+        "symfony/web-profiler-bundle": "^7.4 || ^8.0",
         "symfony/yaml": "^7.4 || ^8.0",
         "twbs/bootstrap-icons": "^1.13.2"
     },

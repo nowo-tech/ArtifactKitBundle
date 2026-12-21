@@ -7,10 +7,13 @@ namespace Nowo\ArtifactKitBundle\Tests\Integration\Web;
 use Nowo\ArtifactKitBundle\Domain\Model\ArtifactActor;
 use Nowo\ArtifactKitBundle\Domain\Model\ArtifactSubject;
 use Nowo\ArtifactKitBundle\Domain\Model\Channel;
+use Nowo\ArtifactKitBundle\Infrastructure\Symfony\Http\ContentHeaders;
 use Nowo\ArtifactKitBundle\Tests\Fixtures\Host\MisbehavingHost;
+use Nowo\ArtifactKitBundle\Tests\Fixtures\Host\RecordingLogger;
 use PHPUnit\Framework\Attributes\Test;
 use RuntimeException;
 
+use function implode;
 use function str_repeat;
 use function strlen;
 
@@ -33,27 +36,16 @@ final class HostMistakesTest extends WebTestCase
     }
 
     #[Test]
-    public function aSecondPolicyOrASessionOnTheContentIs500(): void
+    public function aViewerPageGetsItsPolicyAgain(): void
     {
-        $this->web();
-        $id                 = $this->publish()->artifactId;
-        $this->host()->mode = 'policy';
-        $this->content($this->ticket($id));
-        self::assertSame(500, $this->code());
-        $this->host()->mode = 'session';
-        $this->content($this->ticket($id));
-        self::assertSame(500, $this->code());
-    }
-
-    #[Test]
-    public function aViewerPageWithoutItsPolicyIs500(): void
-    {
-        $this->web();
+        $this->web([], ['no_debug' => true]);
         $id = $this->publish()->artifactId;
         $this->login('bob');
         $this->host()->mode = 'strip';
         $this->browser->request('GET', '/artifacts/s/team-a/a/' . $id, [], [], ['HTTP_SEC_FETCH_DEST' => 'document']);
-        self::assertSame(500, $this->code());
+        self::assertSame(200, $this->code());
+        self::assertSame([ContentHeaders::pagePolicy('http://localhost/artifacts/r/')], $this->browser->getResponse()->headers->all('content-security-policy'));
+        self::assertStringContainsString('it was added again', implode("\n", $this->service('logger', RecordingLogger::class)->messages('warning')));
         $this->host()->mode = 'off';
         $this->browser->request('GET', '/no-such-page');
         self::assertSame(404, $this->code());

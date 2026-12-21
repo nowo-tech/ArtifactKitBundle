@@ -6,7 +6,6 @@ namespace Nowo\ArtifactKitBundle\Infrastructure\Symfony\EventSubscriber;
 
 use Psr\Log\LoggerInterface;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
-use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Event\ResponseEvent;
 use Symfony\Component\HttpKernel\KernelEvents;
 
@@ -17,8 +16,9 @@ use function is_string;
  * The kit's pages around the frame (contract 4.2, 4.4): a **second** `Content-Security-Policy` header,
  * `frame-src <content path>; frame-ancestors 'none'`, added at priority -1300, after every HttpHardening listener
  * (the host's own policy is never edited: an address must pass both), and `Cache-Control: no-store, private`, so a
- * service worker that respects it stores no page with a ticket. The last listener checks that the second policy is
- * still there; otherwise the answer is a plain 500. Stateless (the controller puts the policy in a request attribute).
+ * service worker that respects it stores no page with a ticket. The last listener adds the second policy again when a
+ * later listener dropped it (the profiler writes only one policy back). Stateless (the controller puts the policy in a
+ * request attribute).
  */
 final readonly class PagePolicySubscriber implements EventSubscriberInterface
 {
@@ -56,7 +56,8 @@ final readonly class PagePolicySubscriber implements EventSubscriberInterface
     }
 
     /**
-     * Checks the second policy survived every later listener.
+     * Adds the second policy again when a later listener dropped it. Policies only add up, so this never weakens the
+     * host's own.
      */
     public function onLastResponse(ResponseEvent $event): void
     {
@@ -65,8 +66,8 @@ final readonly class PagePolicySubscriber implements EventSubscriberInterface
             return;
         }
         if (!in_array($policy, $event->getResponse()->headers->all('content-security-policy'), true)) {
-            $this->logger?->error('Artifact kit: the second policy of a viewer page was removed by a later listener; the answer is 500.');
-            $event->setResponse(new Response('Internal Server Error', 500, ['Content-Type' => 'text/plain; charset=UTF-8', 'Cache-Control' => 'no-store, private']));
+            $this->logger?->warning('Artifact kit: another listener dropped the second policy of a viewer page (the profiler or a policy of the application); it was added again.');
+            $event->getResponse()->headers->set('Content-Security-Policy', $policy, false);
         }
     }
 }

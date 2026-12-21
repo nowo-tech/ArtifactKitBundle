@@ -34,6 +34,7 @@ use Symfony\Bundle\FrameworkBundle\FrameworkBundle;
 use Symfony\Bundle\FrameworkBundle\Kernel\MicroKernelTrait;
 use Symfony\Bundle\SecurityBundle\SecurityBundle;
 use Symfony\Bundle\TwigBundle\TwigBundle;
+use Symfony\Bundle\WebProfilerBundle\WebProfilerBundle;
 use Symfony\Component\Clock\MockClock;
 use Symfony\Component\DependencyInjection\Argument\TaggedIteratorArgument;
 use Symfony\Component\DependencyInjection\Compiler\PassConfig;
@@ -59,7 +60,8 @@ use function sys_get_temp_dir;
  * The test host: Framework, Doctrine (SQLite or `NOWO_TEST_DATABASE_URL`), Security (memory users, a stateless
  * firewall for the content path), Twig, UiKit, FormKit and the kit, with the host fixtures. The ticket key is made at
  * runtime. `$features`: `memory_store`, `directory`, `content_in_firewall`, `no_ports` (`policy`, `scopes`,
- * `store`, `pages` to drop one), `quiet`, `no_debug`. `$env`: environment values.
+ * `store`, `pages` to drop one), `quiet`, `no_debug`, `profiler` (the real Web Profiler with its toolbar),
+ * `route_prefix` (the routes imported under a prefix, against the documentation). `$env`: environment values.
  */
 final class TestKernel extends Kernel
 {
@@ -90,6 +92,9 @@ final class TestKernel extends Kernel
         yield new NowoUiKitBundle();
         yield new NowoFormKitBundle();
         yield new NowoArtifactKitBundle();
+        if ($this->feature('profiler')) {
+            yield new WebProfilerBundle();
+        }
     }
 
     public function getProjectDir(): string
@@ -119,7 +124,14 @@ final class TestKernel extends Kernel
 
     protected function configureRoutes(RoutingConfigurator $routes): void
     {
-        $routes->import('.', 'nowo_artifact_kit');
+        $import = $routes->import('.', 'nowo_artifact_kit');
+        if ($this->feature('route_prefix')) {
+            $import->prefix('/{_locale}');
+        }
+        if ($this->feature('profiler')) {
+            $routes->import('@WebProfilerBundle/Resources/config/routing/wdt.php')->prefix('/_wdt');
+            $routes->import('@WebProfilerBundle/Resources/config/routing/profiler.php')->prefix('/_profiler');
+        }
     }
 
     protected function build(ContainerBuilder $container): void
@@ -194,6 +206,10 @@ final class TestKernel extends Kernel
             'validation'            => true,
             'property_access'       => true,
         ]);
+        if ($this->feature('profiler')) {
+            $container->extension('framework', ['profiler' => ['enabled' => true, 'collect' => true]]);
+            $container->extension('web_profiler', ['toolbar' => true]);
+        }
         $url = TestDatabase::url();
         $container->extension('doctrine', ['dbal' => ['url' => $url], 'orm' => ['entity_managers' => ['default' => ['connection' => 'default']]]]);
         $firewalls = $this->feature('content_in_firewall') ? [] : ['artifact_content' => ['pattern' => '^/artifacts/r/', 'security' => false]];

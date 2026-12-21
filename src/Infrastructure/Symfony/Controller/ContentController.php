@@ -86,7 +86,13 @@ final readonly class ContentController
         $policy = $delivery->scripts ? ContentHeaders::scriptsPolicy($ancestors) : ContentHeaders::staticPolicy($ancestors);
         $type   = $delivery->kind === ArtifactKind::Svg ? 'image/svg+xml; charset=UTF-8' : 'text/html; charset=UTF-8';
 
-        return $this->sender->response($delivery, ['Content-Type' => $type] + ContentHeaders::base($policy), $settings->downloadsSeconds, $request->isMethod('HEAD'));
+        $response = $this->sender->response($delivery, ['Content-Type' => $type] + ContentHeaders::base($policy), $settings->downloadsSeconds, $request->isMethod('HEAD'));
+        if (!$request->isMethod('HEAD')) {
+            // If a listener of the application replaces this answer, the body never runs: the subscriber frees the place.
+            $request->attributes->set(ContentIsolationSubscriber::DELIVERY, [$response, fn () => $this->gateway->finish($delivery)]);
+        }
+
+        return $response;
     }
 
     /**

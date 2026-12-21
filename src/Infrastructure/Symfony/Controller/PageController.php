@@ -152,7 +152,7 @@ final readonly class PageController
         $view     = $this->operations->view($actor, $scopeKey, $id, (int) $number);
         $delivery = $this->gateway->download($actor, $scopeKey, $id, (int) $number);
 
-        return $this->sender->response($delivery, ContentHeaders::download(self::fileName($view->artifact) . '.' . $view->selected->kind->extension()), $this->settings->settings()->downloadsSeconds, false);
+        return $this->sender->response($delivery, ContentHeaders::download(self::fileName($view->artifact) . '.' . $view->selected->kind->extension()), $this->settings->settings()->downloadsSeconds, $request->isMethod('HEAD'));
     }
 
     /**
