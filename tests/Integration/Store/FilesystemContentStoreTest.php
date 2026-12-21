@@ -25,6 +25,7 @@ use function str_repeat;
 use function strlen;
 use function symlink;
 use function sys_get_temp_dir;
+use function time;
 use function touch;
 
 /**
@@ -72,6 +73,38 @@ final class FilesystemContentStoreTest extends TestCase
         $store->expire([$reference, 'not-mine', 'fs1:' . str_repeat('0', 64) . ':' . str_repeat('0', 32)]);
         self::assertUnavailable(static fn (): ArtifactContentStream => $store->open($reference, 's', 'a'));
         self::assertSame([], (new FilesystemContentStore($this->dir . '/none'))->olderThan($later, null));
+    }
+
+    #[Test]
+    public function aWalkRemovesOldPartialFilesAndEmptyDirectories(): void
+    {
+        $store   = new FilesystemContentStore($this->dir . '/objects');
+        $used    = $store->put($this->source('abc'), self::owner('abc'));
+        $dir     = $this->dir . '/objects/';
+        $context = hash('sha256', "s\0a");
+        $old     = time() - 100_000;
+        mkdir($dir . str_repeat('1', 64));                                          // empty and old
+        mkdir($dir . str_repeat('2', 64));                                          // empty and new
+        mkdir($dir . str_repeat('3', 64));                                          // a crash long ago
+        mkdir($dir . 'other');                                                      // not the kit's
+        touch($dir . str_repeat('3', 64) . '/' . str_repeat('a', 32) . '.part', $old);
+        touch($dir . $context . '/' . str_repeat('b', 32) . '.part', $old);         // a crash next to a used object
+        touch($dir . $context . '/' . str_repeat('c', 32) . '.part');               // being written now
+        foreach ([str_repeat('1', 64), str_repeat('3', 64), $context, 'other'] as $name) {
+            touch($dir . $name, $old);
+        }
+        $before = new DateTimeImmutable('-24 hours');
+        // Only the start of a walk cleans.
+        $store->olderThan($before, 'fs1:');
+        self::assertDirectoryExists($dir . str_repeat('1', 64));
+        self::assertSame([], $store->olderThan($before, null));
+        self::assertDirectoryDoesNotExist($dir . str_repeat('1', 64));
+        self::assertDirectoryExists($dir . str_repeat('2', 64));
+        self::assertDirectoryDoesNotExist($dir . str_repeat('3', 64));
+        self::assertDirectoryExists($dir . 'other');
+        self::assertFileDoesNotExist($dir . $context . '/' . str_repeat('b', 32) . '.part');
+        self::assertFileExists($dir . $context . '/' . str_repeat('c', 32) . '.part');
+        self::assertSame('abc', $store->open($used, 's', 'a')->read(10));
     }
 
     #[Test]

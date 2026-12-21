@@ -37,6 +37,22 @@ final class ContentRulesTest extends TestCase
         self::assertSame($kind, (new KindDetector())->detect($bytes, true));
     }
 
+    #[Test]
+    public function notesThatOnlyShowCodeAreMarkdown(): void
+    {
+        foreach ([
+            "# Notes\n\n```tsx\nimport React from 'react';\nexport default function A() {\n  return (<div/>);\n}\n```\n\nDone.",
+            "# Notes\r\n~~~~ vue\r\n<script setup>let a</script>\r\n~~~~\r\nDone.",
+            "Text\n  ```\nimport 'x';\n",
+            "````\n```\nimport 'x';\n```\nexport const a = 1;\n````",
+            '```',
+        ] as $text) {
+            self::assertSame(ArtifactKind::Markdown, (new KindDetector())->detect($text, true), $text);
+        }
+        // Large text stays within the limits of the expression.
+        self::assertSame(ArtifactKind::Markdown, (new KindDetector())->detect("```\n" . str_repeat("import 'x';\n", 400_000) . '```', true));
+    }
+
     /**
      * @return iterable<string, array{0: string, 1: string, 2?: bool}>
      */
@@ -49,6 +65,9 @@ final class ContentRulesTest extends TestCase
         yield 'vue template' => ['<template><div/></template>', ContentRefusedException::COMPONENT];
         yield 'script setup' => ["<p>x</p>\n<script setup>const a = 1</script>", ContentRefusedException::COMPONENT];
         yield 'jsx return' => ["function A() {\n  return (<div/>);\n}", ContentRefusedException::COMPONENT];
+        yield 'module after a closed fence' => ["# A\n```js\nlet a\n```\nexport default function A() {}", ContentRefusedException::COMPONENT];
+        yield 'a fence is closed by its own sign only' => ["~~~\nx\n```\n~~~\nimport 'a';", ContentRefusedException::COMPONENT];
+        yield 'three backticks in a line are no fence' => ["``` a ``` b\nimport 'a';", ContentRefusedException::COMPONENT];
         yield 'markdown off' => ['plain text', ContentRefusedException::MARKDOWN_OFF, false];
         yield 'svg doctype' => ['<svg><!DOCTYPE x></svg>', ContentRefusedException::SVG_DOCTYPE];
         yield 'svg entity' => ['<svg><!ENTITY x "y"></svg>', ContentRefusedException::SVG_DOCTYPE];

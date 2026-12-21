@@ -16,6 +16,8 @@ use function strlen;
 use function strtolower;
 use function substr;
 
+use const PREG_OFFSET_CAPTURE;
+
 /**
  * Decides the kind from the bytes (contract 3.2, rules 1 to 3). There is no HTML parser: only the start of the text is
  * read. `<svg>` as root element: SVG (then {@see SvgChecker}). An HTML doctype or a known HTML element first: HTML.
@@ -97,13 +99,33 @@ final readonly class KindDetector
 
     /**
      * React, Vue or module source (contract 3.2): imports or exports at the start of a line, a JSX return, a Vue
-     * single-file component.
+     * single-file component. Fenced code blocks are left out: notes that only show code are Markdown.
      */
     private static function looksLikeComponent(string $bytes): bool
     {
+        $bytes = self::withoutFences($bytes);
+
         return preg_match('/^\s*(?:import\s+[\w{*][^\n;]*\sfrom\s+[\'"]|import\s+[\'"]|export\s+(?:default|const|function|class|async)\b)/m', $bytes) === 1
             || preg_match('/^\s*<template[\s>]/', self::skipPrologue($bytes)) === 1
             || preg_match('/<script\s+setup\b/i', $bytes) === 1
             || preg_match('/\breturn\s*\(\s*<[A-Za-z]/', $bytes) === 1;
+    }
+
+    /**
+     * The text without its fenced code blocks (three or more backticks or tildes; an open one ends with the text).
+     * Walked fence by fence, so the size of a block does not matter to the expressions.
+     */
+    private static function withoutFences(string $bytes): string
+    {
+        $kept   = '';
+        $offset = 0;
+        while (preg_match('/^ {0,3}(?|(`{3,})[^`\n]*|(~{3,})[^\n]*)$/m', $bytes, $open, PREG_OFFSET_CAPTURE, $offset) === 1) {
+            $kept .= substr($bytes, $offset, $open[0][1] - $offset);
+            $start  = $open[0][1] + strlen($open[0][0]);
+            $closed = preg_match('/^ {0,3}' . $open[1][0] . '[`~]*[ \t]*\r?$/m', $bytes, $close, PREG_OFFSET_CAPTURE, $start) === 1;
+            $offset = $closed ? $close[0][1] + strlen($close[0][0]) : strlen($bytes);
+        }
+
+        return $kept . substr($bytes, $offset);
     }
 }

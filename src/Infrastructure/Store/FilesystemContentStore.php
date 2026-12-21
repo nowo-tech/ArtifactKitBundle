@@ -28,6 +28,7 @@ use function mkdir;
 use function preg_match;
 use function random_bytes;
 use function rename;
+use function rmdir;
 use function scandir;
 use function sort;
 use function strcmp;
@@ -40,7 +41,9 @@ use const SORT_STRING;
  * A content store on a local directory (`store.adapter: filesystem`): one server, or a volume all servers share. Each
  * object is `<dir>/<context>/<random>` where the context is SHA-256(scope, NUL, artifact), so a reference of another
  * scope or artifact opens nothing. Writes go to a temporary name in the same directory and are renamed when complete
- * and checked (size and SHA-256). Reads stream the file (no copy). `olderThan()` lists objects by modification time.
+ * and checked (size and SHA-256). Reads stream the file (no copy). `olderThan()` lists objects by modification time;
+ * at the start of a walk it also removes what a crash or an expiry left: partial files and empty directories, both
+ * older than the given time.
  * The directory must be outside the public folder. Stateless.
  */
 final readonly class FilesystemContentStore implements ArtifactContentStoreInterface
@@ -69,11 +72,15 @@ final readonly class FilesystemContentStore implements ArtifactContentStoreInter
         $final   = $dir . '/' . $object;
         $partial = $final . '.part';
         try {
-            if (!is_dir($dir) && !@mkdir($dir, 0o770, true) && !is_dir($dir)) {
-                throw new StoreUnavailableException();
+            $in = $source->open();
+            // Twice: the daily command may remove the directory, empty for long, between the two calls.
+            $out = false;
+            for ($try = 0; $out === false && $try < 2; ++$try) {
+                if (!is_dir($dir) && !@mkdir($dir, 0o770, true) && !is_dir($dir)) {
+                    break;
+                }
+                $out = @fopen($partial, 'x');
             }
-            $in  = $source->open();
-            $out = @fopen($partial, 'x');
             if ($out === false) {
                 fclose($in);
 
@@ -147,6 +154,9 @@ final readonly class FilesystemContentStore implements ArtifactContentStoreInter
      */
     public function olderThan(DateTimeImmutable $before, ?string $after): array
     {
+        if ($after === null) {
+            $this->clean($before->getTimestamp());
+        }
         $found = [];
         foreach (self::names($this->directory, '/^[0-9a-f]{64}$/D') as $context) {
             foreach (self::names($this->directory . '/' . $context, '/^[0-9a-f]{32}$/D') as $object) {
@@ -160,6 +170,26 @@ final readonly class FilesystemContentStore implements ArtifactContentStoreInter
         sort($found, SORT_STRING);
 
         return array_slice($found, 0, self::PAGE);
+    }
+
+    /**
+     * Removes partial files and empty directories older than `$before` (they hold nothing any version uses).
+     */
+    private function clean(int $before): void
+    {
+        foreach (self::names($this->directory, '/^[0-9a-f]{64}$/D') as $context) {
+            $dir     = $this->directory . '/' . $context;
+            $changed = @filemtime($dir);
+            foreach (self::names($dir, '/^[0-9a-f]{32}\.part$/D') as $partial) {
+                $time = @filemtime($dir . '/' . $partial);
+                if ($time !== false && $time < $before) {
+                    @unlink($dir . '/' . $partial);
+                }
+            }
+            if ($changed !== false && $changed < $before) {
+                @rmdir($dir); // refused by the system unless it is empty
+            }
+        }
     }
 
     /**
