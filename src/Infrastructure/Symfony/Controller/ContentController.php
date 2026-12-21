@@ -21,10 +21,6 @@ use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 
-use function parse_url;
-
-use const PHP_URL_HOST;
-
 /**
  * The content route `GET|HEAD {content base}/{prefix}/r/{ticket}` (contract 4.1 to 4.3, 4.6). No session and no
  * current user ({@see ContentIsolationSubscriber}).
@@ -58,7 +54,8 @@ final readonly class ContentController
     {
         $settings  = $this->settings->settings();
         $ancestors = self::frameAncestors($settings);
-        if ($settings->contentBaseUrl !== null && $request->getHost() !== parse_url($settings->contentBaseUrl, PHP_URL_HOST)) {
+        $origin    = $settings->contentOrigin();
+        if ($origin !== null && $request->getSchemeAndHttpHost() !== $origin) {
             return $this->fixed->notFound($request, $ancestors);
         }
         $dest = $request->headers->get('Sec-Fetch-Dest');

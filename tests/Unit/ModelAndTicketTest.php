@@ -82,6 +82,9 @@ final class ModelAndTicketTest extends TestCase
             static fn (): ArtifactKitSettings => new ArtifactKitSettings(contentBaseUrl: 'http://x.test'),
             static fn (): ArtifactKitSettings => new ArtifactKitSettings(appOrigin: 'ftp://x'),
             static fn (): ArtifactKitSettings => new ArtifactKitSettings(contentBaseUrl: 'https://c.test'),
+            static fn (): ArtifactKitSettings => new ArtifactKitSettings(contentBaseUrl: 'https://app.test', appOrigin: 'https://app.test'),
+            static fn (): ArtifactKitSettings => new ArtifactKitSettings(contentBaseUrl: 'https://app.test:8443', appOrigin: 'https://app.test'),
+            static fn (): ArtifactKitSettings => new ArtifactKitSettings(contentBaseUrl: 'https://app.test.', appOrigin: 'http://app.test:8080'),
             static fn (): ArtifactSubject => new ArtifactSubject('Person!', 'k'),
             static fn (): ArtifactSubject => new ArtifactSubject('person', ''),
             static fn (): ArtifactActor => new ArtifactActor(ArtifactSubject::person('k'), 'fax'),
@@ -98,6 +101,10 @@ final class ModelAndTicketTest extends TestCase
             }
         }
         $settings = new ArtifactKitSettings(contentBaseUrl: 'https://c.test', downloadsTotal: 1, appOrigin: 'https://app.test');
+        self::assertSame('https://c.test', $settings->contentOrigin());
+        self::assertSame('https://c.test', (new ArtifactKitSettings(contentBaseUrl: 'https://c.test:443', appOrigin: 'https://app.test'))->contentOrigin());
+        self::assertSame('https://c.test:8443', (new ArtifactKitSettings(contentBaseUrl: 'https://c.test:8443', appOrigin: 'https://app.test'))->contentOrigin());
+        self::assertNull((new ArtifactKitSettings())->contentOrigin());
         self::assertSame([1, 90], [$settings->perArtifact(), $settings->placeSeconds()]);
         self::assertTrue(ArtifactSubject::person('a')->equals(new ArtifactSubject('person', 'a')));
         self::assertFalse(ArtifactSubject::person('a')->equals(ArtifactSubject::person('b')));

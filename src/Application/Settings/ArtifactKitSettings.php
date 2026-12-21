@@ -9,7 +9,12 @@ use Nowo\ArtifactKitBundle\Domain\Exception\InvalidValueException;
 
 use function intdiv;
 use function max;
+use function parse_url;
 use function preg_match;
+use function preg_replace;
+use function rtrim;
+
+use const PHP_URL_HOST;
 
 /**
  * The runtime settings (contract 5.2, "Configuration"; REQ-RUNTIME-004). `scripts`, `contentBaseUrl`,
@@ -29,7 +34,7 @@ final readonly class ArtifactKitSettings
 
     /**
      * @param bool $scripts HTML runs its scripts (env only; off by default, owner decision O2)
-     * @param string|null $contentBaseUrl separate content origin (`https://content.example`), null = same host (env only)
+     * @param string|null $contentBaseUrl separate content origin (`https://content.example`), on another host than `$appOrigin`; null = same host (env only)
      * @param int $maxBytes largest page (1 MB default, at most 10 MB)
      * @param int $trashDays days in the trash before the daily command purges
      * @param int $ticketSeconds time to start a load (10 to 120)
@@ -77,6 +82,26 @@ final readonly class ArtifactKitSettings
         if ($contentBaseUrl !== null && $appOrigin === null) {
             throw new InvalidValueException('app_origin');
         }
+        // Cookies ignore the port: a content site on the application's own host separates nothing.
+        if ($contentBaseUrl !== null && self::host($contentBaseUrl) === self::host((string) $appOrigin)) {
+            throw new InvalidValueException('content_base_url');
+        }
+    }
+
+    /**
+     * The content site's origin as a request shows it (no default port), or null when it is the application's.
+     */
+    public function contentOrigin(): ?string
+    {
+        return $this->contentBaseUrl === null ? null : preg_replace('/:0*443$/D', '', $this->contentBaseUrl);
+    }
+
+    /**
+     * The host of an origin, without a final dot.
+     */
+    private static function host(string $origin): string
+    {
+        return rtrim((string) parse_url($origin, PHP_URL_HOST), '.');
     }
 
     /**

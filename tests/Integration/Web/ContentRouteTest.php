@@ -206,16 +206,21 @@ final class ContentRouteTest extends WebTestCase
     }
 
     #[Test]
-    public function aSeparateDomainAnswersOnlyOnItsHost(): void
+    public function aSeparateSiteAnswersOnlyOnItsOwnOrigin(): void
     {
-        $this->web([], [], ['ARTIFACT_KIT_CONTENT_BASE_URL' => 'https://content.test', 'ARTIFACT_KIT_APP_ORIGIN' => 'https://app.test']);
-        $id     = $this->publish(self::HTML)->artifactId;
-        $ticket = $this->ticket($id);
-        $this->content($ticket, 'iframe', 'GET', ['HTTP_HOST' => 'app.test']);
-        self::assertSame(404, $this->code());
-        $this->content($ticket, 'iframe', 'GET', ['HTTP_HOST' => 'content.test']);
-        self::assertSame(200, $this->code());
-        self::assertSame(ContentHeaders::staticPolicy('https://app.test'), $this->header('Content-Security-Policy'));
+        foreach ([
+            'https://content.test'      => ['https://content.test' => 200, 'https://content.test:8443' => 404, 'http://content.test' => 404, 'https://app.test' => 404],
+            'https://content.test:443'  => ['https://content.test' => 200, 'http://content.test:443' => 404],
+            'https://content.test:8443' => ['https://content.test:8443' => 200, 'https://content.test' => 404, 'https://app.test:8443' => 404],
+        ] as $base => $origins) {
+            $this->web([], [], ['ARTIFACT_KIT_CONTENT_BASE_URL' => $base, 'ARTIFACT_KIT_APP_ORIGIN' => 'https://app.test']);
+            $ticket = $this->ticket($this->publish(self::HTML)->artifactId);
+            foreach ($origins as $origin => $status) {
+                $this->browser->request('GET', $origin . '/artifacts/r/' . $ticket, [], [], ['HTTP_SEC_FETCH_DEST' => 'iframe']);
+                self::assertSame($status, $this->code(), $base . ' asked at ' . $origin);
+                self::assertSame(ContentHeaders::staticPolicy('https://app.test'), $this->header('Content-Security-Policy'));
+            }
+        }
     }
 
     /**
