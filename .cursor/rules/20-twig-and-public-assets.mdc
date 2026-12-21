@@ -7,11 +7,13 @@ globs:
 alwaysApply: false
 ---
 
-ArtifactKitBundle ships one Twig template, `src/Resources/views/join.html.twig` (namespace `@NowoArtifactKitBundle`),
-on the UiKit auth scaffold, with the FormKit Join form (never raw `<form>` / `<input>` tags: `make
-check-no-raw-html-form`). It has no public assets of its own (no `src/Resources/public`). The manage UI arrives in 0.2.
-Demo templates live in `demo/symfony8/templates`. Hosts override the page in `templates/bundles/NowoArtifactKitBundle/`
-(docs/TEMPLATES.md).
+ArtifactKitBundle ships the page templates in `src/Resources/views/` (namespace `@NowoArtifactKitBundle`: list, trash,
+admin, publish, rename, view, window, `_versions`, `_assets`) on UiKit scaffolds, with FormKit forms (never raw `<form>` /
+`<input>` tags: `make check-no-raw-html-form`). The frame, the bar and the warning are NOT templates: they come from the
+Twig function `nowo_artifact_kit_frame()` (PHP). The viewer must never contain a text field. Public assets
+(`src/Resources/public/css/artifact-kit.css`, `js/artifact-kit.js`) are built from `src/Resources/assets/` with
+`pnpm build`; the script is loaded first in the head, without `defer`. Demo templates live in `demo/symfony8/templates`.
+Hosts override pages in `templates/bundles/NowoArtifactKitBundle/` (docs/TEMPLATES.md).
 
 Prefer:
 - small, backward-compatible template and public asset changes
@@ -20,5 +22,5 @@ Prefer:
 - reusing existing classes, ids, and hooks
 - minimal asset changes
 
-Do not edit generated files inside src/Resources/public/build.
+Do not edit the built files in src/Resources/public/ by hand: change src/Resources/assets/ and rebuild.
 Do not rewrite entire templates or public asset trees for a local change.

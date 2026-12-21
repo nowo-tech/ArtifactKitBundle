@@ -9,7 +9,7 @@ COMPOSE_BIN := $(shell $(DOCKER_BIN) compose version >/dev/null 2>&1 && echo "$(
 COMPOSE     := $(COMPOSE_BIN) -f $(COMPOSE_FILE)
 SERVICE_PHP := php
 
-.PHONY: deptrac help up down down-dev build shell install ensure-up test-e2e demo-screenshots test test-coverage test-coverage-100 coverage-check validate-phpdoc coverage-php-percent cs-check cs-fix qa clean release-check release-check-demos demo-smoke composer-sync rector rector-dry phpstan igor update validate assets setup-hooks check-no-cursor-coauthor check-open-prs check-no-raw-html-form check-twig-extra validate-translations db-up test-with-db test-coverage-with-db update-deps strip-cursor-coauthor-from-history
+.PHONY: deptrac help up down down-dev build shell install ensure-up test-e2e demo-screenshots test test-coverage test-coverage-100 coverage-check validate-phpdoc coverage-php-percent cs-check cs-fix qa clean release-check release-check-demos demo-smoke composer-sync rector rector-dry phpstan igor update validate assets assets-test assets-test setup-hooks check-no-cursor-coauthor check-open-prs check-no-raw-html-form check-twig-extra validate-translations db-up test-with-db test-coverage-with-db update-deps strip-cursor-coauthor-from-history
 
 help:
 	@echo "Artifact Kit Bundle - Development Commands"
@@ -24,7 +24,7 @@ help:
 	@echo "Dependencies:"
 	@echo "  install       Install Composer dependencies"
 	@echo "Assets:"
-	@echo "  assets        No-op (the join page uses UiKit's assets)"
+	@echo "  assets        Build the TS/CSS assets (pnpm, Vite) and run vitest at 100%"
 	@echo "Tests:"
 	@echo "  test          Run PHPUnit tests (starts container if needed)"
 	@echo "  test-coverage Run tests with code coverage (starts container if needed)"
@@ -231,8 +231,12 @@ composer-sync: ensure-up
 clean: ensure-up
 	$(COMPOSE) exec -T $(SERVICE_PHP) sh -c "rm -rf vendor .phpunit.cache coverage coverage.xml .php-cs-fixer.cache"
 
-assets:
-	@echo "No frontend assets of its own: the join page uses the UiKit scaffold and its assets."
+# REQ-ASSETS-*: TypeScript + CSS built with pnpm + Vite (IIFE) in the php container; vitest at 100%.
+assets: ensure-up
+	$(COMPOSE) exec -T $(SERVICE_PHP) sh -lc 'CI=true pnpm install && CI=true pnpm run typecheck && CI=true pnpm run build'
+
+assets-test: ensure-up
+	$(COMPOSE) exec -T $(SERVICE_PHP) sh -lc 'CI=true pnpm install && CI=true pnpm run test:coverage'
 
 
 

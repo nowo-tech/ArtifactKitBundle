@@ -1,0 +1,52 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Teams{% endblock %}
+
+{% block nowo_ui_page_header %}
+    {{ include(nowo_ui_partial('page_header'), {
+        title: 'Artifact Kit Bundle',
+        intro: 'Isolated artifacts for Symfony: people publish small HTML, SVG and Markdown pages in a team, with versions, restore, a trash and a block for administrators. Each page runs in a sandboxed frame, from a content route with no session, an encrypted short-lived ticket and exact security headers.',
+    }) }}
+{% endblock %}
+
+{% block body %}
+    {% embed '@NowoUiKit/demo_platform/_section.html.twig' with {title: 'Teams', intro: 'Two teams are the scopes of the kit. What you may do in each depends on your role there.', kind: 'table', testid: 'demo-teams', teams: teams, person: person} %}
+        {% block section_body %}
+            <table class="nowo-ui-data-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Team</th>
+                        <th scope="col">Your role</th>
+                        <th scope="col">Artifacts</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for team in teams %}
+                        <tr data-testid="demo-team-{{ team.key }}">
+                            <th scope="row">{{ team.title }}</th>
+                            <td>{{ team.role ?? (person ? 'none' : '—') }}</td>
+                            <td>
+                                {% if person %}
+                                    <a class="nowo-ui-link" href="{{ path('nowo_artifact_kit_list', {scope: team.key}) }}" data-testid="demo-open-{{ team.key }}">Open the list</a>
+                                {% else %}
+                                    <a class="nowo-ui-link" href="{{ path('demo_login') }}">Sign in</a>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% endblock %}
+    {% endembed %}
+
+    {% embed '@NowoUiKit/demo_platform/_section.html.twig' with {title: 'Try it', kind: 'content', testid: 'demo-help', worker: worker, admin: admin} %}
+        {% block section_body %}
+            <ul class="nowo-ui-list">
+                <li>Users: <code class="nowo-ui-code">alice</code> (manager, Team A), <code class="nowo-ui-code">bob</code> (editor, Team A; viewer, Team B), <code class="nowo-ui-code">carol</code> (viewer, Team A), <code class="nowo-ui-code">dave</code> (manager, Team B) and <code class="nowo-ui-code">root</code> (administrator: blocks without opening). <code class="nowo-ui-code">make users</code> prints the password generated for this checkout.</li>
+                <li>Publish an HTML, SVG or Markdown file (1 MB at most) from a team's list. Scripts are on in this demo (<code class="nowo-ui-code">ARTIFACT_KIT_SCRIPTS=1</code>): a page runs in a sandbox with an opaque origin, so it cannot read cookies, storage or this application, and cannot reach the network.</li>
+                <li>Console: <code class="nowo-ui-code">bin/console nowo:artifact-kit:maintain</code> (daily: trash and pruning), <code class="nowo-ui-code">nowo:artifact-kit:personal-data</code> (export and erasure), <code class="nowo-ui-code">nowo:artifact-kit:check-isolation</code> (what really arrives through the web server).</li>
+            </ul>
+            <p class="nowo-ui-muted">FrankenPHP: {{ worker ? 'worker mode (kernel kept alive, not reset)' : 'classic mode' }}.</p>
+        {% endblock %}
+    {% endembed %}
+{% endblock %}

@@ -6,7 +6,7 @@ namespace Nowo\ArtifactKitBundle\Infrastructure\Dbal;
 
 use DateTimeImmutable;
 use Doctrine\DBAL\Connection;
-use Doctrine\DBAL\Exception\RetryableException;
+use Doctrine\DBAL\Exception\DriverException;
 use Doctrine\DBAL\ParameterType;
 use Nowo\ArtifactKitBundle\Domain\Artifact\DownloadClaim;
 use Nowo\ArtifactKitBundle\Domain\Exception\DownloadRefusedException;
@@ -67,8 +67,8 @@ final readonly class DbalDownloadGate implements DownloadGateInterface
                     throw $failure;
                 }
             });
-        } catch (RetryableException) {
-            throw new DownloadRefusedException(DownloadRefusedException::BUSY);
+        } catch (DriverException $failure) {
+            throw DbalSql::isLockWait($failure) ? new DownloadRefusedException(DownloadRefusedException::BUSY) : $failure;
         }
     }
 

@@ -1,0 +1,63 @@
+{
+	order mercure after encode
+	skip_install_trust
+
+	# Worker mode (default): the app boots once and serves requests from memory, kernel kept alive and not reset between
+	# requests. One pool of 16 workers (ARTIFACT_KIT_DOWNLOADS_WORKERS) serves both sites below.
+	frankenphp {
+		worker {
+			file /app/public/index.php
+			num 16
+			watch
+		}
+	}
+
+	# Contract 4.6: a reader who stops reading holds no PHP worker longer than downloads.seconds (60). The write limit
+	# is set on the inner site only, which serves the content and download paths, so event streams (Mercure, hot
+	# reload) and other long answers of the main site are never cut.
+	servers :8081 {
+		timeouts {
+			write 60s
+		}
+	}
+}
+
+:80 {
+	root * /app/public
+	mercure {
+		anonymous
+	}
+
+	# Contract 4.4: the web server refuses %2f, %5c and ".." under the content path (the browser's frame-src rule
+	# checks the raw path; a decoded one could reach a static file of the public folder). A ticket is [A-Za-z0-9_-]
+	# only, so any escape, "..", or backslash there is refused.
+	@content_escape expression `{http.request.orig_uri}.matches("^/artifacts/r/[^?#]*(%|\\.\\.|\\\\)")`
+	# The content route and the download route go through the inner site with the write limit (contract 4.6).
+	@content_paths path_regexp ^/artifacts/(r/|s/[^/]+/a/[^/]+/v/[0-9]+/download$)
+
+	handle @content_escape {
+		respond 400
+	}
+	handle @content_paths {
+		# Only the kit's headers (contract 4.3): no proxy or server banner.
+		header -Via
+		header -Server
+		reverse_proxy 127.0.0.1:8081 {
+			flush_interval -1
+		}
+	}
+	# The pages: compressed (the content answers above keep their exact headers, contract 4.3).
+	handle {
+		encode zstd br gzip
+		php_server {
+			hot_reload
+		}
+	}
+}
+
+# Inner site (not published by Compose): the content and download paths, with the write limit above.
+:8081 {
+	root * /app/public
+	header -Server
+	php_server
+}

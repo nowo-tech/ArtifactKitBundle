@@ -6,7 +6,7 @@ namespace Nowo\ArtifactKitBundle\Domain\Port;
 
 /**
  * The full address of an artifact's page, `webUrl` (contract 5 and 7). Required: without it the container does not
- * build. The kit ships a router-based implementation of its own viewer page (`web.page_address: router`, the default).
+ * build. The host answers the address of the page that shows the kit's viewer (often the kit's own viewer route).
  * No answer of the kit ever holds a ticket address.
  */
 interface ArtifactPageAddressInterface

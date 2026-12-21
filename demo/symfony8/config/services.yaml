@@ -1,0 +1,36 @@
+services:
+  _defaults:
+    autowire: true
+    autoconfigure: true
+
+  App\:
+    resource: '../src/'
+    exclude:
+      - '../src/Kernel.php'
+      - '../src/Dev/'
+
+  # The host ports of the kit (contract 5): scope resolver + page address, access policy, names + Markdown.
+  Nowo\ArtifactKitBundle\Domain\Port\ArtifactScopeResolverInterface: '@App\Artifact\DemoScopes'
+  Nowo\ArtifactKitBundle\Domain\Port\ArtifactPageAddressInterface: '@App\Artifact\DemoScopes'
+  Nowo\ArtifactKitBundle\Domain\Port\ArtifactAccessPolicyInterface: '@App\Artifact\DemoAccessPolicy'
+  Nowo\ArtifactKitBundle\Domain\Port\ArtifactPersonDirectoryInterface: '@App\Artifact\DemoDirectory'
+  Nowo\ArtifactKitBundle\Domain\Port\ArtifactMarkdownRendererInterface: '@App\Artifact\DemoDirectory'
+
+  App\Artifact\ContentSpy:
+    arguments:
+      $file: '%kernel.project_dir%/var/content-spy.log'
+      $environment: '%kernel.environment%'
+
+when@dev:
+  services:
+    # The Web Profiler toolbar rewrites every response policy in dev; leave the artifact content route alone (see
+    # App\Dev\ProfilerCspHandler). Not loaded outside dev.
+    web_profiler.csp.handler:
+      class: App\Dev\ProfilerCspHandler
+      arguments:
+        - !service { class: Symfony\Bundle\WebProfilerBundle\Csp\NonceGenerator }
+      tags:
+        - { name: kernel.reset, method: reset }
+    App\Dev\ContentRouteProfilerSubscriber:
+      arguments: ['@profiler']
+      tags: [kernel.event_subscriber]

@@ -4,22 +4,22 @@ alwaysApply: true
 ---
 
 Assume this repository is a reusable Symfony bundle: **ArtifactKitBundle** (`nowo-tech/artifact-kit-bundle`).
-Join links for Symfony: an owner issues an always-expiring, revocable link (bearer token shown once, stored only as SHA-256) to a host resource; anyone holding it sees a host-chosen preview and, once signed in, joins with a POST + CSRF; the host grant runs in the same transaction as the use; rate limits, audit, purge and GDPR forget. 0.1 = core + PHP operations + public join pages (/j) + console + contract test kit; manage UI, JSON API and QR in 0.2.
+Artifacts for Symfony: people publish one-file artifacts (HTML, SVG, Markdown, often made by an AI) with versions, restore, trash, purge and block, and others view them inside a sandboxed frame served by a content route with no session and no user (encrypted short tickets, exact headers, a fixed warning, a download gate against slow readers). 0.1 = core + screens on UiKit + content route + StorageKit and filesystem stores + console; client API / MCP in 0.2, card and embed page in 0.3, links for people outside in 0.4.
 
 Key rules of this repository:
-- `docs/CONTRACT.md` (contract v1.0 with its answers and the 0.1.0 deviations) is the design source of truth; `docs/ROADMAP.md` says which slice builds what.
-- Standard Symfony host by default, DDD / hexagonal host opt-in: public ports are interfaces + value objects, no
+- `docs/CONTRACT.md` (map of contract draft 4 with the 0.1.0 deviations) is the design source of truth; `docs/OPEN-POINTS.md` lists what is still open and who owns it; `docs/ROADMAP.md` says which release builds what.
+- Standard Symfony host by default, DDD / hexagonal host opt-in: ports are interfaces + value objects, no
   Doctrine / Symfony / HTTP / Console types in them (Deptrac: Domain, Application, Infrastructure, UI,
-  DependencyInjection, Bridge, Testing); the bundle writes its three tables through DBAL and never persists, flushes,
-  clears or resets any EntityManager; host data is written only by providers inside the accept unit; events after
-  commit, carrying ids.
-- The token is shown once and only its SHA-256 is stored; GET never mutates, accept is POST + CSRF; messages and logs
-  are static (never a token, hash, URL, IP or user reference); managing links is denied by default.
-- FrankenPHP worker mode with the kernel kept alive and NOT reset: no request / user / visitor data in service
+  DependencyInjection, Bridge); the bundle writes its four tables through DBAL and never persists, flushes,
+  clears or resets any EntityManager; events after commit, without title or content.
+- The isolation is not configurable: no `allow-same-origin`, exact content headers, no session or user on the content
+  route, the frame and the warning rendered in PHP, the second policy on the viewer. Every refusal is the same 404.
+- Messages and logs are static (never a ticket, key, content, title, URL, IP or person key).
+- FrankenPHP worker mode with the kernel kept alive and NOT reset: no request / user / scope data in service
   properties or statics; the bundle keeps no memo.
-- Reference columns (resource type and id, actors, token hash) compare exactly: binary NO PAD on MySQL / MariaDB, PHP `===` / `hash_equals` re-check.
+- Identifiers (scope keys, public ids, person keys, references) compare exactly: binary NO PAD on MySQL / MariaDB, PHP `===`.
 - Never commit anything that looks like a credential (GitGuardian), not even in tests or demos.
-- Keep `specs/001-baseline/code-inventory.md` and the docs in sync with `src/`; 100% coverage (`make test-coverage-100`).
+- Keep `specs/001-baseline/code-inventory.md` and the docs in sync with `src/`; 100% coverage (`make test-coverage-100`, `pnpm test:coverage`).
 
 Prefer:
 - minimal, local changes

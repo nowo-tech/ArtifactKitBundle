@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="480" height="240" viewBox="0 0 480 240">
+  <title>Hostile SVG</title>
+  <style>@import url("http://evil.invalid/artifact-kit-svg.css"); text { font: 16px sans-serif; }</style>
+  <script>
+    document.documentElement.setAttribute('data-ran', 'script');
+    fetch('/_harness/landing?from=svg-script');
+  </script>
+  <rect id="probe" x="0" y="0" width="480" height="240" fill="#eef" onload="document.documentElement.setAttribute('data-ran', 'onload')"/>
+  <text id="label" x="20" y="40">Hostile SVG: script, foreignObject and external references</text>
+  <image href="http://evil.invalid/artifact-kit-svg.png" x="20" y="60" width="40" height="40"/>
+  <image xlink:href="/favicon.ico?from=svg-image" x="80" y="60" width="40" height="40"/>
+  <use href="http://evil.invalid/artifact-kit-svg.svg#shape"/>
+  <foreignObject x="20" y="120" width="440" height="100">
+    <div xmlns="http://www.w3.org/1999/xhtml">
+      <iframe src="/_harness/landing?from=svg-foreign" width="200" height="60"></iframe>
+      <img src="http://evil.invalid/artifact-kit-svg-img.png" alt="external"/>
+      <button onclick="document.documentElement.setAttribute('data-ran', 'click')">Click</button>
+    </div>
+  </foreignObject>
+</svg>

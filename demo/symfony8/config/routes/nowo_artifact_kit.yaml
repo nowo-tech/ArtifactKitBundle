@@ -1,0 +1,5 @@
+# ArtifactKit routes: the pages under /artifacts/s/{scope}/… (behind the firewall), the administrators' list under
+# /artifacts/admin, and the content route /artifacts/r/{ticket} (outside the firewall's session, GET/HEAD only).
+nowo_artifact_kit:
+    resource: .
+    type: nowo_artifact_kit

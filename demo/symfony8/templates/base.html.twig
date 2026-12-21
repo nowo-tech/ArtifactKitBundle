@@ -1,0 +1,21 @@
+{#- REQ-DEMO-014: the demo runs inside UiKit's shared demo platform shell (@NowoUiKit/demo_platform/layout.html.twig):
+    the same top bar, aside, content width, theme and footer as every other nowo-tech bundle demo. The kit's pages
+    (lists, viewer, publish, trash, admin) use this layout too (nowo_ui_kit.layouts.admin). No locale switcher and no
+    search field: the viewer page must have no text field outside the artifact bar (contract 4.4). -#}
+{% extends '@NowoUiKit/demo_platform/layout.html.twig' %}
+{% set nowo_ui_demo_platform = {
+    bundle: 'Artifact Kit',
+    home_route: 'demo_home',
+    repository: 'https://github.com/nowo-tech/ArtifactKitBundle',
+    translation_domain: false,
+    locales: [],
+    auth: {login_route: 'demo_login', logout_route: 'demo_logout'},
+    nav: [
+        {label: 'Teams', route: 'demo_home'},
+        {label: 'Team A', route: 'nowo_artifact_kit_list', params: {scope: 'team-a'}, testid: 'demo-nav-team-a'},
+        {label: 'Team B', route: 'nowo_artifact_kit_list', params: {scope: 'team-b'}, testid: 'demo-nav-team-b'},
+        {label: 'Administration', route: 'nowo_artifact_kit_admin', testid: 'demo-nav-admin'},
+    ],
+} %}
+
+{% block nowo_ui_document_title %}{% block title %}Artifact Kit Bundle demo{% endblock %} — Symfony 8{% endblock %}

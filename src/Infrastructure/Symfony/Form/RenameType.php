@@ -36,11 +36,13 @@ final class RenameType extends AbstractType
         $this->withBuilder($builder, function (): void {
             $this->addTypedField('title', TextType::class, [
                 'label'       => 'artifact_kit.form.title',
+                'placeholder' => false,
+                'help'        => false,
                 'required'    => true,
                 'constraints' => [new NotBlank(), new Length(max: 200), new Regex(pattern: '/^[^\p{Cc}]*$/u')],
                 'attr'        => ['maxlength' => 200, 'autocomplete' => 'off'],
             ]);
-            $this->addTypedField('read_title', HiddenType::class, ['label' => false, 'constraints' => [new Length(max: 200)]]);
+            $this->addTypedField('read_title', HiddenType::class, ['label' => false, 'placeholder' => false, 'help' => false, 'constraints' => [new Length(max: 200)]]);
         });
     }
 

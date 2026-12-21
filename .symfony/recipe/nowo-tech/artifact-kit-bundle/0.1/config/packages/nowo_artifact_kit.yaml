@@ -1,0 +1,24 @@
+# Artifact Kit: publish one-file artifacts (HTML, SVG, Markdown) and show them in an isolated frame. Every key is
+# optional; the values below are the defaults. Environment-only settings (ticket key, scripts, download totals,
+# content site) are ARTIFACT_KIT_* variables. See docs/CONFIGURATION.md.
+nowo_artifact_kit:
+    route_prefix: /artifacts
+    max_bytes: 1048576                  # 1 MB (10485760 at most)
+    trash_days: 30
+    ticket_seconds: 60
+    content_requests_per_minute: 120
+    downloads:
+        seconds: 60                     # the web server's write limit on the content paths must be >= this
+        per_person: 4
+    transaction:
+        max_replays: 2
+        lock_seconds: 5
+    rate_limiter_pool: cache.rate_limiter
+    store:
+        adapter: ~                      # storage_kit | filesystem | ~ (you alias ArtifactContentStoreInterface)
+        # directory: '%kernel.project_dir%/var/artifacts'   # filesystem: outside the public folder
+        # user_resolver: App\Artifact\StorageKitUsers       # storage_kit: a StorageKitUserResolverInterface service
+    doctrine:
+        entity_manager: ~               # null: the default entity manager
+        mapping: xml
+        table_prefix: nowo_

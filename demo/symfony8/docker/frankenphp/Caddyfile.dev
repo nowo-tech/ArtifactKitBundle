@@ -1,0 +1,48 @@
+{
+	order mercure after encode
+	skip_install_trust
+
+	# Contract 4.6: the write limit (>= downloads.seconds, 60) on the inner site of the content and download paths only.
+	servers :8081 {
+		timeouts {
+			write 60s
+		}
+	}
+}
+
+:80 {
+	root * /app/public
+	mercure {
+		anonymous
+	}
+
+	# Contract 4.4: refuse %2f, %5c and ".." (any escape, "..", or backslash) under the content path.
+	@content_escape expression `{http.request.orig_uri}.matches("^/artifacts/r/[^?#]*(%|\\.\\.|\\\\)")`
+	@content_paths path_regexp ^/artifacts/(r/|s/[^/]+/a/[^/]+/v/[0-9]+/download$)
+
+	handle @content_escape {
+		respond 400
+	}
+	handle @content_paths {
+		# Only the kit's headers (contract 4.3): no proxy or server banner.
+		header -Via
+		header -Server
+		reverse_proxy 127.0.0.1:8081 {
+			flush_interval -1
+		}
+	}
+	# Classic mode (no worker): each request runs in a new PHP process. Pages compressed, never cached by default.
+	handle {
+		encode zstd br gzip
+		header ?Cache-Control "no-store, no-cache, must-revalidate, max-age=0"
+		php_server {
+			hot_reload
+		}
+	}
+}
+
+:8081 {
+	root * /app/public
+	header -Server
+	php_server
+}

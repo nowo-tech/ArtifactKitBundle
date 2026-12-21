@@ -7,6 +7,8 @@ namespace Nowo\ArtifactKitBundle\Infrastructure\Dbal;
 use DateTimeImmutable;
 use DateTimeZone;
 use Doctrine\DBAL\Connection;
+use Doctrine\DBAL\Exception\DriverException;
+use Doctrine\DBAL\Exception\RetryableException;
 use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 
@@ -79,6 +81,15 @@ final class DbalSql
         } finally {
             $connection->executeStatement(sprintf('SET SESSION innodb_lock_wait_timeout = %d', is_numeric($previous) ? (int) $previous : 50));
         }
+    }
+
+    /**
+     * Whether a driver failure is a lock wait given up or a deadlock: DBAL's retryable failures, and PostgreSQL's
+     * `lock_timeout` (SQLSTATE 55P03, which DBAL does not map).
+     */
+    public static function isLockWait(DriverException $failure): bool
+    {
+        return $failure instanceof RetryableException || $failure->getSQLState() === '55P03';
     }
 
     /**

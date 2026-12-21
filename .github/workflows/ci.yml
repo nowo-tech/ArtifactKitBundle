@@ -400,6 +400,38 @@ jobs:
           files: coverage.xml
           fail_ci_if_error: false
 
+  # REQ-ASSETS-*: the TypeScript of the viewer (focus guard, version form) typechecked, tested at 100% and built.
+  frontend:
+    name: Frontend (Vitest)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+
+      # The pnpm version comes from package.json "packageManager".
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Install JS dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Test with coverage (100%, vitest thresholds)
+        run: pnpm run test:coverage
+
+      - name: Build assets
+        run: pnpm build
+
+      - name: The committed bundle matches the build
+        run: git diff --exit-code -- src/Resources/public/js src/Resources/public/css
+
   # REQ-TEST-011: boot the FrankenPHP demo (MySQL) and expect HTTP 200 on every push / PR.
   demo-smoke:
     name: Demo smoke (symfony8, HTTP 200)

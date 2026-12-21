@@ -1,5 +1,7 @@
-# REQ-DEMO-013 — Playwright e2e against the running demo/symfony8 (FrankenPHP worker, MySQL): the board owner creates a
-# join link, a signed-out visitor sees the preview, signs in and joins; a revoked link answers 410, an unknown one 404.
+# REQ-DEMO-013 — Playwright e2e against the running demo/symfony8 (FrankenPHP worker, MySQL) in Chromium, Firefox and
+# WebKit (--workers=2): the contract 9.1 real-browser checks (sandboxed opaque origin, no cookie on the content route,
+# no app access, exact content and viewer policies, document navigation redirects to the viewer, two people at once)
+# and the kit's UiKit pages with JavaScript on (publish, versions, rename, trash and restore, admin block, focus guard).
 name: Demo e2e
 
 on:

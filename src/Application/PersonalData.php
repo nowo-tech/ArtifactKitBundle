@@ -17,8 +17,8 @@ use Throwable;
 /**
  * Export and erasure of a person (contract 3.5). The export holds the title, dates, version numbers and the bytes of
  * each version the person published, one version at a time. The erasure removes the person's author, creator,
- * deleted-by, blocked-by and token-label values and their download rows; the artifacts stay ("Former person", owner
- * decision O4). StorageKit keeps an uploader and a file name too: run its own export and eraser as well. Stateless.
+ * deleted-by, blocked-by and token-label values and their download rows; the artifacts stay (shown with "Unknown
+ * person", owner decision O4). StorageKit keeps an uploader and a file name too: run its own export and eraser as well. Stateless.
  */
 final readonly class PersonalData
 {

@@ -27,7 +27,7 @@ use const JSON_UNESCAPED_UNICODE;
 /**
  * `nowo:artifact-kit:personal-data export|erase <personKey>` (contract 3.5). Export prints one JSON line per version
  * the person published (title, dates, numbers, the bytes in base64). Erase removes the person from authors, creators,
- * "deleted by", "blocked by" and token labels; the artifacts stay, as "Former person" (O4). StorageKit's own export
+ * "deleted by", "blocked by" and token labels; the artifacts stay, shown with "Unknown person" (O4). StorageKit's own export
  * and eraser must run too. Hosts usually call {@see PersonalData} from their own GDPR flow instead.
  */
 final class PersonalDataCommand extends Command

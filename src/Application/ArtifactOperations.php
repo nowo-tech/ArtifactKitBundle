@@ -310,7 +310,7 @@ final readonly class ArtifactOperations
     }
 
     /**
-     * A page of the scope's list (live artifacts the actor may view, blocked ones included as such), and whether the
+     * A page of the scope's list (live artifacts the actor may view; blocked ones are left out), and whether the
      * actor may publish.
      *
      * @throws ArtifactNotFoundException

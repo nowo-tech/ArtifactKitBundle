@@ -1,0 +1,5 @@
+# ArtifactKit routes: pages under /artifacts/s/{scope}/... and /artifacts/admin (behind your firewall), and the content
+# route /artifacts/r/{ticket} (GET/HEAD, give it a firewall with "security: false"). The prefix is route_prefix.
+nowo_artifact_kit:
+    resource: .
+    type: nowo_artifact_kit

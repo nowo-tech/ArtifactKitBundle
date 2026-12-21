@@ -3,14 +3,14 @@
 ## Core Principles
 
 ### I. Documented integrator contract
-Product behaviour lives in `docs/CONTRACT.md` (contract v1.0: owner answers Q-JL-1 … 13 of 2026-12-13, plus the accepted
-0.1.0 deviations), `specs/001-baseline/spec.md`, `docs/SPEC-DRIVEN-DEVELOPMENT.md` and the integrator docs (`USAGE.md`,
+Product behaviour lives in `docs/CONTRACT.md` (the map of "ArtifactKitBundle: contract and threat model, draft 4",
+owner decisions O1-O4, audits ZOG and ZOG-v, plus the 0.1.0 deviations), `docs/OPEN-POINTS.md`, `specs/001-baseline/spec.md`, `docs/SPEC-DRIVEN-DEVELOPMENT.md` and the integrator docs (`USAGE.md`,
 `CONFIGURATION.md`, `SECURITY.md`, `PRIVACY.md`). The code is the reference for
 0.1.0; demos are illustrative unless promoted in the spec.
 
 ### II. Spec-first, test-proven
 PHPUnit, PHPStan (level max, FrankenPHP rulesets) and Deptrac are the mechanical proof. Behavioural changes require
-tests; the coverage of `src/` (including `src/Testing`) stays at 100 %.
+tests; the coverage of `src/` and of the page script's TypeScript stays at 100 %.
 
 ### III. 100% code inventory traceability
 Every production file under `src/` appears in `specs/001-baseline/code-inventory.md` with a semantic requirement id.
@@ -24,24 +24,27 @@ GitHub Spec Kit is initialized with **Cursor Agent** (`cursor-agent`, scripts `s
 Follow the PHP (`>=8.2 <8.7`) and Symfony (`^7.4 || ^8.0`) ranges of `composer.json` and the README badges.
 
 ### VI. Standard by default, DDD opt-in
-Works out of the box in a standard Symfony project (`AbstractJoinResourceProvider`, role-based access, default
-resolvers); usable from a strict DDD / hexagonal host (`JoinResourceProviderInterface` without base class, own
-resolver and checker, XML mapping, separate entity manager). Public contracts are interfaces and value objects without
-Symfony, Doctrine or HTTP types; layers are checked by Deptrac. Both host kinds are tested.
+Works in a standard Symfony project (ports as plain services, filesystem or StorageKit store, default subject resolver)
+and in a strict DDD / hexagonal host (ports in its infrastructure layer, XML mapping, own entity manager). Public
+contracts are interfaces, enums and value objects without Symfony, Doctrine or HTTP types; layers are checked by
+Deptrac. The kit never ships an access policy that says yes: the host decides, and fails closed.
 
-### VII. Bearer secrets handled as secrets, exact and fail closed
-A join link token is shown once and only its SHA-256 is stored; it never reaches a log, event, audit record, session or
-message, and it leaves the URL at once. GET never mutates; joining is a POST with CSRF. The bundle writes host data
-only through the provider's `grant()` inside its own write unit and never persists, flushes, clears or resets an entity
-manager (DBAL only). Every link expires; managing links is denied by default; a join link never opens registration.
-Identifiers compare byte for byte; messages and logs never carry a token, hash, URL, IP or user reference.
+### VII. Isolation is not configurable
+An artifact is hostile by assumption. Its bytes are served only by the content route, which removes cookies, the
+session and the user, answers with exactly the headers of contract 4.3 (`sandbox` without `allow-same-origin`, no
+network), and refuses with the same 404 whatever the reason. The frame, the bar and the fixed warning are rendered in
+PHP; the viewer carries a second policy that allows frames only from the content path. Tickets are encrypted, short and
+limited to three loads. The bundle writes only its own four tables through DBAL and never persists, flushes, clears or
+resets an entity manager. Identifiers compare byte for byte; messages and logs never carry a ticket, key, content or
+title. A few slow readers must never stop the application: exact download limits, and a web-server write limit
+checked by `check-isolation` before production.
 
 ### VIII. Worker-safe
-FrankenPHP worker mode with the kernel kept alive and not reset: no request, user or visitor state in services; the
-bundle keeps no memo; a 300-request worker test proves flat memory and no leak between two clients.
+FrankenPHP worker mode with the kernel kept alive and not reset: no request, user or scope state in services; the
+bundle keeps no memo; the only stateful service (the StorageKit file context) resets per call and on `kernel.reset`.
 
 ## Governance
 Amendments update this file, the baseline spec when principles affect behavior, and `docs/CHANGELOG.md` when
 consumer-visible.
 
-**Version**: 1.0.0 | **Ratified**: 2026-11-24 | **Last Amended**: 2026-11-24
+**Version**: 1.0.0 | **Ratified**: 2026-12-21 | **Last Amended**: 2026-12-21

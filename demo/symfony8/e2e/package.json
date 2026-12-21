@@ -1,0 +1,17 @@
+{
+  "name": "nowo-artifact-kit-demo-e2e",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Playwright e2e (isolation suite in Chromium, Firefox and WebKit) + screenshots for the Artifact Kit Bundle demo (REQ-DEMO-013)",
+  "scripts": {
+    "test": "playwright test --project=chromium --project=firefox --project=webkit --workers=2",
+    "test:screenshots": "playwright test --project=screenshots",
+    "install-browsers": "playwright install chromium firefox webkit",
+    "to-webp": "node scripts/to-webp.mjs"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.0",
+    "@playwright/test": "1.64.0",
+    "sharp": "^0.35.5"
+  }
+}

@@ -100,7 +100,7 @@
     },
     "suggest": {
         "symfony/monolog-bundle": "Ticket addresses redacted from every log record (Monolog 3)",
-        "nowo-tech/storage-kit-bundle": "Content store adapter (store.storage_kit): artifact bytes in StorageKit buckets, streamed reads (^2.2.3)",
+        "nowo-tech/storage-kit-bundle": "Content store adapter (store.adapter: storage_kit): artifact bytes in StorageKit buckets, streamed reads (^2.2.3)",
         "symfony/translation": "Translated pages and the fixed warning (domain NowoArtifactKitBundle, 10 locales)",
         "phpunit/phpunit": "Nowo\\ArtifactKitBundle\\Testing\\ArtifactContentStoreContractTestCase for your content store adapter"
     },

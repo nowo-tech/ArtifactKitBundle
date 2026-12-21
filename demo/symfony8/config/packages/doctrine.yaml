@@ -1,0 +1,9 @@
+doctrine:
+    dbal:
+        url: '%env(resolve:DATABASE_URL)%'
+    orm:
+        validate_xml_mapping: true
+        naming_strategy: doctrine.orm.naming_strategy.underscore_number_aware
+        # The demo has no entities of its own (teams and roles are fixed in App\Artifact\Teams); ArtifactKit prepends the
+        # read-only mapping of its tables (artifacts, versions, open reads, the gate row).
+        auto_mapping: false

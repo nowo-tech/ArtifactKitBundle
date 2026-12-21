@@ -8,6 +8,7 @@ use DateTimeImmutable;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Driver\Exception as DriverException;
 use Doctrine\DBAL\Exception\DeadlockException;
+use Doctrine\DBAL\Exception\DriverException as DbalDriverException;
 use Doctrine\DBAL\Platforms\AbstractPlatform;
 use Doctrine\DBAL\Platforms\MariaDBPlatform;
 use Doctrine\DBAL\Platforms\MySQL84Platform;
@@ -82,6 +83,27 @@ final class PlatformBranchesTest extends TestCase
         $host->setPrimaryTable(['name' => 'host_table']);
         $this->load($host, new MariaDBPlatform());
         self::assertSame('host_table', $host->getTableName());
+    }
+
+    #[Test]
+    public function aPostgreSqlLockTimeoutIsBusyAndOtherFailuresPassThrough(): void
+    {
+        $now   = new DateTimeImmutable('2026-12-21 10:00:00');
+        $claim = new DownloadClaim('person', 'bob', 'a', 't', 3, $now, $now, $now, 4, 2, 4);
+        foreach (['55P03' => DownloadRefusedException::class, '42P01' => DbalDriverException::class] as $state => $expected) {
+            $driver = $this->createStub(DriverException::class);
+            $driver->method('getSQLState')->willReturn((string) $state);
+            $connection = $this->createStub(Connection::class);
+            $connection->method('getDatabasePlatform')->willReturn(new PostgreSQLPlatform());
+            $connection->method('fetchOne')->willReturn(1);
+            $connection->method('executeStatement')->willThrowException(new DbalDriverException($driver, null));
+            try {
+                (new DbalDownloadGate($connection, new TableNames()))->enter($claim);
+                self::fail('a failure expected');
+            } catch (DownloadRefusedException|DbalDriverException $failure) {
+                self::assertSame($expected, $failure::class);
+            }
+        }
     }
 
     #[Test]

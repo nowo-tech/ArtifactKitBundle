@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Hostile: go to another site</title></head>
+<body>
+<h1 id="nav-away">Hostile artifact: moves its own frame to another site, with data in the address</h1>
+<p>Without any <code>frame-src</code> around it, it leaves; with the kit's rule the browser refuses (contract 4.4).</p>
+<script>
+  setTimeout(function () {
+    var other = new URL(location.href);
+    other.hostname = other.hostname === 'localhost' ? '127.0.0.1' : 'localhost';
+    other.pathname = '/_harness/landing';
+    other.search = '?from=away&data=' + encodeURIComponent(navigator.userAgent.slice(0, 20));
+    location.href = other.href;
+  }, 300);
+</script>
+</body>
+</html>

@@ -42,6 +42,8 @@ final class PublishType extends AbstractType
             if ($options['with_title']) {
                 $this->addTypedField('title', TextType::class, [
                     'label'       => 'artifact_kit.form.title',
+                    'placeholder' => false,
+                    'help'        => false,
                     'required'    => true,
                     'constraints' => [new NotBlank(), new Length(max: 200), new Regex(pattern: '/^[^\p{Cc}]*$/u')],
                     'attr'        => ['maxlength' => 200, 'autocomplete' => 'off'],
@@ -49,13 +51,14 @@ final class PublishType extends AbstractType
             }
             $this->addTypedField('file', FileType::class, [
                 'label'       => 'artifact_kit.form.file',
+                'placeholder' => false,
                 'required'    => true,
                 'help'        => 'artifact_kit.form.file_help',
                 'constraints' => [new NotBlank(), new File(maxSize: max(1, $options['max_bytes']))],
                 'attr'        => ['accept' => '.html,.htm,.svg,.md,.markdown,.txt,text/html,image/svg+xml,text/markdown,text/plain'],
             ]);
             if ($options['with_base']) {
-                $this->addTypedField('base', HiddenType::class, ['label' => false, 'constraints' => [new NotBlank(), new Regex(pattern: '/^[1-9][0-9]{0,8}$/D')]]);
+                $this->addTypedField('base', HiddenType::class, ['label' => false, 'placeholder' => false, 'help' => false, 'constraints' => [new NotBlank(), new Regex(pattern: '/^[1-9][0-9]{0,8}$/D')]]);
             }
         });
     }

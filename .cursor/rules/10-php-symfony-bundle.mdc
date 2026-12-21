@@ -19,7 +19,7 @@ Prefer:
 - small focused services
 - framework conventions over custom abstractions
 - preserving public extension points
-- keeping the configuration tree, the provider tag / attribute, the console command names and the compiler pass backward compatible
+- keeping the configuration tree, the ports, the route names, the console command names and the compiler pass backward compatible
 - PHPDoc in English for non-trivial classes, methods, and complex behavior
 
 Do not introduce BC breaks unless explicitly requested.
