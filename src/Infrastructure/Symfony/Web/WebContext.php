@@ -10,6 +10,7 @@ use Nowo\ArtifactKitBundle\Domain\Model\ArtifactSubject;
 use Nowo\ArtifactKitBundle\Domain\Port\ArtifactScopeResolverInterface;
 use Nowo\ArtifactKitBundle\Domain\Port\ArtifactSubjectKeyResolverInterface;
 use Nowo\ArtifactKitBundle\Domain\Port\ArtifactViewContextProviderInterface;
+use Nowo\ArtifactKitBundle\Infrastructure\Symfony\Security\ArtifactKitAccessCheckerInterface;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use Symfony\Component\Security\Core\User\UserInterface;
@@ -31,6 +32,8 @@ final readonly class WebContext
         private ArtifactScopeResolverInterface $scopes,
         private ArtifactSubjectKeyResolverInterface $subjects,
         private ArtifactViewContextProviderInterface $viewContexts,
+        private ArtifactKitAccessCheckerInterface $administrators,
+        private bool $allowUnauthenticated = false,
         private ?TokenStorageInterface $tokens = null,
     ) {
     }
@@ -66,5 +69,23 @@ final readonly class WebContext
         $subject = ArtifactSubject::person($key);
 
         return ArtifactActor::web($subject, $scopeKey === null ? null : $this->viewContexts->viewContext($subject, $scopeKey));
+    }
+
+    /**
+     * The signed-in person on the administrators' pages: the `security` node decides who may open them (REQ-UI-002,
+     * contract 3.4), besides the access policy. A refusal is the same 404 as any other.
+     *
+     * @throws AccessDeniedException when nobody is signed in (the firewall asks to sign in)
+     * @throws ArtifactNotFoundException when the user may not open these pages
+     */
+    public function administrator(): ArtifactActor
+    {
+        $actor = $this->actor(null);
+        $user  = $this->tokens?->getToken()?->getUser();
+        if (!$this->allowUnauthenticated && !($user instanceof UserInterface && $this->administrators->canAccess($user))) {
+            throw new ArtifactNotFoundException();
+        }
+
+        return $actor;
     }
 }

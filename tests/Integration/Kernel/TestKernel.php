@@ -16,6 +16,7 @@ use Nowo\ArtifactKitBundle\Domain\Port\ArtifactViewContextProviderInterface;
 use Nowo\ArtifactKitBundle\Infrastructure\Dbal\DbalWriteRunner;
 use Nowo\ArtifactKitBundle\Infrastructure\Symfony\Probe\HttpProbeInterface;
 use Nowo\ArtifactKitBundle\NowoArtifactKitBundle;
+use Nowo\ArtifactKitBundle\Tests\Fixtures\Host\HostAccessChecker;
 use Nowo\ArtifactKitBundle\Tests\Fixtures\Host\HostDirectory;
 use Nowo\ArtifactKitBundle\Tests\Fixtures\Host\HostPolicy;
 use Nowo\ArtifactKitBundle\Tests\Fixtures\Host\HostScopes;
@@ -179,6 +180,7 @@ final class TestKernel extends Kernel
             $container->register('Nowo\StorageKitBundle\Lifecycle\FileRemoverInterface', FakeRemover::class)->setArguments([new Reference('test.storage_kit')]);
             $container->register('Nowo\StorageKitBundle\Reference\FileUris', 'Nowo\StorageKitBundle\Reference\FileUris');
         }
+        $container->register('test.access_checker', HostAccessChecker::class);
         $container->register('test.host', MisbehavingHost::class)->addTag('kernel.event_subscriber')->setPublic(true);
         $container->register('test.probe', KernelProbe::class)->setArguments([new Reference('http_kernel')])->setPublic(true);
         $container->setAlias(HttpProbeInterface::class, 'test.probe')->setPublic(true);
@@ -219,10 +221,12 @@ final class TestKernel extends Kernel
                 'bob'       => ['password' => 'x', 'roles' => ['ROLE_USER']],
                 'carol'     => ['password' => 'x', 'roles' => ['ROLE_USER']],
                 'erin'      => ['password' => 'x', 'roles' => ['ROLE_USER']],
-                'root'      => ['password' => 'x', 'roles' => ['ROLE_USER']],
+                'root'      => ['password' => 'x', 'roles' => ['ROLE_USER', 'ROLE_OPS']],
                 "bad\tname" => ['password' => 'x', 'roles' => ['ROLE_USER']],
             ]]]],
-            'firewalls' => $firewalls + ['main' => ['lazy' => true, 'provider' => 'memory', 'http_basic' => null]],
+            // The kit's default `security.access_roles` is ROLE_ADMIN; root reaches it through the hierarchy.
+            'role_hierarchy' => ['ROLE_OPS' => ['ROLE_ADMIN']],
+            'firewalls'      => $firewalls + ['main' => ['lazy' => true, 'provider' => 'memory', 'http_basic' => null]],
         ]);
         $container->extension('twig', ['strict_variables' => true]);
         $defaults = ['rate_limiter_pool' => 'test.limiter_pool', 'doctrine' => ['mapping' => 'attribute']];

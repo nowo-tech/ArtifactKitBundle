@@ -39,7 +39,7 @@ abstract class WebTestCase extends KernelTestCase
 
     protected function login(string $identifier, ?KernelBrowser $browser = null): void
     {
-        ($browser ?? $this->browser)->loginUser(new InMemoryUser($identifier, 'x', ['ROLE_USER']), 'main');
+        ($browser ?? $this->browser)->loginUser(new InMemoryUser($identifier, 'x', $identifier === 'root' ? ['ROLE_USER', 'ROLE_OPS'] : ['ROLE_USER']), 'main');
     }
 
     protected function code(?KernelBrowser $browser = null): int

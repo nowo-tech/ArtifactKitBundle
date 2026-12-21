@@ -92,11 +92,6 @@ interface ArtifactRepositoryInterface
     public function page(?string $scopeKey, bool $trash, int $offset, int $limit): array;
 
     /**
-     * How many artifacts {@see self::page()} walks.
-     */
-    public function count(?string $scopeKey, bool $trash): int;
-
-    /**
      * Artifacts in the trash since before `$before` that are not blocked (the trash timer).
      *
      * @return list<ArtifactRecord>

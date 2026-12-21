@@ -58,7 +58,7 @@ final class OperationsTest extends KernelTestCase
         $bob = $this->operations()->view(self::actor('bob'), 's-team-a', $result->artifactId);
         self::assertSame(['edit' => false, 'restore' => false, 'delete' => false], $bob->may);
         $page = $this->operations()->list(self::actor('bob'), 's-team-a', 0);
-        self::assertSame(1, $page->total);
+        self::assertFalse($page->hasNext);
         self::assertCount(1, $page->items);
         self::assertFalse($page->mayPublish);
         self::assertTrue($this->operations()->list(self::actor('alice'), 's-team-a', 1)->mayPublish);

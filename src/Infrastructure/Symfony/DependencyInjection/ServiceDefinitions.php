@@ -64,6 +64,8 @@ use Nowo\ArtifactKitBundle\Infrastructure\Symfony\Http\FixedPages;
 use Nowo\ArtifactKitBundle\Infrastructure\Symfony\Probe\CurlHttpProbe;
 use Nowo\ArtifactKitBundle\Infrastructure\Symfony\Probe\HttpProbeInterface;
 use Nowo\ArtifactKitBundle\Infrastructure\Symfony\Routing\ArtifactKitRouteLoader;
+use Nowo\ArtifactKitBundle\Infrastructure\Symfony\Security\ArtifactKitAccessCheckerInterface;
+use Nowo\ArtifactKitBundle\Infrastructure\Symfony\Security\RoleArtifactKitAccessChecker;
 use Nowo\ArtifactKitBundle\Infrastructure\Symfony\Security\UserIdentifierSubjectKeyResolver;
 use Nowo\ArtifactKitBundle\Infrastructure\Symfony\Twig\ArtifactFrameExtension;
 use Nowo\ArtifactKitBundle\Infrastructure\Symfony\Web\PageViews;
@@ -114,7 +116,7 @@ final class ServiceDefinitions
      */
     public static function register(ContainerBuilder $container, array $config): void
     {
-        /** @var array{route_prefix: string, max_bytes: int, trash_days: int, ticket_seconds: int, content_requests_per_minute: int, downloads: array{seconds: int, per_person: int}, mcp: array{max_content_bytes: int}, transaction: array{max_replays: int, lock_seconds: int}, rate_limiter_pool: string, store: array{adapter: ?string, directory: ?string, user_resolver: ?string}, doctrine: array{entity_manager: ?string, mapping: string, table_prefix: string}} $config */
+        /** @var array{route_prefix: string, max_bytes: int, trash_days: int, ticket_seconds: int, content_requests_per_minute: int, downloads: array{seconds: int, per_person: int}, mcp: array{max_content_bytes: int}, transaction: array{max_replays: int, lock_seconds: int}, rate_limiter_pool: string, store: array{adapter: ?string, directory: ?string, user_resolver: ?string}, doctrine: array{entity_manager: ?string, mapping: string, table_prefix: string}, security: array{access_roles: list<string>, access_checker: ?string, allow_unauthenticated: bool}} $config */
         $logger = new Reference('logger', ContainerInterface::NULL_ON_INVALID_REFERENCE);
         $events = new Reference('event_dispatcher', ContainerInterface::NULL_ON_INVALID_REFERENCE);
         $clock  = new Reference('clock');
@@ -130,7 +132,7 @@ final class ServiceDefinitions
         self::storage($container, $config, $logger, $clock);
         self::store($container, $config['store'], $config['max_bytes']);
         self::application($container, $logger, $events, $clock);
-        self::web($container, $config['route_prefix'], $logger, $clock);
+        self::web($container, $config['route_prefix'], $config['security'], $logger, $clock);
         self::commands($container, $config['route_prefix']);
         if (class_exists(LogRecord::class)) {
             $container->setDefinition(RedactTicketsProcessor::class, (new Definition(RedactTicketsProcessor::class))->addTag('monolog.processor'));
@@ -292,8 +294,10 @@ final class ServiceDefinitions
 
     /**
      * Routes, controllers, guards, forms and the Twig function.
+     *
+     * @param array{access_roles: list<string>, access_checker: ?string, allow_unauthenticated: bool} $security
      */
-    private static function web(ContainerBuilder $container, string $prefix, Reference $logger, Reference $clock): void
+    private static function web(ContainerBuilder $container, string $prefix, array $security, Reference $logger, Reference $clock): void
     {
         $settings   = new Reference(ArtifactKitSettingsProviderInterface::class);
         $translator = new Reference('translator', ContainerInterface::NULL_ON_INVALID_REFERENCE);
@@ -301,10 +305,17 @@ final class ServiceDefinitions
         $container->setDefinition(ArtifactKitRouteLoader::class, (new Definition(ArtifactKitRouteLoader::class, [$prefix, '%kernel.environment%']))->addTag('routing.loader'));
         $container->setDefinition(FixedPages::class, new Definition(FixedPages::class, [$translator]));
         $container->setDefinition(ContentSender::class, new Definition(ContentSender::class, [new Reference(ContentGateway::class), $clock]));
+        $container->setDefinition(RoleArtifactKitAccessChecker::class, new Definition(RoleArtifactKitAccessChecker::class, [
+            $security['access_roles'],
+            new Reference('security.role_hierarchy', ContainerInterface::NULL_ON_INVALID_REFERENCE),
+        ]));
+        $container->setAlias(ArtifactKitAccessCheckerInterface::class, $security['access_checker'] ?? RoleArtifactKitAccessChecker::class);
         $container->setDefinition(WebContext::class, new Definition(WebContext::class, [
             new Reference(ArtifactScopeResolverInterface::class),
             new Reference(ArtifactSubjectKeyResolverInterface::class),
             new Reference(ArtifactViewContextProviderInterface::class),
+            new Reference(ArtifactKitAccessCheckerInterface::class),
+            $security['allow_unauthenticated'],
             $tokens,
         ]));
         $container->setDefinition(PageViews::class, new Definition(PageViews::class, [new Reference('router'), new Reference('security.csrf.token_manager'), $clock]));

@@ -81,11 +81,11 @@ final readonly class PageController
     }
 
     /**
-     * The administrators' list (block / unblock without opening).
+     * The administrators' list (block / unblock without opening), behind the `security` node.
      */
     public function admin(Request $request): Response
     {
-        $actor = $this->web->actor(null);
+        $actor = $this->web->administrator();
         $page  = $this->operations->adminList($actor, self::page($request));
 
         return $this->render('admin.html.twig', ['page' => $this->views->admin($page)]);

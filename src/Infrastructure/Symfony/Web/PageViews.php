@@ -216,13 +216,13 @@ final readonly class PageViews
     }
 
     /**
-     * The pager.
+     * The pager: previous and next only, never a total (it would count artifacts the person may not see).
      *
      * @param array<string, string> $params
      */
     private function pagination(ArtifactPage $page, string $route, array $params): ?Pagination
     {
-        return $page->total > $page->perPage ? new Pagination($page->page, $page->perPage, $page->total, null, $route, [], $params) : null;
+        return $page->hasNext || $page->page > 1 ? new Pagination($page->page, $page->perPage, 0, $page->page + ($page->hasNext ? 1 : 0), $route, [], $params, totalKnown: false) : null;
     }
 
     /**

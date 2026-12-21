@@ -49,6 +49,7 @@ use Throwable;
 
 use function array_diff;
 use function array_reverse;
+use function array_slice;
 use function array_unique;
 use function array_values;
 use function count;
@@ -319,11 +320,11 @@ final readonly class ArtifactOperations
     public function list(ArtifactActor $actor, string $scopeKey, int $page): ArtifactPage
     {
         $this->access->requireScope($actor, ArtifactAction::View, $scopeKey);
-        $page  = max(1, $page);
-        $total = $this->artifacts->count($scopeKey, false);
-        $rows  = $this->access->visible($actor, $this->artifacts->page($scopeKey, false, ($page - 1) * self::PAGE_SIZE, self::PAGE_SIZE));
+        $page              = max(1, $page);
+        [$found, $hasNext] = $this->page($scopeKey, false, $page);
+        $rows              = $this->access->visible($actor, $found);
 
-        return new ArtifactPage($rows, $page, self::PAGE_SIZE, $total, $this->access->allows($actor, ArtifactAction::Publish, new ArtifactTarget($scopeKey)));
+        return new ArtifactPage($rows, $page, self::PAGE_SIZE, $hasNext, $this->access->allows($actor, ArtifactAction::Publish, new ArtifactTarget($scopeKey)));
     }
 
     /**
@@ -335,16 +336,16 @@ final readonly class ArtifactOperations
     public function trashList(ArtifactActor $actor, string $scopeKey, int $page): ArtifactPage
     {
         $this->access->requireScope($actor, ArtifactAction::View, $scopeKey);
-        $page  = max(1, $page);
-        $total = $this->artifacts->count($scopeKey, true);
-        $rows  = [];
-        foreach ($this->artifacts->page($scopeKey, true, ($page - 1) * self::PAGE_SIZE, self::PAGE_SIZE) as $artifact) {
+        $page              = max(1, $page);
+        $rows              = [];
+        [$found, $hasNext] = $this->page($scopeKey, true, $page);
+        foreach ($found as $artifact) {
             if ($this->access->allows($actor, ArtifactAction::Delete, $artifact->target())) {
                 $rows[] = $artifact;
             }
         }
 
-        return new ArtifactPage($rows, $page, self::PAGE_SIZE, $total, false);
+        return new ArtifactPage($rows, $page, self::PAGE_SIZE, $hasNext, false);
     }
 
     /**
@@ -355,16 +356,28 @@ final readonly class ArtifactOperations
      */
     public function adminList(ArtifactActor $actor, int $page): ArtifactPage
     {
-        $page  = max(1, $page);
-        $total = $this->artifacts->count(null, false);
-        $rows  = [];
-        foreach ($this->artifacts->page(null, false, ($page - 1) * self::PAGE_SIZE, self::PAGE_SIZE) as $artifact) {
+        $page              = max(1, $page);
+        $rows              = [];
+        [$found, $hasNext] = $this->page(null, false, $page);
+        foreach ($found as $artifact) {
             if ($this->access->allows($actor, ArtifactAction::Block, $artifact->target())) {
                 $rows[] = $artifact;
             }
         }
 
-        return new ArtifactPage($rows, $page, self::PAGE_SIZE, $total, false);
+        return new ArtifactPage($rows, $page, self::PAGE_SIZE, $hasNext, false);
+    }
+
+    /**
+     * The artifacts of a page and whether another page follows (one more row is read).
+     *
+     * @return array{0: list<ArtifactRecord>, 1: bool}
+     */
+    private function page(?string $scopeKey, bool $trash, int $page): array
+    {
+        $rows = $this->artifacts->page($scopeKey, $trash, ($page - 1) * self::PAGE_SIZE, self::PAGE_SIZE + 1);
+
+        return [array_slice($rows, 0, self::PAGE_SIZE), count($rows) > self::PAGE_SIZE];
     }
 
     /**

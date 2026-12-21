@@ -142,13 +142,13 @@ final readonly class ActionController
     }
 
     /**
-     * Block or unblock.
+     * Block or unblock, behind the `security` node (404 before anything else).
      */
     private function blocking(Request $request, string $id, bool $block): RedirectResponse
     {
+        $actor = $this->web->administrator();
         $this->check($request, $block ? 'block' : 'unblock', $id);
         $admin = $this->urls->generate(R::ADMIN);
-        $actor = $this->web->actor(null);
         try {
             $block ? $this->operations->block($actor, $id) : $this->operations->unblock($actor, $id);
         } catch (LockConflictException $lock) {

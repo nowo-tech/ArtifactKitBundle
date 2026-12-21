@@ -214,17 +214,6 @@ final readonly class DbalArtifactRepository implements ArtifactRepositoryInterfa
     /**
      * {@inheritDoc}
      */
-    public function count(?string $scopeKey, bool $trash): int
-    {
-        [$where, $params] = $this->listFilter($scopeKey, $trash);
-        $count            = $this->connection->fetchOne(sprintf('SELECT COUNT(*) FROM %s WHERE %s', $this->tables->artifact(), $where), $params);
-
-        return is_numeric($count) ? (int) $count : 0;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
     public function trashedBefore(DateTimeImmutable $before, int $limit): array
     {
         $rows = $this->connection->fetchAllAssociative(

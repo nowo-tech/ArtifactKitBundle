@@ -36,6 +36,7 @@ final class ConfigurationTree
         self::limits($children);
         self::store($children);
         self::doctrine($children);
+        self::security($children);
         $children->end();
 
         $root
@@ -117,6 +118,28 @@ final class ConfigurationTree
                     ->end()
                     ->scalarNode('directory')->info('Directory of the filesystem adapter (outside the public folder).')->defaultNull()->end()
                     ->scalarNode('user_resolver')->info('storage_kit: service id of StorageKitUserResolverInterface (the user object of a person key).')->defaultNull()->end()
+                ->end()
+            ->end();
+    }
+
+    /**
+     * `security`: who may open the administrators' pages (REQ-UI-002, contract 3.4), besides the access policy.
+     */
+    private static function security(NodeBuilder $children): void
+    {
+        $children
+            ->arrayNode('security')
+                ->info('Who may open the administrators\' pages (list, block, unblock), besides the access policy. A refusal is a 404.')
+                ->addDefaultsIfNotSet()
+                ->children()
+                    ->arrayNode('access_roles')
+                        ->info('The user must hold at least one. An empty list: no role check here (firewall, checker and access policy only).')
+                        ->performNoDeepMerging()
+                        ->scalarPrototype()->cannotBeEmpty()->end()
+                        ->defaultValue(['ROLE_ADMIN'])
+                    ->end()
+                    ->scalarNode('access_checker')->info('Service id of an ArtifactKitAccessCheckerInterface; null: the role checker.')->defaultNull()->end()
+                    ->booleanNode('allow_unauthenticated')->info('DEV/DEMO only: skips this check. A signed-in person is still needed (the access policy is asked about a person).')->defaultFalse()->end()
                 ->end()
             ->end();
     }

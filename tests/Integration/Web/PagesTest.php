@@ -6,11 +6,13 @@ namespace Nowo\ArtifactKitBundle\Tests\Integration\Web;
 
 use Nowo\ArtifactKitBundle\Domain\Exception\LockConflictException;
 use Nowo\ArtifactKitBundle\Tests\Fixtures\Host\SwitchableWriteRunner;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\DomCrawler\Field\FileFormField;
 use Symfony\Component\DomCrawler\Form;
 
+use function array_unique;
 use function file_put_contents;
 use function is_dir;
 use function json_decode;
@@ -251,10 +253,6 @@ final class PagesTest extends WebTestCase
     {
         $this->web();
         $id = $this->publish()->artifactId;
-        $this->login('alice');
-        $this->browser->request('GET', '/artifacts/admin');
-        self::assertSame(200, $this->code());
-        self::assertStringNotContainsString('Sales report', $this->body());
         $this->login('root');
         $crawler = $this->browser->request('GET', '/artifacts/admin?page=1');
         self::assertStringContainsString('Sales report', $this->body());
@@ -268,6 +266,91 @@ final class PagesTest extends WebTestCase
         $this->writes()->conflict = null;
         $this->browser->request('POST', '/artifacts/admin/' . $id . '/unblock', ['_token' => $tokens['unblock'] ?? '']);
         self::assertSame(303, $this->code());
+    }
+
+    #[Test]
+    public function theAdministrationHasItsOwnGateBesidesThePolicy(): void
+    {
+        $this->web([], ['no_debug' => true]);
+        $id = $this->publish()->artifactId;
+        // The policy lets her block, the `security` node (ROLE_ADMIN by default) does not: 404 everywhere, before CSRF.
+        $this->policy()->instanceAdmins = ['root', 'alice'];
+        $this->login('alice');
+        foreach ([['GET', ''], ['GET', '?page=2'], ['POST', '/' . $id . '/block'], ['POST', '/' . $id . '/unblock']] as [$method, $path]) {
+            $this->browser->request($method, '/artifacts/admin' . $path);
+            self::assertSame(404, $this->code(), $method . $path);
+        }
+        // The role alone is not enough either: the policy still decides about each artifact.
+        $this->policy()->instanceAdmins = [];
+        $this->login('root');
+        $this->browser->request('GET', '/artifacts/admin');
+        self::assertSame(200, $this->code());
+        self::assertStringNotContainsString('Sales report', $this->body());
+        // Nobody signed in: the firewall asks, on the actions too.
+        $visitor = $this->newBrowser();
+        $visitor->request('GET', '/artifacts/admin');
+        self::assertSame(401, $this->code($visitor));
+        $visitor->request('POST', '/artifacts/admin/' . $id . '/block');
+        self::assertSame(401, $this->code($visitor));
+    }
+
+    /**
+     * @return iterable<string, array{0: array<string, mixed>, 1: array<string, int>}> security node, person => status
+     */
+    public static function securityNodes(): iterable
+    {
+        yield 'own roles' => [['access_roles' => ['ROLE_USER']], ['alice' => 200, 'root' => 200]];
+        yield 'no roles' => [['access_roles' => []], ['alice' => 200, 'root' => 200]];
+        yield 'own checker' => [['access_checker' => 'test.access_checker'], ['erin' => 200, 'alice' => 404, 'root' => 404]];
+        yield 'demo' => [['allow_unauthenticated' => true], ['alice' => 200, 'root' => 200]];
+    }
+
+    /**
+     * @param array<string, mixed> $security
+     * @param array<string, int> $expected
+     */
+    #[Test]
+    #[DataProvider('securityNodes')]
+    public function theSecurityNodeDecidesWhoOpensTheAdministration(array $security, array $expected): void
+    {
+        $this->web(['security' => $security]);
+        foreach ($expected as $person => $status) {
+            $this->login($person);
+            $this->browser->request('GET', '/artifacts/admin');
+            self::assertSame($status, $this->code(), $person);
+        }
+    }
+
+    #[Test]
+    public function listsSayNextAndNeverATotal(): void
+    {
+        $this->web();
+        for ($i = 1; $i <= 51; ++$i) {
+            $this->publish('<p>' . $i . '</p>', title: 'Page ' . $i);
+        }
+        $ids = [];
+        foreach ([1, 2] as $number) {
+            $page = $this->operations()->list(self::actor('alice'), 's-team-a', $number);
+            self::assertSame($number === 1, $page->hasNext);
+            foreach ($page->items as $artifact) {
+                $ids[] = $artifact->publicId;
+            }
+        }
+        self::assertCount(51, array_unique($ids));
+        foreach (['alice' => '/artifacts/s/team-a', 'root' => '/artifacts/admin'] as $person => $path) {
+            $this->login($person);
+            $crawler = $this->browser->request('GET', $path);
+            self::assertCount(1, $crawler->filter('[data-nowo-ui-region="pagination"] a[href*="page=2"]'), $path);
+            self::assertStringNotContainsString('51', $crawler->filter('[data-nowo-ui-region="pagination"]')->text());
+            $crawler = $this->browser->request('GET', $path . '?page=2');
+            self::assertCount(1, $crawler->filter('[data-nowo-ui-region="pagination"] a[href*="page=1"]'), $path);
+            self::assertCount(0, $crawler->filter('[data-nowo-ui-region="pagination"] a[href*="page=3"]'), $path);
+        }
+        foreach ($ids as $id) {
+            $this->operations()->trash(self::actor('alice'), 's-team-a', $id);
+        }
+        self::assertTrue($this->operations()->trashList(self::actor('alice'), 's-team-a', 1)->hasNext);
+        self::assertFalse($this->operations()->trashList(self::actor('alice'), 's-team-a', 2)->hasNext);
     }
 
     private function writes(): SwitchableWriteRunner
