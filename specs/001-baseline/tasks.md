@@ -2,7 +2,7 @@
 
 **Input**: [`spec.md`](spec.md), [`plan.md`](plan.md), [`docs/CONTRACT.md`](../../docs/CONTRACT.md)
 
-Legend: `[x]` done in the 0.1.0 branch, `[ ]` open before the tag.
+Legend: `[x]` done in the 0.1.0 branch, `[ ]` still open.
 
 ## Phase 1: Foundation
 
@@ -41,11 +41,11 @@ Legend: `[x]` done in the 0.1.0 branch, `[ ]` open before the tag.
 ## Phase 6: Demo, docs, release
 
 - [x] T050 Demo on FrankenPHP worker mode with the write limit and the path-trick refusal
-- [ ] T051 Hostile fixtures and the Playwright isolation suite green in Chromium, Firefox and WebKit (contract 9.1 tests 1-4)
+- [x] T051 Hostile fixtures and the Playwright isolation suite green in Chromium, Firefox and WebKit (contract 9.1 tests 1-4)
 - [ ] T052 README screenshots (`make demo-screenshots`)
 - [x] T053 Documentation set, contract map, open points
-- [ ] T054 Two-connection race tests and a flat-memory worker test (contract 9.1)
-- [ ] T055 Warning texts reviewed in `de`, `fr`, `it`, `pt`, `nl`, `ca`, `eu`, `gl`
+- [x] T054 Two-connection race tests and a flat-memory worker test (contract 9.1)
+- [ ] T055 Warning texts reviewed in `de`, `fr`, `it`, `pt`, `nl`, `ca`, `eu`, `gl` (0.1.0 shows the English text there, OP-9)
 - [ ] T056 Real devices: Safari, iPhone, iPad, Android, touch, password managers
-- [ ] T057 REQ-SEC-004 audit of the code (contract 9.2) with every blocking finding fixed
-- [ ] T058 Release 0.1.0 ([`docs/RELEASE.md`](../../docs/RELEASE.md))
+- [x] T057 REQ-SEC-004 audit of the code (contract 9.2) with every blocking finding fixed
+- [ ] T058 Tag 0.1.0 ([`docs/RELEASE.md`](../../docs/RELEASE.md))

@@ -15,6 +15,7 @@ use function hash;
 use function htmlspecialchars;
 use function mb_substr;
 use function preg_replace;
+use function str_starts_with;
 use function strtr;
 use function substr;
 use function trim;
@@ -33,6 +34,9 @@ final class ArtifactFrameExtension extends AbstractExtension
 {
     /** Longest name in the warning (contract 6.1). */
     public const NAME_MAX = 80;
+
+    /** How the kit's English warnings begin: also shown in the languages whose translation is not reviewed yet. */
+    private const ENGLISH = 'Made by ';
 
     /**
      * @param TranslatorInterface $translator the translator (domain NowoArtifactKitBundle)
@@ -74,11 +78,14 @@ final class ArtifactFrameExtension extends AbstractExtension
             $meta .= ' · ' . self::e($this->t('artifact_kit.bar.old_version'));
         }
 
+        $warning = $this->warning($frame);
+        $lang    = str_starts_with($warning, self::ENGLISH) ? ' lang="en"' : '';
+
         return '<section class="nowo-artifact-kit" data-nowo-artifact-kit data-mode="' . self::e($frame->mode) . '" data-page-path="' . self::e($frame->pagePath) . '" data-testid="artifact-kit-frame-region">'
             . '<a class="nowo-artifact-kit__skip" href="#' . $id . '-after">' . self::e($this->t('artifact_kit.frame.skip')) . '</a>'
             . '<div class="nowo-artifact-kit__bar" id="' . $id . '-bar" tabindex="-1" data-nowo-artifact-kit-bar data-testid="artifact-kit-bar">'
             . '<p class="nowo-artifact-kit__title"><strong>' . self::e($frame->title) . '</strong> · ' . $meta . '</p>'
-            . '<p class="nowo-artifact-kit__warning" role="note" data-testid="artifact-kit-warning">' . $this->warning($frame) . '</p>'
+            . '<p class="nowo-artifact-kit__warning" role="note"' . $lang . ' data-testid="artifact-kit-warning">' . $warning . '</p>'
             . '<p class="nowo-artifact-kit__fields" hidden data-nowo-artifact-kit-fields data-testid="artifact-kit-fields">' . self::e($this->t('artifact_kit.frame.fields'))
             . ' <a href="' . self::e($frame->windowUrl) . '" target="_blank" rel="noopener noreferrer" data-turbo="false">' . self::e($this->t('artifact_kit.frame.own_window')) . '</a></p>'
             . '<button type="button" class="nowo-artifact-kit__enter" data-nowo-artifact-kit-enter data-testid="artifact-kit-enter">' . self::e($this->t('artifact_kit.frame.enter')) . '</button>'

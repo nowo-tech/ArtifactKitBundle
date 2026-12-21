@@ -7,10 +7,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-21
+
+First release: one-file HTML, SVG and Markdown artifacts with versions, shown in a sandboxed frame from an isolated content route with encrypted tickets, exact headers and a download gate. See [UPGRADING](https://github.com/nowo-tech/ArtifactKitBundle/blob/v0.1.0/docs/UPGRADING.md#to-010).
+
 First release (0.1.0): the core, the screens, the isolated content route and its guards, the StorageKit and filesystem
 content stores, and the commands. The client API, the MCP operations and idempotency are planned for 0.2.0, the card
 and the embed page for 0.3.0 ([ROADMAP.md](ROADMAP.md)). Design: [CONTRACT.md](CONTRACT.md) (contract draft 4, audits
-ZOG and ZOG-v); deviations: [CONTRACT.md](CONTRACT.md#deviations-from-the-contract); open points:
+ZOG and ZOG-v; code audits ZOI and ZOJ); deviations: [CONTRACT.md](CONTRACT.md#deviations-from-the-contract); open points:
 [OPEN-POINTS.md](OPEN-POINTS.md).
 
 ### Added
@@ -94,8 +98,8 @@ ZOG and ZOG-v); deviations: [CONTRACT.md](CONTRACT.md#deviations-from-the-contra
   person" in place of the name).
 - **Monolog processor** `RedactTicketsProcessor`: tickets become `[redacted]` in the texts of every record (addresses, the
   router's `ticket` parameter, bare tickets), not inside objects such as an exception.
-- **Translations**: domain `NowoArtifactKitBundle`, 10 locales; the warning texts of `de`, `fr`, `it`, `pt`, `nl`,
-  `ca`, `eu` and `gl` still need a native reviewer.
+- **Translations**: domain `NowoArtifactKitBundle`, 10 locales; the three warning texts are English in `de`,
+  `fr`, `it`, `pt`, `nl`, `ca`, `eu` and `gl` (marked `lang="en"`) until a person reviews their translation.
 - **Docs and tooling**: the documentation set, Spec Kit baseline (`specs/001-baseline`), Flex recipe, CI (PHP and
   Symfony matrix, databases, PHPStan max with the FrankenPHP rulesets, Deptrac, Igor, Rector, CS, translations,
   PHPDoc), 100 % PHP and TS coverage.

@@ -104,7 +104,7 @@ limits) and the `api` / `mcp` channel names in `Domain/Model/Channel.php`.
 | --- | --- | --- |
 | 9.1 Test plan | `tests/`, `phpunit.xml.dist`, `vitest.config.ts`, the demo's Playwright suite | See [Test index](#test-index) and [Gaps](#gaps-against-the-contracts-test-plan) |
 | 9.2 0.1.0 contents: sections 3 to 6, screens, StorageKit adapter, hostile fixture | This repository; the hostile fixture in `demo/symfony8/e2e/fixtures/` | Demo Playwright suite (`make test-e2e`) |
-| 9.2 Audit of the code | REQ-SEC-004 audit of 0.1.0 (before the tag) | — |
+| 9.2 Audit of the code | REQ-SEC-004 audit of 0.1.0: ZOI (fix, then build), and ZOJ on the fixes (ship), 2026-12-21 | — |
 | 9 StorageKit's own route answers "nobody" for the kit's context | `Bridge/StorageKit/ArtifactFileContext.php` | `Unit/Bridge/BridgesTest::theFileContextAnswersNobodyAndResets` |
 
 ### 10-11 Owner decisions and open points
@@ -123,6 +123,7 @@ limits) and the `api` / `mcp` channel names in `Domain/Model/Channel.php`.
 | --- | --- |
 | `tests/Unit/ContentRulesTest.php` | `detectsTheKind`, `notesThatOnlyShowCodeAreMarkdown`, `refusesWithTheReason`, `theSvgCheckerAloneRefusesOtherRootsAndNoElement`, `statusesAndExtensions` |
 | `tests/Unit/ModelAndTicketTest.php` | `aTicketRoundTripsAndRotatesKeys`, `badTicketsAreNothing`, `badKeysSettingsAndValuesAreRefused`, `theReadOnlyEntitiesAndRecordsHoldTheirValues` |
+| `tests/Unit/WarningTextTest.php` | `theWarningIsEnglishUntilItsTranslationIsReviewed` |
 | `tests/Unit/Bridge/BridgesTest.php` | `theStorageKitStorePutsKeepsOpensAndExpires`, `theFileContextAnswersNobodyAndResets`, `ticketAddressesAreRedactedFromLogs` |
 | `tests/Integration/Console/CommandsTest.php` | `maintainKeepsExpiresOrphansAndPurgesTheTrash`, `personalDataExportsAndErases`, `generateKeyPrintsAKeyOfTheRightSize`, `checkIsolationPassesOnTheKitAndFailsOnABadProxyOrAHeldWorker`, `checkIsolationSeesTheWaysAroundTheWebServerRules`, `checkIsolationFailsWhenHttp2WasNotChecked` |
 | `tests/Integration/Database/OperationsTest.php` | `publishesViewsAndListsWithTheEvent`, `refusesBadTitlesSizesAndScopes`, `aLargeFileAndTheStoreLimitAreRefused`, `versionsConflictRestoreAndAuthors`, `aFailedStoreOrWriteLeavesNothing`, `renameTrashUntrashPurgeAndTheirEvents`, `blockHidesEverywhereAndOnlyInstanceAdministratorsMayDoIt`, `theTrashIsPurgedAfterItsDaysOnly`, `pruningKeepsStableVersionsAndPrefersTokenVersions` |
@@ -150,7 +151,7 @@ address, directory, memory store, a misbehaving host listener, a switchable writ
 
 ## Deviations from the contract
 
-Each item was checked against the code of 0.1.0 and judged by the audit ZOI: D11 waits for the owner; D7, D9, D13 and
+Each item was checked against the code of 0.1.0 and judged by the audit ZOI: D11 was decided by the owner; D7, D9, D13 and
 D18 were changed as it asked; the others are accepted.
 
 | # | Contract | 0.1.0 | Where |
@@ -165,7 +166,7 @@ D18 were changed as it asked; the others are accepted.
 | D8 | 5: content store, "StorageKit is optional" | Extra shipped adapter `FilesystemContentStore` (`store.adapter: filesystem`). For one server only | `Infrastructure/Store/FilesystemContentStore.php` |
 | D9 | 4.1: the host keeps the path out of its logs | Extra Monolog processor that redacts tickets in the message, the context and the extra data of every record: addresses, the router's `ticket` parameter and bare tickets. Not inside objects (an exception in the context) | `Bridge/Monolog/RedactTicketsProcessor.php` |
 | D10 | 4.4: "the console logs the element" (REQ-ASSETS-005 rule 5 keeps diagnostics behind a debug flag) | The `console.warn` for a text field outside the bar is always on: the kit's script has no debug flag, and the contract asks for the log | `Resources/assets/src/artifact-kit.ts` |
-| D11 | 6.1: seven languages, each reviewed | 10 locales; the warning texts of 8 of them (`de`, `fr`, `it`, `pt`, `nl`, `ca`, `eu`, `gl`) are marked as needing a native reviewer; `en` and `es` are the contract's texts | `Resources/translations/NowoArtifactKitBundle.*.yaml` |
+| D11 | 6.1: seven languages, each reviewed | 10 locales; `en` and `es` are the contract's texts, the other 8 (`de`, `fr`, `it`, `pt`, `nl`, `ca`, `eu`, `gl`) show the English warning, marked `lang="en"`, until a person reviews the translation (owner decision, 2026-12-21) | `Resources/translations/NowoArtifactKitBundle.*.yaml`, `Infrastructure/Symfony/Twig/ArtifactFrameExtension.php` |
 | D12 | 5.2: `olderThan()` lists what this installation wrote | The StorageKit adapter returns `[]`: StorageKit purges its own orphans, so its `purge.retention_days` must be >= 2 (48 hours) | `Bridge/StorageKit/StorageKitContentStore.php` (`olderThan`) |
 | D13 | 4.6: the check runs "for each HTTP version offered" | `check-isolation` cannot detect the versions; it tests those of `--http` (`1.1`, `2`). Without `--http` it tests 1.1, and on an `https` address it then prints `NOT CHECKED stalled reader, HTTP/2` and fails | `Infrastructure/Symfony/Command/CheckIsolationCommand.php` |
 | D14 | 3.3: conflict choices; "without [JavaScript] the page says to choose it again" | As the contract: without JavaScript the 409 form offers to publish over the new version and the file must be chosen again. A **restore** that meets a version conflict redirects (303) to the viewer with a warning message instead of answering 409 | `Infrastructure/Symfony/Controller/FormController.php`, `Infrastructure/Symfony/Controller/ActionController.php` (`restore`) |

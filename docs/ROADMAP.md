@@ -16,7 +16,7 @@ for its security audit (REQ-SEC-004). Open questions: [OPEN-POINTS.md](OPEN-POIN
 
 | Release | Contains | Host application first | Status |
 | --- | --- | --- | --- |
-| **0.1.0** | Contract sections 3 to 6, the screens, the StorageKit adapter, the hostile fixture | Access policy and view context; a store that streams; plan; keys; the write limit of 4.6; paths outside the firewall, the logs and the service worker | Built; hostile fixture and browser tests with the demo; waiting for the audit |
+| **0.1.0** | Contract sections 3 to 6, the screens, the StorageKit adapter, the hostile fixture | Access policy and view context; a store that streams; plan; keys; the write limit of 4.6; paths outside the firewall, the logs and the service worker | Released (2026-12-21) after the audits ZOI and ZOJ |
 | 0.2.0 | Client API, operations for MCP, idempotency | Token module, tools, messages of 3.6 | Not started |
 | 0.3.0 | Card and embed page | Which pages have no editor | Not started |
 | 0.4.0 | Links for people outside (O3), with its own contract | Separate domain; switch per organisation, off | Not started |

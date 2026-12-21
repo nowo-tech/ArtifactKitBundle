@@ -21,7 +21,7 @@ answered, record the answer and move it to [CHANGELOG.md](CHANGELOG.md) or [CONT
 | OP-6 | Host scripts that listen to `message` (they must check `event.source` and never accept origin `null`) | Host team | 0.3.0 | Open |
 | OP-7 | Its own window, with the hostile fixture | Client team | That window | Open |
 | OP-8 | Safari, iPhone, iPad, Android, touch with the focus guard, password managers | Builder, on real devices | 0.1.0 | Open |
-| OP-9 | The warning in the other languages: the kit ships 10 locales; `en` and `es` are the contract's texts, `de`, `fr`, `it`, `pt`, `nl`, `ca`, `eu` and `gl` need a reviewer per language | Builder; a reviewer per language | 0.1.0 | Open |
+| OP-9 | The warning in the other languages: `en` and `es` are the contract's texts; `de`, `fr`, `it`, `pt`, `nl`, `ca`, `eu` and `gl` need a reviewer per language | A reviewer per language | Showing it in that language | Open. Owner decision of 2026-12-21: 0.1.0 shows the English text there. The unreviewed translations are in the git history (commit `57cdbd1` of pull request 1, `src/Resources/translations/`) |
 
 ## From the first host's deployment
 
@@ -38,10 +38,10 @@ Part of OP-2, for Beacon's DEVOPS team:
 
 | # | Point | Owner | Needed before |
 | --- | --- | --- | --- |
-| OP-10 | Browser isolation tests with the hostile fixture (`demo/symfony8/e2e/fixtures/`) green in Chromium, Firefox and WebKit (contract 9.1 tests 1-4) | Builder (demo Playwright suite, `make test-e2e`) | 0.1.0 tag |
+| OP-10 | Browser isolation tests with the hostile fixture (`demo/symfony8/e2e/fixtures/`) green in Chromium, Firefox and WebKit (contract 9.1 tests 1-4) | Builder (demo Playwright suite, `make test-e2e`) | **Done** for 0.1.0 |
 | OP-11 | A gate load test with 30 parallel connections (contract 9.1 test 13); the two-connection races and the 1,000-request flat-memory test are in the suite | Builder / DEVOPS (load test against a staging host) | 0.1.0 tag |
-| OP-12 | The REQ-SEC-004 audit of the code (contract 9.2), repeating the list of appendix ZOG and the changes of ZOG-v | Auditor | 0.1.0 tag |
-| OP-13 | The changes made after the audit ZOI (findings M1-M3, L1-L6, I1-I5), checked by an auditor on those parts only | Auditor | 0.1.0 tag |
+| OP-12 | The REQ-SEC-004 audit of the code (contract 9.2), repeating the list of appendix ZOG and the changes of ZOG-v | Auditor | **Done** (2026-12-21): audit ZOI |
+| OP-13 | The changes made after the audit ZOI (findings M1-M3, L1-L6, I1-I5), checked by an auditor on those parts only | Auditor | **Done** (2026-12-21): audit ZOJ, verdict ship |
 | OP-14 | HTTP/2 with a stalled reader: `check-isolation --http=2` needs TLS, which the demo does not have; only HTTP/1.1 was measured there | Host team (DEVOPS), on the first https installation | Production |
 | OP-15 | `RedactTicketsProcessor` has no tag priority, so a processor that runs after it can add a ticket address again: give it a low one and say so in INSTALLATION (audit ZOJ-I4) | Builder | 0.1.1 |
 | OP-16 | A host listener that calls `setCallback()` on the kit's streamed answer sends its own body under the kit's policy, and the place stays taken for `downloads.seconds` + 30 s: document or detect (ZOJ-I5) | Builder | 0.1.1 |

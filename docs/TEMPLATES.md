@@ -82,7 +82,7 @@ or move the script: it must run before any other script of the page to stop mess
 Translation domain `NowoArtifactKitBundle`, 10 locales (`en`, `es`, `de`, `fr`, `it`, `pt`, `nl`, `ca`, `eu`, `gl`).
 Keys are `artifact_kit.*` (`admin`, `bar`, `column`, `content`, `flash`, `form`, `frame`, `kind`, `list`, `person`,
 `publish`, `refused`, `rename`, `state`, `trash`, `view`, `warning`). The three warning texts are
-`artifact_kit.warning.*`; in 8 locales they still need a native reviewer ([OPEN-POINTS.md](OPEN-POINTS.md)). Override
+`artifact_kit.warning.*`; in 8 locales they are English on purpose until a person reviews the translation ([OPEN-POINTS.md](OPEN-POINTS.md)). Override
 a message in your `translations/NowoArtifactKitBundle.<locale>.yaml`; keep the warning's meaning (contract 6.1).
 
 ## Theme and layout

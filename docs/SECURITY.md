@@ -276,7 +276,8 @@ needs `ext-sodium` for the tickets and `ext-xmlreader` / `ext-libxml` for the SV
 - **Pruning**: a version that was current for a time *t* can be lost about 50 × *t* after it was replaced; the last
   version current for 24 hours is kept 90 days. In 0.1.0 only a person who may publish can cause it.
 - **Without the write limit**, a few slow readers stop the whole application.
-- **Translations**: the warning in 8 of the 10 locales has not been reviewed by a native speaker yet.
+- **Translations**: 8 of the 10 locales show the warning in English until a person reviews its translation (OP-9), so
+  somebody who does not read English may not understand it there.
 
 ## Release security checklist (12.4.1)
 

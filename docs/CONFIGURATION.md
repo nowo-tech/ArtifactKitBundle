@@ -217,8 +217,8 @@ artifact_kit:
 ```
 
 The `artifact_kit.warning.*` texts are security texts (contract 6.1): change them only with a reviewer. The English and
-Spanish ones are the contract's; the other eight still need a native reviewer
-([OPEN-POINTS.md](OPEN-POINTS.md)).
+Spanish ones are the contract's; the other eight locales show the English text, marked `lang="en"`, until a person
+reviews their translation ([OPEN-POINTS.md](OPEN-POINTS.md)).
 
 ## Not configurable
 

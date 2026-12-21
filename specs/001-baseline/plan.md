@@ -48,7 +48,7 @@ demo/symfony8         FrankenPHP worker demo, Caddy write limit, hostile fixture
 3. Tickets, content route, isolation and page-policy subscribers, fixed pages, download gate.
 4. Pages on UiKit, FormKit forms, frame Twig function, page script with its tests.
 5. Stores (filesystem, StorageKit), commands (`generate-key`, `check-isolation`, `maintain`, `personal-data`).
-6. Demo with the write limit and the hostile fixtures; docs; REQ-SEC-004 audit before the tag.
+6. Demo with the write limit and the hostile fixtures; docs; REQ-SEC-004 audit before the tag (ZOI, ZOJ).
 
 ## Risks
 

@@ -70,8 +70,8 @@ written to `docs/images/demo/`.
   without the person's name ([docs/PRIVACY.md](docs/PRIVACY.md)).
 - FrankenPHP worker mode, kernel kept alive and **not reset**: stateless services, no memo
   ([docs/FRANKENPHP-WORKER-AUDIT.md](docs/FRANKENPHP-WORKER-AUDIT.md)).
-- 10 locales (en, es, it, fr, pt, de, nl, ca, eu, gl), translation domain `NowoArtifactKitBundle`; the warning texts of
-  8 of them still need a native reviewer ([docs/OPEN-POINTS.md](docs/OPEN-POINTS.md)).
+- 10 locales (en, es, it, fr, pt, de, nl, ca, eu, gl), translation domain `NowoArtifactKitBundle`; the three
+  warning texts are English in 8 of them until a person reviews the translation ([docs/OPEN-POINTS.md](docs/OPEN-POINTS.md)).
 
 Planned ([docs/ROADMAP.md](docs/ROADMAP.md)): the client API, MCP operations and idempotency in 0.2.0; the card and the
 embed page in 0.3.0; links for people outside, on a separate domain, in 0.4.0.

@@ -4,11 +4,11 @@
 
 | Version | Supported          |
 | ------- | ------------------ |
-| 0.1.x   | :white_check_mark: (tagged only after its immediate REQ-SEC-004 security audit) |
-| < 0.1.0 (unreleased `main` before the first tag) | :x: |
+| 0.1.x   | :white_check_mark: |
+| < 0.1.0 | :x: |
 
-ArtifactKitBundle is tagged 0.x per slice (0.1.0 core + console, 0.2.0 UI + Messenger), each after its immediate
-REQ-SEC-004 audit (an import is a write path); only the latest 0.x minor receives fixes until 1.0.0. See
+ArtifactKitBundle is tagged 0.x per slice (0.1.0 core, screens and content route, 0.2.0 client API and MCP), each after
+its REQ-SEC-004 audit; only the latest 0.x minor receives fixes until 1.0.0. See
 [docs/ROADMAP.md](../docs/ROADMAP.md).
 
 ## Reporting a Vulnerability

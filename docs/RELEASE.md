@@ -25,7 +25,7 @@ waits for the security audit of the code (contract 9.2). The owner registers the
 5. [UPGRADING.md](UPGRADING.md): the section for that version is current (schema changes, configuration).
 6. [FRANKENPHP-WORKER-AUDIT.md](FRANKENPHP-WORKER-AUDIT.md): audited revision set to the tag.
 7. The open points needed before the tag are answered ([OPEN-POINTS.md](OPEN-POINTS.md)): SC-001 in the host's
-   specification, real devices, the warning reviewed in every shipped language.
+   specification, real devices, the warning reviewed in every shipped language (English in the others, OP-9).
 8. `pnpm typecheck`, `pnpm test:coverage` and `pnpm build` green, the built files committed.
 9. `make release-check` green (co-author and open-PR checks, CS, Rector, PHPStan, PHPDoc, Igor, translations,
    coverage 100 %, demos).

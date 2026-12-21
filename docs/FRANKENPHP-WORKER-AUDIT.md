@@ -11,7 +11,7 @@
 - [Static analysis](#static-analysis)
 - [Host rules](#host-rules)
 
-Audited revision: 0.1.0 (pre-release, `[Unreleased]`).
+Audited revision: 0.1.0.
 
 ## Scope
 
