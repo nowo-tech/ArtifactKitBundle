@@ -12,13 +12,20 @@ use function is_string;
 use function preg_replace;
 
 /**
- * Removes ticket addresses from every log record (contract 4.1 and 7: no log of the kit has a ticket address, and the
- * host keeps the path out of its logs): anything after `/r/` that looks like a ticket becomes `[redacted]`. Stateless.
+ * Removes tickets from the text of log records (contract 4.1 and 7: no log of the kit has a ticket address, and the
+ * host keeps the path out of its logs). In the message, and in the strings of the context and the extra data (nested
+ * arrays too), it replaces: anything after `/r/` that looks like a ticket; any run of 120 or more ticket characters (a
+ * ticket is always longer, so an address with an encoded letter is covered); every string under the key `ticket`, which
+ * is how Symfony's router logs the route parameters. **Objects are not covered**: the text of a `Throwable` or another
+ * object in the context is written by the formatter afterwards. The kit's own exceptions carry no address. Stateless.
  */
 final readonly class RedactTicketsProcessor implements ProcessorInterface
 {
     /** A ticket in a content address. */
     public const PATTERN = '#(/r/)[A-Za-z0-9_-]{16,}#';
+
+    /** A ticket without its address. */
+    public const BARE = '#[A-Za-z0-9_-]{120,}#';
 
     /** Replacement. */
     public const REDACTED = '$1[redacted]';
@@ -36,7 +43,7 @@ final readonly class RedactTicketsProcessor implements ProcessorInterface
      */
     private static function text(string $value): string
     {
-        return preg_replace(self::PATTERN, self::REDACTED, $value) ?? '[redacted]';
+        return preg_replace([self::PATTERN, self::BARE], [self::REDACTED, '[redacted]'], $value) ?? '[redacted]';
     }
 
     /**
@@ -50,7 +57,7 @@ final readonly class RedactTicketsProcessor implements ProcessorInterface
     {
         foreach ($values as $key => $value) {
             if (is_string($value)) {
-                $values[$key] = self::text($value);
+                $values[$key] = $key === 'ticket' ? '[redacted]' : self::text($value);
             } elseif (is_array($value)) {
                 $values[$key] = self::values($value);
             }

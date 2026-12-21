@@ -33,6 +33,7 @@ use Throwable;
 
 use function file_put_contents;
 use function hash;
+use function str_repeat;
 use function strlen;
 use function sys_get_temp_dir;
 use function tempnam;
@@ -103,6 +104,11 @@ final class BridgesTest extends TestCase
         self::assertSame('GET /artifacts/r/[redacted]', $clean->message);
         self::assertSame(['uri' => '/artifacts/r/[redacted]', 'nested' => ['x' => '/r/[redacted]'], 'n' => 1], $clean->context);
         self::assertSame(['short' => '/r/abc'], $clean->extra);
+        $ticket = str_repeat('Az09_-', 25);
+        $record = new LogRecord(new DateTimeImmutable(), 'app', Level::Info, 'moved to /artifacts/%72/' . $ticket . '?x=1', ['ticket' => 'short', 'route_parameters' => ['ticket' => $ticket], 'token' => $ticket, 'below' => str_repeat('a', 119)]);
+        $clean  = (new RedactTicketsProcessor())($record);
+        self::assertSame('moved to /artifacts/%72/[redacted]?x=1', $clean->message);
+        self::assertSame(['ticket' => '[redacted]', 'route_parameters' => ['ticket' => '[redacted]'], 'token' => '[redacted]', 'below' => str_repeat('a', 119)], $clean->context);
     }
 
     private function store(ArtifactFileContext $context, string $mode): StorageKitContentStore

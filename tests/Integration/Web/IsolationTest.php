@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace Nowo\ArtifactKitBundle\Tests\Integration\Web;
 
+use DateTimeImmutable;
+use Monolog\Level;
+use Monolog\LogRecord;
+use Nowo\ArtifactKitBundle\Bridge\Monolog\RedactTicketsProcessor;
 use Nowo\ArtifactKitBundle\Infrastructure\Dbal\TableNames;
 use Nowo\ArtifactKitBundle\Infrastructure\Symfony\EventSubscriber\ContentIsolationSubscriber;
 use Nowo\ArtifactKitBundle\Infrastructure\Symfony\Http\ContentHeaders;
@@ -21,9 +25,12 @@ use Symfony\Component\Security\Core\User\InMemoryUser;
 
 use function array_keys;
 use function implode;
+use function json_encode;
 use function str_contains;
 use function str_replace;
 use function strlen;
+
+use const JSON_PARTIAL_OUTPUT_ON_ERROR;
 
 /**
  * Audit ZOI: the isolation holds for every way to write the content address (M1, I5), whatever other listeners do to
@@ -154,6 +161,25 @@ final class IsolationTest extends WebTestCase
             self::assertSame($status, $this->code(), $mode);
             self::assertSame(0, $this->placesHeld(), $mode . ' keeps no place');
         }
+    }
+
+    #[Test]
+    public function noTicketStaysInTheLogRecordsOfARequest(): void
+    {
+        $this->web();
+        $ticket = $this->ticket($this->publish(self::HTML)->artifactId);
+        $this->content($ticket);
+        $this->kernelRequest('/artifacts/%72/' . $ticket);
+        $raw = $clean = '';
+        foreach ($this->logger()->records as [, $message, $context]) {
+            $record = new LogRecord(new DateTimeImmutable(), 'request', Level::Info, $message, $context);
+            $safe   = (new RedactTicketsProcessor())($record);
+            $raw .= json_encode([$message, $context], JSON_PARTIAL_OUTPUT_ON_ERROR);
+            $clean .= json_encode([$safe->message, $safe->context], JSON_PARTIAL_OUTPUT_ON_ERROR);
+        }
+        self::assertStringContainsString('route_parameters', $raw, 'Symfony logged the matched route');
+        self::assertStringContainsString($ticket, $raw);
+        self::assertStringNotContainsString($ticket, $clean);
     }
 
     #[Test]
