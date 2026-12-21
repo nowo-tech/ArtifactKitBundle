@@ -1,7 +1,8 @@
 # Demo only: five in-memory users. The password is generated per checkout by the container entrypoint (DEMO_PASSWORD in
 # .env, never committed); `make users` prints it. Their roles per team live in App\Artifact\Teams:
 #   alice: manager of team-a · bob: editor of team-a, viewer of team-b · carol: viewer of team-a
-#   dave: manager of team-b · root: instance administrator (blocks and unblocks, no team).
+#   dave: manager of team-b · root: instance administrator (blocks and unblocks, no team; ROLE_ADMIN opens the kit's
+#   administrators' pages, nowo_artifact_kit.security.access_roles).
 security:
     password_hashers:
         Symfony\Component\Security\Core\User\InMemoryUser: plaintext
@@ -13,7 +14,7 @@ security:
                     bob:   { password: '%env(DEMO_PASSWORD)%', roles: [ROLE_USER] }
                     carol: { password: '%env(DEMO_PASSWORD)%', roles: [ROLE_USER] }
                     dave:  { password: '%env(DEMO_PASSWORD)%', roles: [ROLE_USER] }
-                    root:  { password: '%env(DEMO_PASSWORD)%', roles: [ROLE_USER] }
+                    root:  { password: '%env(DEMO_PASSWORD)%', roles: [ROLE_ADMIN] }
     firewalls:
         dev:
             pattern: ^/(_(profiler|wdt)|css|images|js|bundles)/

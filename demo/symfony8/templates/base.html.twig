@@ -14,8 +14,7 @@
         {label: 'Teams', route: 'demo_home'},
         {label: 'Team A', route: 'nowo_artifact_kit_list', params: {scope: 'team-a'}, testid: 'demo-nav-team-a'},
         {label: 'Team B', route: 'nowo_artifact_kit_list', params: {scope: 'team-b'}, testid: 'demo-nav-team-b'},
-        {label: 'Administration', route: 'nowo_artifact_kit_admin', testid: 'demo-nav-admin'},
-    ],
+    ]|merge(is_granted('ROLE_ADMIN') ? [{label: 'Administration', route: 'nowo_artifact_kit_admin', testid: 'demo-nav-admin'}] : []),
 } %}
 
 {% block nowo_ui_document_title %}{% block title %}Artifact Kit Bundle demo{% endblock %} — Symfony 8{% endblock %}

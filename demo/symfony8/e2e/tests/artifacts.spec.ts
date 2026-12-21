@@ -49,8 +49,8 @@ test.describe('demo shell and kit pages', () => {
     await dave.page.goto('/artifacts/s/team-b');
     await expect(dave.page.getByText(name)).toHaveCount(0);
 
-    await alice.page.goto('/artifacts/admin');
-    await expect(alice.page.getByText(name)).toHaveCount(0);
+    // Not even the manager of a team: the administrators' pages need ROLE_ADMIN (and the access policy).
+    expect((await alice.page.goto('/artifacts/admin'))!.status()).toBe(404);
     for (const p of [alice, carol, dave]) {
       await p.context.close();
     }
@@ -212,6 +212,39 @@ test.describe('focus guard (contract 4.4)', () => {
     await page.mouse.move(0, 0);
     await box.hover();
     await expect(iframe).toHaveAttribute('inert', '');
+    await context.close();
+  });
+
+  test('a field with an unknown type, or inside a web component, keeps the frame inert too', async ({ browser, browserName }) => {
+    const { context, page } = await person(browser, 'alice');
+    const path = await publish(page, 'team-a', title('Shadow', browserName), 'report-v1.html');
+    const add: Record<string, () => void> = {
+      'unknown type': () => {
+        const field = document.createElement('input');
+        field.setAttribute('type', 'foo');
+        document.body.prepend(field);
+      },
+      'open shadow root': () => {
+        const inner = document.createElement('div');
+        inner.attachShadow({ mode: 'open' }).append(document.createElement('input'));
+        const host = document.createElement('div');
+        host.attachShadow({ mode: 'open' }).append(inner);
+        document.body.prepend(host);
+      },
+    };
+    for (const [what, field] of Object.entries(add)) {
+      await page.mouse.move(0, 0);
+      await openViewer(page, path);
+      const iframe = page.getByTestId('artifact-kit-iframe');
+      const box = page.locator('[data-nowo-artifact-kit-box]');
+      await box.hover();
+      await expect(iframe, what).not.toHaveAttribute('inert');
+      await page.evaluate(field);
+      await expect(page.getByTestId('artifact-kit-fields'), what).toBeVisible();
+      await page.mouse.move(0, 0);
+      await box.hover();
+      await expect(iframe, what).toHaveAttribute('inert', '');
+    }
     await context.close();
   });
 });

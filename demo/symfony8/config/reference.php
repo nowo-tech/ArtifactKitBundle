@@ -1909,6 +1909,11 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         mapping?: "xml"|"attribute"|Param, // Read-only mapping for schema tools: xml or attribute. // Default: "xml"
  *         table_prefix?: scalar|Param|null, // Table prefix (REQ-ORM-002). // Default: "nowo_"
  *     },
+ *     security?: array{ // Who may open the administrators' pages (list, block, unblock), besides the access policy. A refusal is a 404.
+ *         access_roles?: list<scalar|Param|null>,
+ *         access_checker?: scalar|Param|null, // Service id of an ArtifactKitAccessCheckerInterface; null: the role checker. // Default: null
+ *         allow_unauthenticated?: bool|Param, // DEV/DEMO only: skips this check. A signed-in person is still needed (the access policy is asked about a person). // Default: false
+ *     },
  * }
  * @psalm-type ConfigType = array{
  *     imports?: ImportsConfig,

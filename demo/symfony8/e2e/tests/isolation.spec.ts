@@ -166,6 +166,52 @@ test.describe('hostile HTML in the viewer', () => {
       expect(response.status(), raw).toBe(400);
     }
   });
+
+  test('an encoded letter or the front controller in the address is no way around the web server rules', async ({ browser, browserName }) => {
+    const { context, page } = await person(browser, 'alice');
+    const path = await publish(page, 'team-a', title('Around', browserName), 'report-v1.html');
+    await page.goto(path);
+    const ticket = new URL((await page.getByTestId('artifact-kit-iframe').getAttribute('src'))!).pathname.split('/').pop()!;
+    const expected: Record<string, number> = {
+      [`/artifacts/%72/${ticket}`]: 400,
+      [`/%61rtifacts/r/${ticket}`]: 400,
+      [`/artifacts/r/${ticket}/`]: 400,
+      [`/index.php/artifacts/r/${ticket}`]: 404,
+      [`/%69ndex.php/artifacts/r/${ticket}`]: 404,
+      [`//index.php/artifacts/r/${ticket}`]: 404,
+      [`/index.php${path}/v/1/download`]: 404,
+      // A static file of the public folder, through the content path.
+      '/artifacts/%72/..%2f..%2fbundles/nowoartifactkit/js/artifact-kit.js': 400,
+      '/%61rtifacts/r/..%2f..%2fbundles/nowoartifactkit/js/artifact-kit.js': 400,
+      '/artifacts/r/..%2f..%2fbundles/nowoartifactkit/js/artifact-kit.js': 400,
+    };
+    const origin = new URL(page.url()).origin;
+    for (const [raw, status] of Object.entries(expected)) {
+      const response = await page.request.get(origin + raw, { headers: { 'Sec-Fetch-Dest': 'iframe' } });
+      expect(response.status(), raw).toBe(status);
+      expect(await response.text(), raw).toBe('');
+    }
+    // HEAD on the download frees its place at once: more of them than the gate has places.
+    for (let i = 0; i < 6; i++) {
+      expect((await page.request.head(`${path}/v/1/download`)).status()).toBe(200);
+    }
+    await context.close();
+  });
+
+  test('an artifact that moves its own frame to its address with an encoded letter gets no content', async ({ browser, browserName }) => {
+    const { context, page } = await person(browser, 'alice');
+    const path = await publish(page, 'team-a', title('Encoded', browserName), 'hostile-encoded.html');
+    const viewer = await context.newPage();
+    const console = new ConsoleWatch(viewer, EXPECTED_BLOCKS);
+    const before = await spy(page);
+    const second = viewer.waitForResponse((r) => r.url().includes('/artifacts/%72/'));
+    await viewer.goto(path);
+    expect((await second).status()).toBe(400);
+    await expect(viewer.frameLocator('[data-testid="artifact-kit-iframe"]').locator('#first')).toHaveCount(0);
+    expect((await spy(page)).dirty.length).toBe(before.dirty.length);
+    console.expectClean();
+    await context.close();
+  });
 });
 
 test.describe('hostile SVG', () => {

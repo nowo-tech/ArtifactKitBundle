@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Moves to its own address, one letter encoded</title></head>
+<body>
+<p id="first">First load.</p>
+<script>
+// Audit ZOI-M1: the same address, written with an encoded letter, must not be a way around the isolation.
+setTimeout(() => { location.href = location.href.replace('/artifacts/r/', '/artifacts/%72/'); }, 200);
+</script>
+</body>
+</html>

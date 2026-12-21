@@ -11,7 +11,6 @@ use Symfony\Component\Security\Core\User\UserInterface;
 use function count;
 use function file_put_contents;
 use function implode;
-use function str_starts_with;
 
 use const FILE_APPEND;
 use const LOCK_EX;
@@ -43,7 +42,7 @@ final readonly class ContentSpy
         $request = $this->requests->getCurrentRequest();
         // Only the content route itself: the viewer page asks the same question (channel `content`) before it makes a
         // ticket, inside the person's own signed-in request.
-        if ($request === null || !str_starts_with($request->getPathInfo(), '/artifacts/r/')) {
+        if ($request === null || $request->attributes->get('_route') !== 'nowo_artifact_kit_content') {
             return;
         }
         $found = [];

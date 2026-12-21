@@ -23,14 +23,6 @@ services:
 
 when@dev:
   services:
-    # The Web Profiler toolbar rewrites every response policy in dev; leave the artifact content route alone (see
-    # App\Dev\ProfilerCspHandler). Not loaded outside dev.
-    web_profiler.csp.handler:
-      class: App\Dev\ProfilerCspHandler
-      arguments:
-        - !service { class: Symfony\Bundle\WebProfilerBundle\Csp\NonceGenerator }
-      tags:
-        - { name: kernel.reset, method: reset }
-    App\Dev\ContentRouteProfilerSubscriber:
-      arguments: ['@profiler']
+    # The toolbar's Twig Inspector filter is a text field: not on the viewer page. Not loaded outside dev.
+    App\Dev\ViewerToolbarSubscriber:
       tags: [kernel.event_subscriber]
