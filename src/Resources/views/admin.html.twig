@@ -1,0 +1,12 @@
+{#-
+  ArtifactKit administrators' list (contract 3.4: block and unblock without opening). Variable: page (View\ListPage).
+  Rows: id, title, scope, kind, blocked, state (Label). No link opens the content.
+-#}
+{% extends '@NowoUiKitBundle/page/list.html.twig' %}
+
+{% block nowo_ui_list_row %}
+    <td class="{{ nowo_ui_class('table_cell', page.bundle) }}" data-label="{{ 'artifact_kit.column.title'|trans({}, 'NowoArtifactKitBundle') }}" data-nowo-ui-phone="primary"><span data-testid="artifact-kit-row-title">{{ row.title }}</span></td>
+    <td class="{{ nowo_ui_class('table_cell', page.bundle) }}" data-label="{{ 'artifact_kit.column.scope'|trans({}, 'NowoArtifactKitBundle') }}"><bdi>{{ row.scope }}</bdi></td>
+    <td class="{{ nowo_ui_class('table_cell', page.bundle) }}" data-label="{{ 'artifact_kit.column.kind'|trans({}, 'NowoArtifactKitBundle') }}">{{ ('artifact_kit.kind.' ~ row.kind)|trans({}, 'NowoArtifactKitBundle') }}</td>
+    <td class="{{ nowo_ui_class('table_cell', page.bundle) }}" data-label="{{ 'artifact_kit.column.state'|trans({}, 'NowoArtifactKitBundle') }}" data-testid="artifact-kit-row-state">{{ row.state|nowo_ui_trans }}</td>
+{% endblock %}

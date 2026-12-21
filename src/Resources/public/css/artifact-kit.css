@@ -1,0 +1,15 @@
+/* ArtifactKit: bar, warning and frame (contract 4.4, 6.1, 8). Uses the UiKit tokens when present. */
+.nowo-artifact-kit { display: grid; gap: .75rem; }
+.nowo-artifact-kit__bar { position: sticky; top: 0; z-index: 1; display: grid; gap: .5rem; padding: .75rem 1rem; border: 1px solid var(--nowo-ui-border, #d1d5db); border-radius: var(--nowo-ui-radius, .5rem); background: var(--nowo-ui-surface, #fff); }
+.nowo-artifact-kit__title { margin: 0; }
+.nowo-artifact-kit__warning { margin: 0; padding: .5rem .75rem; border-inline-start: 4px solid var(--nowo-ui-warning, #d97706); background: var(--nowo-ui-warning-subtle, #fffbeb); color: var(--nowo-ui-text, #1f2937); }
+.nowo-artifact-kit__fields { margin: 0; font-weight: 600; }
+.nowo-artifact-kit__enter { justify-self: start; }
+.nowo-artifact-kit__box { border: 1px solid var(--nowo-ui-border, #d1d5db); border-radius: var(--nowo-ui-radius, .5rem); overflow: hidden; background: #fff; }
+.nowo-artifact-kit__frame { display: block; width: 100%; min-height: 70vh; border: 0; }
+.nowo-artifact-kit-window .nowo-artifact-kit__frame { min-height: calc(100vh - 12rem); }
+.nowo-artifact-kit__skip, .nowo-artifact-kit__back { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.nowo-artifact-kit__skip:focus, .nowo-artifact-kit__back:focus { position: static; inline-size: auto; block-size: auto; clip-path: none; }
+.nowo-artifact-kit__reload, .nowo-artifact-kit__download-note { margin: 0; font-size: .875rem; }
+.nowo-artifact-kit__versions { margin: .5rem 0 0; padding-inline-start: 1.25rem; display: grid; gap: .25rem; }
+.nowo-artifact-kit-window { padding: 1rem; }

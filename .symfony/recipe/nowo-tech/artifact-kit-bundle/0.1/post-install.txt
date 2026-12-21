@@ -1,0 +1,6 @@
+  * Set the ticket key: <info>php bin/console nowo:artifact-kit:generate-key</> into <comment>ARTIFACT_KIT_TICKET_KEY</> (from your secret store in production), and set <comment>ARTIFACT_KIT_DOWNLOADS_WORKERS</> / <comment>ARTIFACT_KIT_DOWNLOADS_TOTAL</> (at most a quarter of the workers)
+  * Create the tables nowo_artifact_kit_artifact, _version, _open_read and _gate: <info>php bin/console doctrine:migrations:diff</> (or doctrine:schema:update)
+  * Implement the four required ports (scope resolver, access policy, page address, content store or <comment>store.adapter</>), see docs/USAGE.md#ports
+  * Put <comment>^/artifacts/r/</> in a firewall with <comment>security: false</>, out of your logs and your service worker, see docs/INSTALLATION.md
+  * Give the web server a write limit on the content and download paths, then run <info>php bin/console nowo:artifact-kit:check-isolation --url=https://your.host --http=1.1,2</> before production
+  * Schedule <info>php bin/console nowo:artifact-kit:maintain</> once a day

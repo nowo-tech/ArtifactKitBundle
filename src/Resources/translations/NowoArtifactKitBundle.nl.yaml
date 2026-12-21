@@ -1,0 +1,139 @@
+# Translations of NowoArtifactKitBundle (nl).
+# The warning.* texts are security texts (contract 6.1, REQ-I18N-002): they are English on purpose until a person
+# reviews their translation (owner decision of 2026-12-21, OP-9 in docs/OPEN-POINTS.md).
+artifact_kit:
+    admin:
+        block: "Blokkeren"
+        block_confirm:
+            text: "Niemand kan het openen totdat het is gedeblokkeerd. Het wordt bewaard als bewijs."
+            title: "Dit artefact blokkeren?"
+        empty: "Geen artefacten."
+        intro: "Blokkeer een artefact om het overal te stoppen zonder het te openen. Een geblokkeerd artefact kan niet worden verwijderd."
+        title: "Artefacten: beheer"
+        unblock: "Deblokkeren"
+    bar:
+        old_version: "niet de huidige versie"
+        through_token: "gepubliceerd via een token"
+        version: "Versie %version%"
+    column:
+        days_left: "Resterende dagen"
+        kind: "Soort"
+        scope: "Bereik"
+        state: "Status"
+        title: "Titel"
+        updated: "Bijgewerkt"
+        version: "Versie"
+    content:
+        limit:
+            many: "Veel mensen openen nu artefacten."
+            person: "Je hebt meerdere artefacten die aan het laden zijn."
+            reload: "Wacht een paar seconden en klik op Opnieuw laden."
+        not_found:
+            text: "Deze inhoud kan niet worden getoond. Open het artefact vanaf zijn pagina."
+            title: "Niet gevonden"
+        open_from_page:
+            text: "Dit adres werkt alleen binnen de pagina van het artefact."
+            title: "Open dit artefact vanaf zijn pagina"
+        unavailable:
+            title: "De inhoud is nu niet beschikbaar."
+    flash:
+        blocked: "Het artefact is geblokkeerd."
+        lock_conflict: "Iemand anders wijzigt dit artefact. Probeer het zo meteen opnieuw."
+        purged: "Het artefact is verwijderd."
+        restored: "De versie is hersteld als nieuwe versie."
+        trashed: "Het artefact is naar de prullenbak verplaatst."
+        unblocked: "Het artefact is gedeblokkeerd."
+        untrashed: "Het artefact is hersteld."
+        version_conflict: "Iemand heeft ondertussen een nieuwe versie gepubliceerd; er is niets gewijzigd."
+    form:
+        cancel: "Annuleren"
+        file: "Bestand"
+        file_help: "Een HTML-, SVG- of Markdown-bestand, in UTF-8."
+        lock_conflict: "Iemand anders wijzigt dit artefact. Probeer het zo meteen opnieuw."
+        title: "Titel"
+        title_changed: "De titel is ondertussen door iemand anders gewijzigd. Controleer hem en probeer het opnieuw."
+    frame:
+        back: "Terug naar de balk"
+        cannot_show: "Dit venster kan de pagina niet veilig tonen. Open de pagina in je browser:"
+        enter: "De inhoud ingaan"
+        fields: "Deze pagina heeft een veld waarin je kunt typen, dus de inhoud blijft vergrendeld."
+        not_loading: "Laadt het niet?"
+        open_browser: "open in je browser"
+        own_window: "De inhoud in een eigen venster openen"
+        reload: "Opnieuw laden"
+        service_worker: "Een service worker van deze site verwerkt deze pagina; zie de installatiehandleiding."
+        skip: "De inhoud overslaan"
+        title: "%title%, versie %version%"
+    kind:
+        html: "HTML"
+        markdown: "Markdown"
+        svg: "SVG"
+    list:
+        empty:
+            no_publish: "Hier is nog niets gepubliceerd."
+            publish: "Publiceer een HTML-, SVG- of Markdown-pagina om die hier te delen."
+            title: "Nog geen artefacten"
+        publish: "Publiceren"
+        title: "Artefacten"
+        trash: "Prullenbak"
+    person:
+        unknown: "Onbekende persoon"
+    publish:
+        as_new: "Opslaan als nieuw artefact"
+        conflict: "Iemand heeft ondertussen een nieuwe versie gepubliceerd."
+        conflict_no_js: "Versie %version% is ondertussen gepubliceerd. Open die versie, of kies je bestand opnieuw om erover heen te publiceren."
+        hint: "HTML, SVG of Markdown, tot %size% MB"
+        intro: "De server bepaalt de soort aan de hand van het bestand: HTML, SVG of Markdown."
+        new_title: "Een artefact publiceren"
+        open_new: "De nieuwe versie openen"
+        over: "Erover heen publiceren"
+        rules: "De pagina draait geïsoleerd: ze kan geen cookies, opslag, formulieren, pop-ups, plug-ins of verzoeken naar andere servers gebruiken en ze kan deze applicatie niet bereiken. Scripts draaien alleen als de beheerder ze heeft ingeschakeld. Een SVG mag geen DOCTYPE, entiteiten of link- of meta-elementen bevatten. Broncode van componenten (React, Vue, Svelte) wordt geweigerd: publiceer de gebouwde HTML."
+        submit: "Publiceren"
+        version_title: "Een nieuwe versie van %title% publiceren"
+    refused:
+        binary: "Het bestand is geen tekst."
+        component: "Dit lijkt de broncode van een component. Publiceer in plaats daarvan de gebouwde HTML."
+        empty: "Het bestand is leeg."
+        markdown_off: "Markdown is hier niet beschikbaar; publiceer HTML of SVG."
+        not_utf8: "Het bestand is geen geldige UTF-8-tekst."
+        quota_exceeded: "Er is geen ruimte meer voor dit bestand."
+        svg_doctype: "De SVG mag geen DOCTYPE of entiteiten bevatten."
+        svg_encoding: "De SVG moet UTF-8 zijn."
+        svg_link: "De SVG mag geen link- of meta-elementen bevatten."
+        svg_malformed: "De SVG is geen goed gevormde XML."
+        title: "De titel moet 1 tot 200 tekens bevatten, zonder stuurtekens."
+        too_large: "Het bestand is te groot."
+    rename:
+        submit: "Opslaan"
+        title: "Hernoemen"
+    state:
+        blocked: "Geblokkeerd"
+        live: "Gepubliceerd"
+        trashed: "In de prullenbak"
+    trash:
+        back: "Terug naar de lijst"
+        days_left: "%count% dagen"
+        empty: "De prullenbak is leeg."
+        intro: "Artefacten blijven hier %days% dagen staan, daarna worden ze verwijderd."
+        purge: "Nu verwijderen"
+        purge_confirm:
+            text: "Alle versies worden verwijderd. Dit kan niet ongedaan worden gemaakt."
+            title: "Dit artefact nu verwijderen?"
+        title: "Prullenbak"
+        untrash: "Herstellen"
+    view:
+        current: "huidige"
+        download: "Downloaden"
+        download_note: "Een gedownload HTML- of SVG-bestand heeft helemaal geen isolatie: open het niet vanaf je schijf."
+        publish_version: "Een nieuwe versie publiceren"
+        rename: "Hernoemen"
+        restore: "Versie %version% herstellen"
+        trash: "Naar de prullenbak verplaatsen"
+        trash_confirm:
+            text: "Het kan een tijdje uit de prullenbak worden hersteld."
+            title: "Dit artefact naar de prullenbak verplaatsen?"
+        versions: "Versies"
+    warning:
+        scripts: "Made by %name%. This page runs its own code. Its author can find out that you opened it, and can receive what you type, paste or choose in it. After you click in it, it may also catch keys you type elsewhere in this tab. Do not enter passwords or personal data while it is open."
+        scripts_off: "Made by %name%. The code of this page is turned off, so parts of it may not work. Its author may find out that you opened it. Its links may lead to other sites."
+        static: "Made by %name%. This page does not run code. Its links may lead to other sites."

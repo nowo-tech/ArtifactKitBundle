@@ -1,0 +1,5 @@
+# Test harness of the e2e suite (dev only, never in prod): host pages with a weaker frame-src, a landing page that a
+# hostile artifact tries to reach, and what the demo policy saw on the content route.
+demo_harness:
+    resource: ../../../src/Harness/
+    type: attribute

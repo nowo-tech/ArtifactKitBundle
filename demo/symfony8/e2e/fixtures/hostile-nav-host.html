@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Hostile: load an application page</title></head>
+<body>
+<h1 id="nav-host">Hostile artifact: moves its own frame to a page of the application</h1>
+<p>With the kit's rule (<code>frame-src</code> = the content path only) the browser refuses. With <code>frame-src 'self'</code>
+the application page loads, in WebKit with the session cookie (contract 4.4).</p>
+<script>
+  setTimeout(function () { location.href = new URL('/_harness/landing?from=artifact', location.href).href; }, 300);
+</script>
+</body>
+</html>

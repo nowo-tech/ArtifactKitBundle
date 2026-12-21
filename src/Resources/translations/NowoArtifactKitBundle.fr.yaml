@@ -1,0 +1,139 @@
+# Translations of NowoArtifactKitBundle (fr).
+# The warning.* texts are security texts (contract 6.1, REQ-I18N-002): they are English on purpose until a person
+# reviews their translation (owner decision of 2026-12-21, OP-9 in docs/OPEN-POINTS.md).
+artifact_kit:
+    admin:
+        block: "Bloquer"
+        block_confirm:
+            text: "Personne ne peut l'ouvrir tant qu'il n'est pas débloqué. Il est conservé comme preuve."
+            title: "Bloquer cet artefact ?"
+        empty: "Aucun artefact."
+        intro: "Bloque un artefact pour l'arrêter partout sans l'ouvrir. Un artefact bloqué ne peut pas être supprimé."
+        title: "Artefacts : administration"
+        unblock: "Débloquer"
+    bar:
+        old_version: "ce n'est pas la version actuelle"
+        through_token: "publié avec un jeton"
+        version: "Version %version%"
+    column:
+        days_left: "Jours restants"
+        kind: "Type"
+        scope: "Portée"
+        state: "État"
+        title: "Titre"
+        updated: "Mis à jour"
+        version: "Version"
+    content:
+        limit:
+            many: "Beaucoup de personnes ouvrent des artefacts en ce moment."
+            person: "Tu as plusieurs artefacts en cours de chargement."
+            reload: "Attends quelques secondes et clique sur Recharger."
+        not_found:
+            text: "Ce contenu ne peut pas être affiché. Ouvre l'artefact depuis sa page."
+            title: "Introuvable"
+        open_from_page:
+            text: "Cette adresse ne fonctionne qu'à l'intérieur de la page de l'artefact."
+            title: "Ouvre cet artefact depuis sa page"
+        unavailable:
+            title: "Le contenu n'est pas disponible pour le moment."
+    flash:
+        blocked: "L'artefact a été bloqué."
+        lock_conflict: "Quelqu'un d'autre modifie cet artefact. Réessaie dans un instant."
+        purged: "L'artefact a été supprimé."
+        restored: "La version a été restaurée comme nouvelle version."
+        trashed: "L'artefact a été déplacé vers la corbeille."
+        unblocked: "L'artefact a été débloqué."
+        untrashed: "L'artefact a été restauré."
+        version_conflict: "Quelqu'un a publié une nouvelle version entre-temps ; rien n'a été modifié."
+    form:
+        cancel: "Annuler"
+        file: "Fichier"
+        file_help: "Un fichier HTML, SVG ou Markdown, en UTF-8."
+        lock_conflict: "Quelqu'un d'autre modifie cet artefact. Réessaie dans un instant."
+        title: "Titre"
+        title_changed: "Le titre a été modifié entre-temps par quelqu'un d'autre. Vérifie-le et réessaie."
+    frame:
+        back: "Retour à la barre"
+        cannot_show: "Cette fenêtre ne peut pas afficher la page en toute sécurité. Ouvre-la dans ton navigateur :"
+        enter: "Entrer dans le contenu"
+        fields: "Cette page contient un champ de saisie, le contenu reste donc verrouillé."
+        not_loading: "Ça ne charge pas ?"
+        open_browser: "ouvrir dans ton navigateur"
+        own_window: "Ouvrir le contenu dans sa propre fenêtre"
+        reload: "Recharger"
+        service_worker: "Un service worker de ce site gère cette page ; consulte le guide d'installation."
+        skip: "Passer le contenu"
+        title: "%title%, version %version%"
+    kind:
+        html: "HTML"
+        markdown: "Markdown"
+        svg: "SVG"
+    list:
+        empty:
+            no_publish: "Rien n'a encore été publié ici."
+            publish: "Publie une page HTML, SVG ou Markdown pour la partager ici."
+            title: "Aucun artefact pour le moment"
+        publish: "Publier"
+        title: "Artefacts"
+        trash: "Corbeille"
+    person:
+        unknown: "Personne inconnue"
+    publish:
+        as_new: "Enregistrer comme nouvel artefact"
+        conflict: "Quelqu'un a publié une nouvelle version entre-temps."
+        conflict_no_js: "La version %version% a été publiée entre-temps. Ouvre-la, ou choisis à nouveau ton fichier pour publier par-dessus."
+        hint: "HTML, SVG ou Markdown, jusqu'à %size% MB"
+        intro: "Le serveur détermine le type à partir du fichier : HTML, SVG ou Markdown."
+        new_title: "Publier un artefact"
+        open_new: "Ouvrir la nouvelle version"
+        over: "Publier par-dessus"
+        rules: "La page s'exécute de façon isolée : elle ne peut pas utiliser de cookies, de stockage, de formulaires, de pop-ups, de plug-ins ni de requêtes vers d'autres serveurs, et elle ne peut pas atteindre cette application. Les scripts ne s'exécutent que si l'administrateur les a activés. Un SVG ne peut pas contenir de DOCTYPE, d'entités, ni d'éléments link ou meta. Le code source de composants (React, Vue, Svelte) est refusé : publie le HTML compilé."
+        submit: "Publier"
+        version_title: "Publier une nouvelle version de %title%"
+    refused:
+        binary: "Le fichier n'est pas du texte."
+        component: "Cela ressemble à du code source de composant. Publie plutôt le HTML compilé."
+        empty: "Le fichier est vide."
+        markdown_off: "Markdown n'est pas disponible ici ; publie du HTML ou du SVG."
+        not_utf8: "Le fichier n'est pas un texte UTF-8 valide."
+        quota_exceeded: "Il n'y a plus de place pour ce fichier."
+        svg_doctype: "Le SVG ne peut pas contenir de DOCTYPE ni d'entités."
+        svg_encoding: "Le SVG doit être en UTF-8."
+        svg_link: "Le SVG ne peut pas contenir d'éléments link ou meta."
+        svg_malformed: "Le SVG n'est pas du XML bien formé."
+        title: "Le titre doit comporter de 1 à 200 caractères, sans caractères de contrôle."
+        too_large: "Le fichier est trop volumineux."
+    rename:
+        submit: "Enregistrer"
+        title: "Renommer"
+    state:
+        blocked: "Bloqué"
+        live: "Publié"
+        trashed: "Dans la corbeille"
+    trash:
+        back: "Retour à la liste"
+        days_left: "%count% jours"
+        empty: "La corbeille est vide."
+        intro: "Les artefacts restent ici %days% jours, puis ils sont supprimés."
+        purge: "Supprimer maintenant"
+        purge_confirm:
+            text: "Toutes ses versions sont supprimées. Cette action est irréversible."
+            title: "Supprimer cet artefact maintenant ?"
+        title: "Corbeille"
+        untrash: "Restaurer"
+    view:
+        current: "actuelle"
+        download: "Télécharger"
+        download_note: "Un fichier HTML ou SVG téléchargé n'a aucune isolation : ne l'ouvre pas depuis ton disque."
+        publish_version: "Publier une nouvelle version"
+        rename: "Renommer"
+        restore: "Restaurer la version %version%"
+        trash: "Déplacer vers la corbeille"
+        trash_confirm:
+            text: "Il peut être restauré depuis la corbeille pendant un certain temps."
+            title: "Déplacer cet artefact vers la corbeille ?"
+        versions: "Versions"
+    warning:
+        scripts: "Made by %name%. This page runs its own code. Its author can find out that you opened it, and can receive what you type, paste or choose in it. After you click in it, it may also catch keys you type elsewhere in this tab. Do not enter passwords or personal data while it is open."
+        scripts_off: "Made by %name%. The code of this page is turned off, so parts of it may not work. Its author may find out that you opened it. Its links may lead to other sites."
+        static: "Made by %name%. This page does not run code. Its links may lead to other sites."

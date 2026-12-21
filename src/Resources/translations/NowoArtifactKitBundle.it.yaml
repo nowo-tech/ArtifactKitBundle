@@ -1,0 +1,139 @@
+# Translations of NowoArtifactKitBundle (it).
+# The warning.* texts are security texts (contract 6.1, REQ-I18N-002): they are English on purpose until a person
+# reviews their translation (owner decision of 2026-12-21, OP-9 in docs/OPEN-POINTS.md).
+artifact_kit:
+    admin:
+        block: "Blocca"
+        block_confirm:
+            text: "Nessuno può aprirlo finché non viene sbloccato. Viene conservato come prova."
+            title: "Bloccare questo artefatto?"
+        empty: "Nessun artefatto."
+        intro: "Blocca un artefatto per fermarlo ovunque senza aprirlo. Un artefatto bloccato non può essere eliminato."
+        title: "Artefatti: amministrazione"
+        unblock: "Sblocca"
+    bar:
+        old_version: "non è la versione attuale"
+        through_token: "pubblicato tramite un token"
+        version: "Versione %version%"
+    column:
+        days_left: "Giorni rimasti"
+        kind: "Tipo"
+        scope: "Ambito"
+        state: "Stato"
+        title: "Titolo"
+        updated: "Aggiornato"
+        version: "Versione"
+    content:
+        limit:
+            many: "Molte persone stanno aprendo artefatti in questo momento."
+            person: "Hai diversi artefatti in caricamento."
+            reload: "Aspetta qualche secondo e premi Ricarica."
+        not_found:
+            text: "Questo contenuto non può essere mostrato. Apri l'artefatto dalla sua pagina."
+            title: "Non trovato"
+        open_from_page:
+            text: "Questo indirizzo funziona solo all'interno della pagina dell'artefatto."
+            title: "Apri questo artefatto dalla sua pagina"
+        unavailable:
+            title: "Il contenuto non è disponibile al momento."
+    flash:
+        blocked: "L'artefatto è stato bloccato."
+        lock_conflict: "Qualcun altro sta modificando questo artefatto. Riprova tra un momento."
+        purged: "L'artefatto è stato eliminato."
+        restored: "La versione è stata ripristinata come nuova versione."
+        trashed: "L'artefatto è stato spostato nel cestino."
+        unblocked: "L'artefatto è stato sbloccato."
+        untrashed: "L'artefatto è stato ripristinato."
+        version_conflict: "Nel frattempo qualcuno ha pubblicato una nuova versione; non è stato modificato nulla."
+    form:
+        cancel: "Annulla"
+        file: "File"
+        file_help: "Un file HTML, SVG o Markdown, in UTF-8."
+        lock_conflict: "Qualcun altro sta modificando questo artefatto. Riprova tra un momento."
+        title: "Titolo"
+        title_changed: "Nel frattempo il titolo è stato modificato da qualcun altro. Controllalo e riprova."
+    frame:
+        back: "Torna alla barra"
+        cannot_show: "Questa finestra non può mostrare la pagina in modo sicuro. Aprila nel tuo browser:"
+        enter: "Entra nel contenuto"
+        fields: "Questa pagina ha un campo in cui si può scrivere, quindi il contenuto resta bloccato."
+        not_loading: "Non si carica?"
+        open_browser: "apri nel tuo browser"
+        own_window: "Apri il contenuto in una finestra separata"
+        reload: "Ricarica"
+        service_worker: "Un service worker di questo sito gestisce questa pagina; consulta la guida all'installazione."
+        skip: "Salta il contenuto"
+        title: "%title%, versione %version%"
+    kind:
+        html: "HTML"
+        markdown: "Markdown"
+        svg: "SVG"
+    list:
+        empty:
+            no_publish: "Qui non è stato ancora pubblicato nulla."
+            publish: "Pubblica una pagina HTML, SVG o Markdown per condividerla qui."
+            title: "Nessun artefatto per ora"
+        publish: "Pubblica"
+        title: "Artefatti"
+        trash: "Cestino"
+    person:
+        unknown: "Persona sconosciuta"
+    publish:
+        as_new: "Salva come nuovo artefatto"
+        conflict: "Nel frattempo qualcuno ha pubblicato una nuova versione."
+        conflict_no_js: "Nel frattempo è stata pubblicata la versione %version%. Aprila, oppure scegli di nuovo il tuo file per pubblicare sopra di essa."
+        hint: "HTML, SVG o Markdown, fino a %size% MB"
+        intro: "Il server decide il tipo in base al file: HTML, SVG o Markdown."
+        new_title: "Pubblica un artefatto"
+        open_new: "Apri la nuova versione"
+        over: "Pubblica sopra"
+        rules: "La pagina viene eseguita in isolamento: non può usare cookie, archiviazione, moduli, pop-up, plug-in né richieste ad altri server, e non può raggiungere questa applicazione. Gli script vengono eseguiti solo se l'amministratore li ha attivati. Un SVG non può contenere DOCTYPE, entità, né elementi link o meta. Il codice sorgente dei componenti (React, Vue, Svelte) viene rifiutato: pubblica l'HTML compilato."
+        submit: "Pubblica"
+        version_title: "Pubblica una nuova versione di %title%"
+    refused:
+        binary: "Il file non è testo."
+        component: "Sembra il codice sorgente di un componente. Pubblica invece l'HTML compilato."
+        empty: "Il file è vuoto."
+        markdown_off: "Markdown non è disponibile qui; pubblica HTML o SVG."
+        not_utf8: "Il file non è un testo UTF-8 valido."
+        quota_exceeded: "Non c'è più spazio per questo file."
+        svg_doctype: "L'SVG non può contenere DOCTYPE né entità."
+        svg_encoding: "L'SVG deve essere in UTF-8."
+        svg_link: "L'SVG non può contenere elementi link o meta."
+        svg_malformed: "L'SVG non è XML ben formato."
+        title: "Il titolo deve avere da 1 a 200 caratteri, senza caratteri di controllo."
+        too_large: "Il file è troppo grande."
+    rename:
+        submit: "Salva"
+        title: "Rinomina"
+    state:
+        blocked: "Bloccato"
+        live: "Pubblicato"
+        trashed: "Nel cestino"
+    trash:
+        back: "Torna all'elenco"
+        days_left: "%count% giorni"
+        empty: "Il cestino è vuoto."
+        intro: "Gli artefatti restano qui per %days% giorni, poi vengono eliminati."
+        purge: "Elimina ora"
+        purge_confirm:
+            text: "Tutte le sue versioni vengono eliminate. L'azione non si può annullare."
+            title: "Eliminare ora questo artefatto?"
+        title: "Cestino"
+        untrash: "Ripristina"
+    view:
+        current: "attuale"
+        download: "Scarica"
+        download_note: "Un file HTML o SVG scaricato non ha alcun isolamento: non aprirlo dal tuo disco."
+        publish_version: "Pubblica una nuova versione"
+        rename: "Rinomina"
+        restore: "Ripristina la versione %version%"
+        trash: "Sposta nel cestino"
+        trash_confirm:
+            text: "Si può ripristinare dal cestino per un certo periodo."
+            title: "Spostare questo artefatto nel cestino?"
+        versions: "Versioni"
+    warning:
+        scripts: "Made by %name%. This page runs its own code. Its author can find out that you opened it, and can receive what you type, paste or choose in it. After you click in it, it may also catch keys you type elsewhere in this tab. Do not enter passwords or personal data while it is open."
+        scripts_off: "Made by %name%. The code of this page is turned off, so parts of it may not work. Its author may find out that you opened it. Its links may lead to other sites."
+        static: "Made by %name%. This page does not run code. Its links may lead to other sites."

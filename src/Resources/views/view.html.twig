@@ -1,0 +1,32 @@
+{#-
+  ArtifactKit viewer (contract 4.2, 4.4, 8). Variables: frame (Twig\FrameView), view (ArtifactView), page (header +
+  versions), scope. The bar, the warning and the frame come from nowo_artifact_kit_frame() (PHP, not a template).
+  This page has NO text field; links to it carry data-turbo="false"; the meta below makes Turbo reload it.
+-#}
+{% extends nowo_ui_layout.admin %}
+{% set nowo_ui_bundle = 'NowoArtifactKitBundle' %}
+
+{% block nowo_ui_document_title %}{{ view.artifact.title }}{% endblock %}
+
+{% block nowo_ui_head %}
+    {#- The kit's script first: its message stopper must be registered before any script of the application. -#}
+    {{ include('@NowoArtifactKitBundle/_assets.html.twig') }}
+    {{ parent() }}
+    <meta name="turbo-visit-control" content="reload">
+    <meta name="referrer" content="no-referrer">
+{% endblock %}
+
+{% block nowo_ui_page_header %}
+    {{ include(nowo_ui_partial('page_header', 'NowoArtifactKitBundle'), {header: page.header, bundle: 'NowoArtifactKitBundle', nowo_ui_page_type: 'show'}, false) }}
+{% endblock %}
+
+{% block nowo_ui_content %}
+    <div class="nowo-artifact-kit-page" data-turbo="false">
+        {{ nowo_artifact_kit_frame(frame) }}
+        <details class="nowo-artifact-kit__versions-panel" data-testid="artifact-kit-versions-panel">
+            <summary>{{ 'artifact_kit.view.versions'|trans({}, 'NowoArtifactKitBundle') }}</summary>
+            {{ include('@NowoArtifactKitBundle/_versions.html.twig', {versions: page.versions}) }}
+        </details>
+        <p class="nowo-artifact-kit__download-note">{{ 'artifact_kit.view.download_note'|trans({}, 'NowoArtifactKitBundle') }}</p>
+    </div>
+{% endblock %}

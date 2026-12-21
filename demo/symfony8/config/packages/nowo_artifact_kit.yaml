@@ -1,0 +1,14 @@
+# Demo configuration (contract 5.2). The filesystem store keeps the bytes under var/artifacts (outside public/); the
+# environment-only settings (ticket key, scripts, downloads.total / workers) live in .env (see .env.example).
+nowo_artifact_kit:
+    route_prefix: /artifacts
+    max_bytes: 1048576          # 1 MB, the recommended first size
+    ticket_seconds: 60
+    downloads:
+        seconds: 60             # docker/frankenphp/Caddyfile: write limit 60s on the content and download paths
+        per_person: 4
+    security:                   # the administrators' pages, besides the access policy (REQ-UI-002)
+        access_roles: [ROLE_ADMIN]
+    store:
+        adapter: filesystem
+        directory: '%kernel.project_dir%/var/artifacts'

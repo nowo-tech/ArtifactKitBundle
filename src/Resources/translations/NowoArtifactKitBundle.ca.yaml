@@ -1,0 +1,139 @@
+# Translations of NowoArtifactKitBundle (ca).
+# The warning.* texts are security texts (contract 6.1, REQ-I18N-002): they are English on purpose until a person
+# reviews their translation (owner decision of 2026-12-21, OP-9 in docs/OPEN-POINTS.md).
+artifact_kit:
+    admin:
+        block: "Bloqueja"
+        block_confirm:
+            text: "Ningú no el podrà obrir fins que es desbloquegi. Es conserva com a prova."
+            title: "Vols bloquejar aquest artefacte?"
+        empty: "No hi ha artefactes."
+        intro: "Bloqueja un artefacte per aturar-lo a tot arreu sense obrir-lo. Un artefacte bloquejat no es pot eliminar."
+        title: "Artefactes: administració"
+        unblock: "Desbloqueja"
+    bar:
+        old_version: "no és la versió actual"
+        through_token: "publicat mitjançant un token"
+        version: "Versió %version%"
+    column:
+        days_left: "Dies restants"
+        kind: "Tipus"
+        scope: "Àmbit"
+        state: "Estat"
+        title: "Títol"
+        updated: "Actualitzat"
+        version: "Versió"
+    content:
+        limit:
+            many: "Molta gent està obrint artefactes ara."
+            person: "Tens diversos artefactes carregant-se."
+            reload: "Espera uns segons i prem Torna a carregar."
+        not_found:
+            text: "Aquest contingut no es pot mostrar. Obre l'artefacte des de la seva pàgina."
+            title: "No s'ha trobat"
+        open_from_page:
+            text: "Aquesta adreça només funciona dins de la pàgina de l'artefacte."
+            title: "Obre aquest artefacte des de la seva pàgina"
+        unavailable:
+            title: "El contingut no està disponible ara mateix."
+    flash:
+        blocked: "L'artefacte s'ha bloquejat."
+        lock_conflict: "Una altra persona està canviant aquest artefacte. Torna-ho a provar d'aquí a un moment."
+        purged: "L'artefacte s'ha eliminat."
+        restored: "La versió s'ha restaurat com una versió nova."
+        trashed: "L'artefacte s'ha mogut a la paperera."
+        unblocked: "L'artefacte s'ha desbloquejat."
+        untrashed: "L'artefacte s'ha restaurat."
+        version_conflict: "Algú ha publicat una versió nova mentrestant; no s'ha canviat res."
+    form:
+        cancel: "Cancel·la"
+        file: "Fitxer"
+        file_help: "Un fitxer HTML, SVG o Markdown, en UTF-8."
+        lock_conflict: "Una altra persona està canviant aquest artefacte. Torna-ho a provar d'aquí a un moment."
+        title: "Títol"
+        title_changed: "Una altra persona ha canviat el títol mentrestant. Revisa'l i torna-ho a provar."
+    frame:
+        back: "Torna a la barra"
+        cannot_show: "Aquesta finestra no pot mostrar la pàgina de manera segura. Obre-la al navegador:"
+        enter: "Entra al contingut"
+        fields: "Aquesta pàgina té un camp on es pot escriure, així que el contingut queda bloquejat."
+        not_loading: "No carrega?"
+        open_browser: "obre al navegador"
+        own_window: "Obre el contingut en la seva pròpia finestra"
+        reload: "Torna a carregar"
+        service_worker: "Un service worker d'aquest lloc gestiona aquesta pàgina; consulta la guia d'instal·lació."
+        skip: "Salta el contingut"
+        title: "%title%, versió %version%"
+    kind:
+        html: "HTML"
+        markdown: "Markdown"
+        svg: "SVG"
+    list:
+        empty:
+            no_publish: "Aquí encara no s'ha publicat res."
+            publish: "Publica una pàgina HTML, SVG o Markdown per compartir-la aquí."
+            title: "Encara no hi ha artefactes"
+        publish: "Publica"
+        title: "Artefactes"
+        trash: "Paperera"
+    person:
+        unknown: "Persona desconeguda"
+    publish:
+        as_new: "Desa com a artefacte nou"
+        conflict: "Algú ha publicat una versió nova mentrestant."
+        conflict_no_js: "Mentrestant s'ha publicat la versió %version%. Obre-la, o torna a triar el teu fitxer per publicar-hi a sobre."
+        hint: "HTML, SVG o Markdown, fins a %size% MB"
+        intro: "El servidor decideix el tipus a partir del fitxer: HTML, SVG o Markdown."
+        new_title: "Publica un artefacte"
+        open_new: "Obre la versió nova"
+        over: "Publica a sobre"
+        rules: "La pàgina s'executa aïllada: no pot usar galetes, emmagatzematge, formularis, finestres emergents, connectors ni peticions a altres servidors, i no pot arribar a aquesta aplicació. Els scripts només s'executen si l'administrador els ha activat. Un SVG no pot contenir DOCTYPE, entitats ni elements link o meta. Es rebutja el codi font de components (React, Vue, Svelte): publica l'HTML compilat."
+        submit: "Publica"
+        version_title: "Publica una versió nova de %title%"
+    refused:
+        binary: "El fitxer no és text."
+        component: "Sembla codi font d'un component. Publica l'HTML compilat."
+        empty: "El fitxer és buit."
+        markdown_off: "Markdown no està disponible aquí; publica HTML o SVG."
+        not_utf8: "El fitxer no és text UTF-8 vàlid."
+        quota_exceeded: "No queda espai per a aquest fitxer."
+        svg_doctype: "L'SVG no pot contenir DOCTYPE ni entitats."
+        svg_encoding: "L'SVG ha d'estar en UTF-8."
+        svg_link: "L'SVG no pot contenir elements link ni meta."
+        svg_malformed: "L'SVG no és XML ben format."
+        title: "El títol ha de tenir d'1 a 200 caràcters, sense caràcters de control."
+        too_large: "El fitxer és massa gran."
+    rename:
+        submit: "Desa"
+        title: "Canvia el nom"
+    state:
+        blocked: "Bloquejat"
+        live: "Publicat"
+        trashed: "A la paperera"
+    trash:
+        back: "Torna a la llista"
+        days_left: "%count% dies"
+        empty: "La paperera és buida."
+        intro: "Els artefactes es queden aquí %days% dies i després s'eliminen."
+        purge: "Elimina ara"
+        purge_confirm:
+            text: "S'eliminen totes les seves versions. No es pot desfer."
+            title: "Vols eliminar ara aquest artefacte?"
+        title: "Paperera"
+        untrash: "Restaura"
+    view:
+        current: "actual"
+        download: "Descarrega"
+        download_note: "Un fitxer HTML o SVG descarregat no té cap aïllament: no l'obris des del teu disc."
+        publish_version: "Publica una versió nova"
+        rename: "Canvia el nom"
+        restore: "Restaura la versió %version%"
+        trash: "Mou a la paperera"
+        trash_confirm:
+            text: "Es pot restaurar des de la paperera durant un temps."
+            title: "Vols moure aquest artefacte a la paperera?"
+        versions: "Versions"
+    warning:
+        scripts: "Made by %name%. This page runs its own code. Its author can find out that you opened it, and can receive what you type, paste or choose in it. After you click in it, it may also catch keys you type elsewhere in this tab. Do not enter passwords or personal data while it is open."
+        scripts_off: "Made by %name%. The code of this page is turned off, so parts of it may not work. Its author may find out that you opened it. Its links may lead to other sites."
+        static: "Made by %name%. This page does not run code. Its links may lead to other sites."

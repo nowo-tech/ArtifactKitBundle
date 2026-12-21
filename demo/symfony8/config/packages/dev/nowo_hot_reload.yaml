@@ -1,0 +1,21 @@
+# FrankenPHP Hot Reload — development only (do not enable in production; REQ-DEMO-001).
+nowo_hot_reload:
+    enabled: true
+    auto_inject: true
+    require_frankenphp_env: true
+    allow_production: false
+    # Never inject into the artifact content route: its body and its exact policy are the kit's (contract 4.3).
+    ignore_path_prefixes:
+        - '/_wdt'
+        - '/_profiler'
+        - '/artifacts/r/'
+    client_mode: visibility
+    idiomorph: false
+    preserve_selectors:
+        - '[id^="sfwdt"]'
+        - '.sf-toolbar'
+        - '.sf-minitoolbar'
+    preserve_observe: true
+    csp_augment_script_src: true
+    csp_script_src_hosts:
+        - 'https://cdn.jsdelivr.net'

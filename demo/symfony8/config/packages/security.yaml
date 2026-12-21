@@ -1,0 +1,40 @@
+# Demo only: five in-memory users. The password is generated per checkout by the container entrypoint (DEMO_PASSWORD in
+# .env, never committed); `make users` prints it. Their roles per team live in App\Artifact\Teams:
+#   alice: manager of team-a · bob: editor of team-a, viewer of team-b · carol: viewer of team-a
+#   dave: manager of team-b · root: instance administrator (blocks and unblocks, no team; ROLE_ADMIN opens the kit's
+#   administrators' pages, nowo_artifact_kit.security.access_roles).
+security:
+    password_hashers:
+        Symfony\Component\Security\Core\User\InMemoryUser: plaintext
+    providers:
+        demo_users:
+            memory:
+                users:
+                    alice: { password: '%env(DEMO_PASSWORD)%', roles: [ROLE_USER] }
+                    bob:   { password: '%env(DEMO_PASSWORD)%', roles: [ROLE_USER] }
+                    carol: { password: '%env(DEMO_PASSWORD)%', roles: [ROLE_USER] }
+                    dave:  { password: '%env(DEMO_PASSWORD)%', roles: [ROLE_USER] }
+                    root:  { password: '%env(DEMO_PASSWORD)%', roles: [ROLE_ADMIN] }
+    firewalls:
+        dev:
+            pattern: ^/(_(profiler|wdt)|css|images|js|bundles)/
+            security: false
+        # Contract 4.1: the content route has no session and no current user (the kit also strips cookies itself).
+        artifact_content:
+            pattern: ^/artifacts/r/
+            security: false
+        main:
+            lazy: true
+            provider: demo_users
+            form_login:
+                login_path: demo_login
+                check_path: demo_login
+                default_target_path: demo_home
+                enable_csrf: true
+            logout:
+                path: demo_logout
+                target: demo_home
+    access_control:
+        # The kit's pages (lists, viewer, publish, trash, admin) need a signed-in person; the kit asks the access policy.
+        - { path: '^/artifacts(/|$)', roles: IS_AUTHENTICATED_FULLY }
+        - { path: '^/', roles: PUBLIC_ACCESS }

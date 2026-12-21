@@ -1,0 +1,55 @@
+{
+	order mercure after encode
+	skip_install_trust
+
+	# Contract 4.6: the write limit (>= downloads.seconds, 60) on the inner site of the content and download paths only.
+	servers :8081 {
+		timeouts {
+			write 60s
+		}
+	}
+}
+
+:80 {
+	root * /app/public
+	mercure {
+		anonymous
+	}
+
+	# The front controller has no address of its own: /index.php/artifacts/r/… would skip the write limit below.
+	@front path /index.php /index.php/*
+	# Contract 4.4: the web server refuses %2f, %5c, ".." and every other escape under the content path. The path is
+	# compared decoded, as browsers (frame-src) and PHP do: /artifacts/%72/..%2f..%2fbundles/… would else reach a
+	# static file of the public folder. A real address is /artifacts/r/ and a ticket of [A-Za-z0-9_-], nothing else.
+	@content_escape expression `{http.request.uri.path}.startsWith("/artifacts/r/") && !{http.request.orig_uri}.matches("^/artifacts/r/[A-Za-z0-9_-]+([?].*)?$")`
+	@content_paths path_regexp ^/artifacts/(r/|s/[^/]+/a/[^/]+/v/[0-9]+/download$)
+
+	handle @front {
+		respond 404
+	}
+	handle @content_escape {
+		respond 400
+	}
+	handle @content_paths {
+		# Only the kit's headers (contract 4.3): no proxy or server banner.
+		header -Via
+		header -Server
+		reverse_proxy 127.0.0.1:8081 {
+			flush_interval -1
+		}
+	}
+	# Classic mode (no worker): each request runs in a new PHP process. Pages compressed, never cached by default.
+	handle {
+		encode zstd br gzip
+		header ?Cache-Control "no-store, no-cache, must-revalidate, max-age=0"
+		php_server {
+			hot_reload
+		}
+	}
+}
+
+:8081 {
+	root * /app/public
+	header -Server
+	php_server
+}

@@ -1,0 +1,31 @@
+---
+description: Global rules for Symfony bundle repository
+alwaysApply: true
+---
+
+Assume this repository is a reusable Symfony bundle: **ArtifactKitBundle** (`nowo-tech/artifact-kit-bundle`).
+Artifacts for Symfony: people publish one-file artifacts (HTML, SVG, Markdown, often made by an AI) with versions, restore, trash, purge and block, and others view them inside a sandboxed frame served by a content route with no session and no user (encrypted short tickets, exact headers, a fixed warning, a download gate against slow readers). 0.1 = core + screens on UiKit + content route + StorageKit and filesystem stores + console; client API / MCP in 0.2, card and embed page in 0.3, links for people outside in 0.4.
+
+Key rules of this repository:
+- `docs/CONTRACT.md` (map of contract draft 4 with the 0.1.0 deviations) is the design source of truth; `docs/OPEN-POINTS.md` lists what is still open and who owns it; `docs/ROADMAP.md` says which release builds what.
+- Standard Symfony host by default, DDD / hexagonal host opt-in: ports are interfaces + value objects, no
+  Doctrine / Symfony / HTTP / Console types in them (Deptrac: Domain, Application, Infrastructure, UI,
+  DependencyInjection, Bridge); the bundle writes its four tables through DBAL and never persists, flushes,
+  clears or resets any EntityManager; events after commit, without title or content.
+- The isolation is not configurable: no `allow-same-origin`, exact content headers, no session or user on the content
+  route, the frame and the warning rendered in PHP, the second policy on the viewer. Every refusal is the same 404.
+- Messages and logs are static (never a ticket, key, content, title, URL, IP or person key).
+- FrankenPHP worker mode with the kernel kept alive and NOT reset: no request / user / scope data in service
+  properties or statics; the bundle keeps no memo.
+- Identifiers (scope keys, public ids, person keys, references) compare exactly: binary NO PAD on MySQL / MariaDB, PHP `===`.
+- Never commit anything that looks like a credential (GitGuardian), not even in tests or demos.
+- Keep `specs/001-baseline/code-inventory.md` and the docs in sync with `src/`; 100% coverage (`make test-coverage-100`, `pnpm test:coverage`).
+
+Prefer:
+- minimal, local changes
+- starting with files already open or explicitly mentioned
+- the smallest viable patch first
+- preserving backward compatibility unless explicitly requested otherwise
+
+Do not scan the whole repository unless explicitly required.
+Do not read vendor, cache, generated, build, coverage, lock, or binary files unless strictly needed for the task (for example dependency/release sync).

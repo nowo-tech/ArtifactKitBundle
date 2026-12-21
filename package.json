@@ -1,0 +1,25 @@
+{
+  "name": "nowo-tech/artifact-kit-bundle",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@9.15.0",
+  "scripts": {
+    "preinstall": "npx only-allow pnpm",
+    "build": "vite build && cp src/Resources/assets/css/artifact-kit.css src/Resources/public/css/artifact-kit.css",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage"
+  },
+  "devDependencies": {
+    "@vitest/coverage-v8": "^4.1.12",
+    "jsdom": "^30.1.3",
+    "typescript": "~7.0.2",
+    "vite": "^8.3.5",
+    "vitest": "^4.1.12"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild"
+    ]
+  }
+}

@@ -1,0 +1,14 @@
+{
+    "bundles": {
+        "Nowo\\ArtifactKitBundle\\NowoArtifactKitBundle": ["all"]
+    },
+    "copy-from-recipe": {
+        "config/": "%CONFIG_DIR%/"
+    },
+    "env": {
+        "ARTIFACT_KIT_TICKET_KEY": "",
+        "ARTIFACT_KIT_DOWNLOADS_WORKERS": "16",
+        "ARTIFACT_KIT_DOWNLOADS_TOTAL": "4",
+        "ARTIFACT_KIT_SCRIPTS": "0"
+    }
+}

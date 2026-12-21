@@ -1,0 +1,21 @@
+{#-
+  ArtifactKit viewer in its own window (contract 4.4: "Open the content in its own window"): only the bar, the
+  warning and the frame, no host layout and no text field.
+-#}
+{% extends '@NowoUiKitBundle/layout/document.html.twig' %}
+
+{% block nowo_ui_document_title %}{{ view.artifact.title }}{% endblock %}
+
+{% block nowo_ui_head %}
+    {#- The kit's script first: its message stopper must be registered before any script of the application. -#}
+    {{ include('@NowoArtifactKitBundle/_assets.html.twig') }}
+    {{ parent() }}
+    <meta name="turbo-visit-control" content="reload">
+    <meta name="referrer" content="no-referrer">
+{% endblock %}
+
+{% block nowo_ui_body %}
+    <main class="nowo-artifact-kit-window" id="nowo-ui-content" data-turbo="false">
+        {{ nowo_artifact_kit_frame(frame) }}
+    </main>
+{% endblock %}
