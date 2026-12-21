@@ -75,11 +75,26 @@ export const EXPECTED_BLOCKS =
 
 /** Signs in on the demo login form. */
 export async function signIn(page: Page, user: string): Promise<void> {
-  await page.goto('/login');
-  const form = page.getByTestId('login-form');
-  await form.locator('input[name="_username"]').fill(user);
-  await form.locator('input[name="_password"]').fill(password);
-  await form.locator('button[type="submit"]').click();
+  // The page's scripts (UiKit, FormKit) may still enhance the fields after "domcontentloaded" on a slow runner
+  // (seen in WebKit on CI): wait for "load", check the values before submitting, and try a second time if the
+  // first submit came back to the form.
+  for (let attempt = 1; ; attempt++) {
+    await page.goto('/login', { waitUntil: 'load' });
+    const form = page.getByTestId('login-form');
+    const name = form.locator('input[name="_username"]');
+    const secret = form.locator('input[name="_password"]');
+    await name.fill(user);
+    await secret.fill(password);
+    await expect(name).toHaveValue(user);
+    await expect(secret).toHaveValue(password);
+    const posted = page.waitForResponse((r) => r.request().method() === 'POST' && new URL(r.url()).pathname === '/login');
+    await form.locator('button[type="submit"]').click();
+    await posted;
+    await page.waitForLoadState('load');
+    if (attempt >= 2 || !/\/login/.test(page.url())) {
+      break;
+    }
+  }
   await expect(page).not.toHaveURL(/\/login/);
 }
 

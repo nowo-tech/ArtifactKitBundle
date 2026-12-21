@@ -135,7 +135,11 @@ test.describe('versions, rename, trash, block', () => {
     await page.goto('/artifacts/s/team-a/trash');
     const row = page.locator('tr', { hasText: renamed });
     await expect(row).toBeVisible();
+    // Wait for the restore POST to answer before leaving the page (a goto right after the click may cancel it).
+    const restored = page.waitForResponse((r) => r.request().method() === 'POST');
     await row.getByRole('button', { name: 'Restore' }).click();
+    await restored;
+    await page.waitForLoadState('load');
     await page.goto('/artifacts/s/team-a');
     await expect(page.getByText(renamed)).toBeVisible();
     console.expectClean();
