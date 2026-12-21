@@ -99,7 +99,7 @@ final readonly class ContentGateway
     public function ticket(string $token): ?Ticket
     {
         $ticket = $this->tickets->read($token);
-        if ($ticket === null || !$ticket->startsAt($this->clock->now()->getTimestamp(), $this->settings->settings()->ticketSeconds)) {
+        if (!$ticket instanceof Ticket || !$ticket->startsAt($this->clock->now()->getTimestamp(), $this->settings->settings()->ticketSeconds)) {
             return null;
         }
 
@@ -115,7 +115,7 @@ final readonly class ContentGateway
      */
     public function open(string $token): ContentDelivery
     {
-        $ticket = $this->ticket($token) ?? throw new ArtifactNotFoundException();
+        $ticket   = $this->ticket($token) ?? throw new ArtifactNotFoundException();
         $settings = $this->settings->settings();
         // A ticket with no loads left: a plain read, before the gate and the rate (contract 4.6).
         if ($this->gate->exhausted($ticket->id, self::TICKET_STARTS)) {
@@ -126,6 +126,7 @@ final readonly class ContentGateway
         }
         $now = $this->clock->now();
         if ($ticket->purpose === Ticket::PURPOSE_CHECK) {
+            // @igor-ignore - DateTimeImmutable returns a new object; nothing shared is changed.
             $place = $this->gate->enter($this->claim($ticket->subject->kind, $ticket->subject->key, self::CHECK_ARTIFACT, $ticket->id, self::TICKET_STARTS, $now, $now->setTimestamp($ticket->endsAt($settings->ticketSeconds))));
 
             return new ContentDelivery(ArtifactKind::Html, false, null, null, $settings->maxBytes, $place, true);
@@ -139,6 +140,7 @@ final readonly class ContentGateway
         if (!$this->access->allows($actor, ArtifactAction::View, $artifact->target())) {
             throw new ArtifactNotFoundException();
         }
+        // @igor-ignore - DateTimeImmutable returns a new object; nothing shared is changed.
         $place = $this->gate->enter($this->claim($ticket->subject->kind, $ticket->subject->key, $artifact->publicId, $ticket->id, self::TICKET_STARTS, $now, $now->setTimestamp($ticket->endsAt($settings->ticketSeconds))));
 
         return $this->deliver($artifact, $version, $place, $settings->scripts && $version->kind->canRunScripts());
@@ -181,14 +183,14 @@ final readonly class ContentGateway
     /**
      * The live artifact of the scope and its version; else 404.
      *
-     * @return array{0: ArtifactRecord, 1: VersionRecord}
-     *
      * @throws ArtifactNotFoundException
+     *
+     * @return array{0: ArtifactRecord, 1: VersionRecord}
      */
     private function target(string $scopeKey, string $artifactId, int $number): array
     {
         $artifact = $this->artifacts->find($artifactId);
-        if ($artifact === null || $artifact->publicId !== $artifactId || $artifact->scopeKey !== $scopeKey || $artifact->isDeleted() || $artifact->isBlocked()) {
+        if (!$artifact instanceof ArtifactRecord || $artifact->publicId !== $artifactId || $artifact->scopeKey !== $scopeKey || $artifact->isDeleted() || $artifact->isBlocked()) {
             throw new ArtifactNotFoundException();
         }
         foreach ($this->artifacts->versions($artifact->id) as $version) {

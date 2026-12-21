@@ -38,7 +38,8 @@ final class SettingsFactory
         mixed $scripts,
         mixed $contentBaseUrl,
         mixed $appOrigin,
-        #[SensitiveParameter] mixed $downloadsTotal,
+        #[SensitiveParameter]
+        mixed $downloadsTotal,
         mixed $downloadsWorkers,
         mixed $requireFetchMetadata,
     ): ArtifactKitSettings {

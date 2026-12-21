@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Nowo\ArtifactKitBundle\Infrastructure\Symfony\Routing;
 
+use Nowo\ArtifactKitBundle\Domain\Port\ArtifactScopeResolverInterface;
 use Nowo\ArtifactKitBundle\Infrastructure\Symfony\Controller\ActionController;
 use Nowo\ArtifactKitBundle\Infrastructure\Symfony\Controller\ContentController;
 use Nowo\ArtifactKitBundle\Infrastructure\Symfony\Controller\FormController;
@@ -16,7 +17,7 @@ use Symfony\Component\Routing\RouteCollection;
  * The kit's routes (`resource: . type: nowo_artifact_kit`). Pages under `<prefix>/s/{scope}/…` (behind the host's
  * firewall), the administrators' list under `<prefix>/admin`, and the content route `<prefix>/r/{ticket}` (outside the
  * firewall's session, `GET`/`HEAD` only, contract 4.1). The scope value is the host's own route value
- * ({@see \Nowo\ArtifactKitBundle\Domain\Port\ArtifactScopeResolverInterface}).
+ * ({@see ArtifactScopeResolverInterface}).
  */
 final class ArtifactKitRouteLoader extends Loader
 {

@@ -7,7 +7,7 @@ deptrac:
     - '#.*/src/Resources/.*#'
   layers:
     # --- Bundle layers -------------------------------------------------------------------------------------------
-    # Domain: value objects, link model, ports (SPI), events, exceptions, audit record, the optional provider base.
+    # Domain: value objects, artifact records, ports (SPI), content source/stream, events, exceptions.
     - name: Domain
       collectors:
         - type: classLike
@@ -16,19 +16,19 @@ deptrac:
       collectors:
         - type: classLike
           value: '^Nowo\\ArtifactKitBundle\\Application\\'
-    # UI: the console edge, the HTTP edge (join pages controller, session store, client key, headers, FormKit form,
-    # route loader, Twig function) and the security edge (guard, checkers, access event) plus the provider attribute,
+    # UI: the console edge (commands, the probe of check-isolation), the HTTP edge (controllers, content headers,
+    # fixed pages, sender, subscribers, FormKit forms, route loader, Twig frame, page views) and the security edge,
     # inside Infrastructure\Symfony.
     - name: UI
       collectors:
         - type: classLike
-          value: '^Nowo\\ArtifactKitBundle\\Infrastructure\\Symfony\\(Command|Security|Event|Attribute|Controller|Form|Routing|Web|Twig)\\'
+          value: '^Nowo\\ArtifactKitBundle\\Infrastructure\\Symfony\\(Command|Security|EventSubscriber|Controller|Form|Routing|Web|Twig|Http|Probe)\\'
     # DependencyInjection: the composition root (bundle class, configuration tree, service definitions, pass).
     - name: DependencyInjection
       collectors:
         - type: classLike
           value: '^Nowo\\ArtifactKitBundle\\(Infrastructure\\Symfony\\DependencyInjection\\|NowoArtifactKitBundle$)'
-    # Infrastructure: DBAL store and write runner, Doctrine mapping, support adapters (ids, rate limiter, audit log).
+    # Infrastructure: DBAL repository, gate and write runner, Doctrine mapping, filesystem store, support adapters.
     - name: Infrastructure
       collectors:
         - type: bool
@@ -42,7 +42,7 @@ deptrac:
       collectors:
         - type: classLike
           value: '^Nowo\\ArtifactKitBundle\\Bridge\\'
-    # Testing: the provider contract test kit shipped for hosts (nothing in src/ depends on it).
+    # Testing: the content store contract test kit shipped for hosts (nothing in src/ depends on it).
     - name: Testing
       collectors:
         - type: classLike
@@ -82,16 +82,16 @@ deptrac:
       collectors:
         - type: classLike
           value: '^PHPUnit\\'
-    # UI packages of the join pages: UiKit view models, FormKit attribute and trait, Twig.
+    # UI packages of the pages: UiKit view models, FormKit attribute and trait, Twig.
     - name: UiPackages
       collectors:
         - type: classLike
           value: '^(Nowo\\(UiKitBundle|FormKitBundle)|Twig)\\'
-    # Bridged packages (optional, suggested).
+    # Bridged packages (optional, suggested): StorageKit (content store), Monolog (ticket redaction).
     - name: BridgedPackages
       collectors:
         - type: classLike
-          value: '^(Nowo\\AuditKitBundle|Monolog)\\'
+          value: '^(Nowo\\StorageKitBundle|Monolog)\\'
   ruleset:
     Domain:
       - Psr
@@ -125,8 +125,8 @@ deptrac:
       - Infrastructure
       - Psr
       - BridgedPackages
-      # The Scheduler schedule of the purge.
-      - Symfony
+      # ResetInterface of the StorageKit file context.
+      - SymfonyContracts
     Testing:
       - Domain
       - Application

@@ -13,11 +13,19 @@ use Nowo\ArtifactKitBundle\Domain\Port\ArtifactPersonDirectoryInterface;
 use Nowo\ArtifactKitBundle\Domain\Port\ArtifactScopeResolverInterface;
 use Nowo\ArtifactKitBundle\Domain\Port\ArtifactStorageLimitsInterface;
 use Nowo\ArtifactKitBundle\Domain\Port\ArtifactViewContextProviderInterface;
+use Nowo\ArtifactKitBundle\Infrastructure\Dbal\DbalWriteRunner;
+use Nowo\ArtifactKitBundle\Infrastructure\Symfony\Probe\HttpProbeInterface;
 use Nowo\ArtifactKitBundle\NowoArtifactKitBundle;
 use Nowo\ArtifactKitBundle\Tests\Fixtures\Host\HostDirectory;
 use Nowo\ArtifactKitBundle\Tests\Fixtures\Host\HostPolicy;
 use Nowo\ArtifactKitBundle\Tests\Fixtures\Host\HostScopes;
+use Nowo\ArtifactKitBundle\Tests\Fixtures\Host\KernelProbe;
 use Nowo\ArtifactKitBundle\Tests\Fixtures\Host\MemoryStore;
+use Nowo\ArtifactKitBundle\Tests\Fixtures\Host\MisbehavingHost;
+use Nowo\ArtifactKitBundle\Tests\Fixtures\Host\RecordingLogger;
+use Nowo\ArtifactKitBundle\Tests\Fixtures\Host\SwitchableWriteRunner;
+use Nowo\ArtifactKitBundle\Tests\Fixtures\StorageKit\FakeRemover;
+use Nowo\ArtifactKitBundle\Tests\Fixtures\StorageKit\FakeStorageKit;
 use Nowo\ArtifactKitBundle\Tests\Support\TestDatabase;
 use Nowo\FormKitBundle\NowoFormKitBundle;
 use Nowo\UiKitBundle\NowoUiKitBundle;
@@ -27,6 +35,7 @@ use Symfony\Bundle\FrameworkBundle\Kernel\MicroKernelTrait;
 use Symfony\Bundle\SecurityBundle\SecurityBundle;
 use Symfony\Bundle\TwigBundle\TwigBundle;
 use Symfony\Component\Clock\MockClock;
+use Symfony\Component\DependencyInjection\Argument\TaggedIteratorArgument;
 use Symfony\Component\DependencyInjection\Compiler\PassConfig;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\ContainerInterface;
@@ -40,6 +49,7 @@ use function array_replace_recursive;
 use function base64_encode;
 use function dirname;
 use function getmypid;
+use function in_array;
 use function md5;
 use function random_bytes;
 use function serialize;
@@ -58,7 +68,7 @@ final class TestKernel extends Kernel
     /**
      * @param array<string, mixed> $bundleConfig
      * @param array<string, bool> $features
-     * @param array<string, string> $env
+     * @param array<string, bool|string> $env
      * @param list<string> $drop ports not registered
      */
     public function __construct(
@@ -115,9 +125,7 @@ final class TestKernel extends Kernel
     protected function build(ContainerBuilder $container): void
     {
         $container->register('test.mock_clock', MockClock::class)->setArguments(['2026-12-21 10:00:00', 'UTC'])->setPublic(true);
-        if ($this->feature('quiet')) {
-            $container->register('logger', NullLogger::class)->setPublic(true);
-        }
+        $container->register('logger', $this->feature('quiet') ? NullLogger::class : RecordingLogger::class)->setPublic(true);
         $container->register('test.policy', HostPolicy::class)
             ->setArguments([new Reference('request_stack'), new Reference('security.token_storage', ContainerInterface::NULL_ON_INVALID_REFERENCE)])
             ->setPublic(true);
@@ -139,7 +147,7 @@ final class TestKernel extends Kernel
             $ports['contexts'] = [ArtifactViewContextProviderInterface::class, 'test.directory'];
         }
         foreach ($ports as $name => [$port, $service]) {
-            if (!\in_array($name, $this->drop, true)) {
+            if (!in_array($name, $this->drop, true)) {
                 $container->setAlias($port, $service)->setPublic(true);
             }
         }
@@ -151,6 +159,21 @@ final class TestKernel extends Kernel
         foreach ($env as $name => $value) {
             $container->setParameter('env(' . $name . ')', $value);
         }
+        if ($this->feature('storage_kit')) {
+            $container->register('test.storage_kit', FakeStorageKit::class)->setArguments([new TaggedIteratorArgument('nowo_storage_kit.file_context')])->setPublic(true);
+            foreach (['Nowo\StorageKitBundle\Upload\FileUploaderInterface', 'Nowo\StorageKitBundle\Download\FileReaderInterface', 'Nowo\StorageKitBundle\Reference\FileReferencesInterface'] as $port) {
+                $container->setAlias($port, 'test.storage_kit');
+            }
+            $container->register('Nowo\StorageKitBundle\Lifecycle\FileRemoverInterface', FakeRemover::class)->setArguments([new Reference('test.storage_kit')]);
+            $container->register('Nowo\StorageKitBundle\Reference\FileUris', 'Nowo\StorageKitBundle\Reference\FileUris');
+        }
+        $container->register('test.host', MisbehavingHost::class)->addTag('kernel.event_subscriber')->setPublic(true);
+        $container->register('test.probe', KernelProbe::class)->setArguments([new Reference('http_kernel')])->setPublic(true);
+        $container->setAlias(HttpProbeInterface::class, 'test.probe')->setPublic(true);
+        $container->register('test.writes', SwitchableWriteRunner::class)
+            ->setDecoratedService(DbalWriteRunner::class)
+            ->setArguments([new Reference('test.writes.inner')])
+            ->setPublic(true);
         $container->addCompilerPass(new TestOverridesPass(), PassConfig::TYPE_BEFORE_OPTIMIZATION, -1000);
     }
 
@@ -176,14 +199,20 @@ final class TestKernel extends Kernel
         $firewalls = $this->feature('content_in_firewall') ? [] : ['artifact_content' => ['pattern' => '^/artifacts/r/', 'security' => false]];
         $container->extension('security', [
             'providers' => ['memory' => ['memory' => ['users' => [
-                'alice' => ['password' => 'x', 'roles' => ['ROLE_USER']],
-                'bob'   => ['password' => 'x', 'roles' => ['ROLE_USER']],
+                'alice'     => ['password' => 'x', 'roles' => ['ROLE_USER']],
+                'bob'       => ['password' => 'x', 'roles' => ['ROLE_USER']],
+                'carol'     => ['password' => 'x', 'roles' => ['ROLE_USER']],
+                'erin'      => ['password' => 'x', 'roles' => ['ROLE_USER']],
+                'root'      => ['password' => 'x', 'roles' => ['ROLE_USER']],
+                "bad\tname" => ['password' => 'x', 'roles' => ['ROLE_USER']],
             ]]]],
             'firewalls' => $firewalls + ['main' => ['lazy' => true, 'provider' => 'memory', 'http_basic' => null]],
         ]);
         $container->extension('twig', ['strict_variables' => true]);
         $defaults = ['rate_limiter_pool' => 'test.limiter_pool', 'doctrine' => ['mapping' => 'attribute']];
-        if (!$this->feature('memory_store') && !\in_array('store', $this->drop, true)) {
+        if ($this->feature('storage_kit')) {
+            $defaults['store'] = ['adapter' => 'storage_kit', 'user_resolver' => 'test.storage_kit'];
+        } elseif (!$this->feature('memory_store') && !in_array('store', $this->drop, true)) {
             $defaults['store'] = ['adapter' => 'filesystem', 'directory' => self::storeDir()];
         }
         $container->extension('nowo_artifact_kit', array_replace_recursive($defaults, $this->bundleConfig));

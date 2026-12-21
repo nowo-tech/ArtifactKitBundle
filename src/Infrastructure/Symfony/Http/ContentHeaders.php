@@ -4,9 +4,8 @@ declare(strict_types=1);
 
 namespace Nowo\ArtifactKitBundle\Infrastructure\Symfony\Http;
 
-use function array_flip;
-use function array_keys;
 use function in_array;
+use function sprintf;
 use function strtolower;
 
 /**
@@ -39,7 +38,7 @@ final class ContentHeaders
      */
     public static function scriptsPolicy(string $frameAncestors = "'self'"): string
     {
-        return "sandbox allow-scripts; default-src 'none'; script-src 'unsafe-inline'; " . \sprintf(self::TAIL, $frameAncestors);
+        return "sandbox allow-scripts; default-src 'none'; script-src 'unsafe-inline'; " . sprintf(self::TAIL, $frameAncestors);
     }
 
     /**
@@ -47,7 +46,7 @@ final class ContentHeaders
      */
     public static function staticPolicy(string $frameAncestors = "'self'"): string
     {
-        return "sandbox; default-src 'none'; script-src 'none'; " . \sprintf(self::TAIL, $frameAncestors);
+        return "sandbox; default-src 'none'; script-src 'none'; " . sprintf(self::TAIL, $frameAncestors);
     }
 
     /**
@@ -107,15 +106,5 @@ final class ContentHeaders
         $name = strtolower($name);
 
         return in_array($name, self::ALLOWED, true) || ($redirect && $name === self::REDIRECT);
-    }
-
-    /**
-     * The names of the allowed headers (for documentation and tests).
-     *
-     * @return list<string>
-     */
-    public static function names(): array
-    {
-        return array_keys(array_flip(self::ALLOWED));
     }
 }

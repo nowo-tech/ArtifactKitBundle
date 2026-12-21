@@ -41,7 +41,7 @@ final readonly class AccessGuard
     public function allows(ArtifactActor $actor, ArtifactAction $action, ArtifactTarget $target): bool
     {
         try {
-            return $this->policy->allows($actor, $action, $target) === true;
+            return $this->policy->allows($actor, $action, $target);
         } catch (StoreUnavailableException $unavailable) {
             throw $unavailable;
         } catch (Throwable $failure) {

@@ -62,10 +62,10 @@ final class ContentRefusedException extends RuntimeException implements Artifact
     public function status(): int
     {
         return match ($this->reason) {
-            self::TOO_LARGE => 413,
-            self::QUOTA     => 429,
+            self::TOO_LARGE          => 413,
+            self::QUOTA              => 429,
             self::TITLE, self::EMPTY => 422,
-            default         => 415,
+            default                  => 415,
         };
     }
 }

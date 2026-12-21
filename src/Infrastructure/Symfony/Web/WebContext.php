@@ -12,6 +12,7 @@ use Nowo\ArtifactKitBundle\Domain\Port\ArtifactSubjectKeyResolverInterface;
 use Nowo\ArtifactKitBundle\Domain\Port\ArtifactViewContextProviderInterface;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
+use Symfony\Component\Security\Core\User\UserInterface;
 
 use function is_string;
 
@@ -47,14 +48,6 @@ final readonly class WebContext
     }
 
     /**
-     * The route value of a scope key.
-     */
-    public function routeValue(string $scopeKey): string
-    {
-        return $this->scopes->routeValue($scopeKey);
-    }
-
-    /**
      * The signed-in person on the web, with the view context of the scope.
      *
      * @throws AccessDeniedException when nobody is signed in (the firewall asks to sign in)
@@ -63,7 +56,7 @@ final readonly class WebContext
     public function actor(?string $scopeKey): ArtifactActor
     {
         $user = $this->tokens?->getToken()?->getUser();
-        if ($user === null) {
+        if (!$user instanceof UserInterface) {
             throw new AccessDeniedException();
         }
         $key = $this->subjects->personKey($user);

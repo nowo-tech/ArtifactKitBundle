@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Nowo\ArtifactKitBundle\Tests\Fixtures\Host;
 
+use Closure;
 use DateTimeImmutable;
 use Nowo\ArtifactKitBundle\Domain\Content\ArtifactContentOwner;
 use Nowo\ArtifactKitBundle\Domain\Content\ArtifactContentSource;
@@ -18,8 +19,10 @@ use function count;
 use function fclose;
 use function sort;
 use function sprintf;
-use function stream_get_contents;
 use function strcmp;
+use function stream_get_contents;
+use function strlen;
+use function substr;
 
 /**
  * An in-memory content store with failure switches, recording every call.
@@ -37,6 +40,9 @@ final class MemoryStore implements ArtifactContentStoreInterface
 
     public bool $failPut = false;
 
+    /** put() answers an empty reference (a broken store). */
+    public bool $emptyReference = false;
+
     public bool $failOpen = false;
 
     public bool $failExpire = false;
@@ -47,6 +53,12 @@ final class MemoryStore implements ArtifactContentStoreInterface
     public ?int $lieSize = null;
 
     public DateTimeImmutable $now;
+
+    /** @var int|null the stream gives at most this many bytes (a store that cuts) */
+    public ?int $cut = null;
+
+    /** @var (Closure(): void)|null called on every read of a stream */
+    public ?Closure $onRead = null;
 
     private int $next = 0;
 
@@ -63,7 +75,10 @@ final class MemoryStore implements ArtifactContentStoreInterface
         $handle = $source->open();
         $bytes  = (string) stream_get_contents($handle);
         fclose($handle);
-        $reference                   = sprintf('mem:%04d', ++$this->next);
+        if ($this->emptyReference) {
+            return '';
+        }
+        $reference                 = sprintf('mem:%04d', ++$this->next);
         $this->objects[$reference] = [$bytes, $owner->scopeKey, $owner->artifactId, $this->now];
 
         return $reference;
@@ -86,7 +101,7 @@ final class MemoryStore implements ArtifactContentStoreInterface
             throw new StoreUnavailableException();
         }
 
-        return new MemoryStream($object[0], $this->lieSize);
+        return new MemoryStream($this->cut === null ? $object[0] : substr($object[0], 0, $this->cut), $this->lieSize ?? strlen($object[0]), $this->onRead);
     }
 
     public function expire(array $references): void

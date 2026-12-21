@@ -9,6 +9,7 @@ use Nowo\ArtifactKitBundle\Application\ContentGateway;
 use Nowo\ArtifactKitBundle\Application\Settings\ArtifactKitSettingsProviderInterface;
 use Nowo\ArtifactKitBundle\Domain\Artifact\ArtifactRecord;
 use Nowo\ArtifactKitBundle\Domain\Port\ArtifactPersonDirectoryInterface;
+use Nowo\ArtifactKitBundle\Infrastructure\Symfony\EventSubscriber\PageExceptionSubscriber;
 use Nowo\ArtifactKitBundle\Infrastructure\Symfony\EventSubscriber\PagePolicySubscriber;
 use Nowo\ArtifactKitBundle\Infrastructure\Symfony\Http\ContentHeaders;
 use Nowo\ArtifactKitBundle\Infrastructure\Symfony\Http\ContentSender;
@@ -32,7 +33,7 @@ use function trim;
 
 /**
  * The reading pages (contract 8): list, trash, administrators' list, viewer (also in its own window) and download.
- * Every refusal is a kit exception that {@see \Nowo\ArtifactKitBundle\Infrastructure\Symfony\EventSubscriber\PageExceptionSubscriber}
+ * Every refusal is a kit exception that {@see PageExceptionSubscriber}
  * turns into 404 / 403 / 503. The viewer makes a frame and a ticket only when its own request says `document`
  * (contract 4.2). Stateless.
  */
@@ -102,9 +103,9 @@ final readonly class PageController
         $settings = $this->settings->settings();
         $dest     = $request->headers->get('Sec-Fetch-Dest');
         $mode     = match (true) {
-            $dest === 'document'                                 => FrameView::MODE_SRC,
+            $dest === 'document'                               => FrameView::MODE_SRC,
             $dest === null && !$settings->requireFetchMetadata => FrameView::MODE_DATA,
-            default                                              => FrameView::MODE_NONE,
+            default                                            => FrameView::MODE_NONE,
         };
         $contentBase = $settings->contentBaseUrl ?? $request->getSchemeAndHttpHost();
         $ticket      = $mode === FrameView::MODE_NONE ? null : $this->gateway->issue($actor, $view->artifact, $view->selected->number);
@@ -133,10 +134,10 @@ final readonly class PageController
         $request->attributes->set(PagePolicySubscriber::ATTRIBUTE, ContentHeaders::pagePolicy($contentBase . R::contentPath($this->prefix)));
 
         return $this->render($window ? 'window.html.twig' : 'view.html.twig', [
-            'frame'  => $frame,
-            'view'   => $view,
-            'page'   => $this->views->viewer($view, $scope),
-            'scope'  => $scope,
+            'frame' => $frame,
+            'view'  => $view,
+            'page'  => $this->views->viewer($view, $scope),
+            'scope' => $scope,
         ]);
     }
 

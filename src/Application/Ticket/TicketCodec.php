@@ -7,12 +7,12 @@ namespace Nowo\ArtifactKitBundle\Application\Ticket;
 use JsonException;
 use Nowo\ArtifactKitBundle\Domain\Exception\InvalidValueException;
 use Nowo\ArtifactKitBundle\Domain\Model\ArtifactSubject;
-use SodiumException;
 
-use function base64_decode;
 use function array_is_list;
+use function base64_decode;
 use function base64_encode;
 use function bin2hex;
+use function chr;
 use function count;
 use function in_array;
 use function is_array;
@@ -20,6 +20,7 @@ use function is_int;
 use function is_string;
 use function json_decode;
 use function json_encode;
+use function ord;
 use function preg_match;
 use function random_bytes;
 use function rtrim;
@@ -68,7 +69,7 @@ final readonly class TicketCodec
         } catch (JsonException) {
             throw new InvalidValueException('ticket');
         }
-        $format = \chr(Ticket::FORMAT);
+        $format = chr(Ticket::FORMAT);
         $nonce  = random_bytes(SODIUM_CRYPTO_AEAD_XCHACHA20POLY1305_IETF_NPUBBYTES);
         $cipher = sodium_crypto_aead_xchacha20poly1305_ietf_encrypt($json, self::LABEL . $format, $nonce, $this->keys->current());
 
@@ -84,17 +85,13 @@ final readonly class TicketCodec
             return null;
         }
         $raw = base64_decode(strtr($token, '-_', '+/'), true);
-        if ($raw === false || strlen($raw) < 1 + SODIUM_CRYPTO_AEAD_XCHACHA20POLY1305_IETF_NPUBBYTES + 16 || \ord($raw[0]) !== Ticket::FORMAT) {
+        if ($raw === false || strlen($raw) < 1 + SODIUM_CRYPTO_AEAD_XCHACHA20POLY1305_IETF_NPUBBYTES + 16 || ord($raw[0]) !== Ticket::FORMAT) {
             return null;
         }
         $nonce  = substr($raw, 1, SODIUM_CRYPTO_AEAD_XCHACHA20POLY1305_IETF_NPUBBYTES);
         $cipher = substr($raw, 1 + SODIUM_CRYPTO_AEAD_XCHACHA20POLY1305_IETF_NPUBBYTES);
         foreach ($this->keys->all() as $key) {
-            try {
-                $json = sodium_crypto_aead_xchacha20poly1305_ietf_decrypt($cipher, self::LABEL . $raw[0], $nonce, $key);
-            } catch (SodiumException) {
-                $json = false;
-            }
+            $json = sodium_crypto_aead_xchacha20poly1305_ietf_decrypt($cipher, self::LABEL . $raw[0], $nonce, $key);
             if (is_string($json)) {
                 return self::payload($json);
             }

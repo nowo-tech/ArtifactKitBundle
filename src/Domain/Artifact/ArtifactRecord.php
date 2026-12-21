@@ -58,7 +58,7 @@ final readonly class ArtifactRecord
      */
     public function isDeleted(): bool
     {
-        return $this->deletedAt !== null;
+        return $this->deletedAt instanceof DateTimeImmutable;
     }
 
     /**
@@ -66,6 +66,6 @@ final readonly class ArtifactRecord
      */
     public function isBlocked(): bool
     {
-        return $this->blockedAt !== null;
+        return $this->blockedAt instanceof DateTimeImmutable;
     }
 }

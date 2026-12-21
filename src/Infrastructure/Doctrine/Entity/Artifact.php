@@ -6,10 +6,11 @@ namespace Nowo\ArtifactKitBundle\Infrastructure\Doctrine\Entity;
 
 use DateTimeImmutable;
 use Doctrine\ORM\Mapping as ORM;
+use Nowo\ArtifactKitBundle\Infrastructure\Dbal\DbalArtifactRepository;
 
 /**
  * Read-only mapping of `<prefix>artifact_kit_artifact` (contract 3.1), for schema tools and migrations. Rows are
- * written through DBAL only ({@see \Nowo\ArtifactKitBundle\Infrastructure\Dbal\DbalArtifactRepository}).
+ * written through DBAL only ({@see DbalArtifactRepository}).
  */
 #[ORM\Entity(readOnly: true)]
 #[ORM\Table(name: 'artifact_kit_artifact')]

@@ -10,7 +10,6 @@ use Nowo\ArtifactKitBundle\Application\Settings\ArtifactKitSettingsProviderInter
 use Nowo\ArtifactKitBundle\Domain\Content\ArtifactContentSource;
 use Nowo\ArtifactKitBundle\Domain\Exception\ActionForbiddenException;
 use Nowo\ArtifactKitBundle\Domain\Exception\ContentRefusedException;
-use Nowo\ArtifactKitBundle\Domain\Exception\InvalidValueException;
 use Nowo\ArtifactKitBundle\Domain\Exception\LockConflictException;
 use Nowo\ArtifactKitBundle\Domain\Exception\TitleChangedException;
 use Nowo\ArtifactKitBundle\Domain\Exception\VersionConflictException;
@@ -18,8 +17,8 @@ use Nowo\ArtifactKitBundle\Domain\Model\ArtifactAction;
 use Nowo\ArtifactKitBundle\Infrastructure\Symfony\Form\PublishType;
 use Nowo\ArtifactKitBundle\Infrastructure\Symfony\Form\RenameType;
 use Nowo\ArtifactKitBundle\Infrastructure\Symfony\Routing\ArtifactKitRouteLoader as R;
+use Nowo\ArtifactKitBundle\Infrastructure\Symfony\Web\UiNames;
 use Nowo\ArtifactKitBundle\Infrastructure\Symfony\Web\WebContext;
-use Nowo\ArtifactKitBundle\NowoArtifactKitBundle;
 use Nowo\UiKitBundle\View\FormPage;
 use Nowo\UiKitBundle\View\Label;
 use Nowo\UiKitBundle\View\PageHeader;
@@ -50,7 +49,7 @@ final readonly class FormController
     public const FETCH_HEADER = 'X-Nowo-Artifact-Kit';
 
     /** Translation domain. */
-    private const D = NowoArtifactKitBundle::TRANSLATION_DOMAIN;
+    private const D = UiNames::TRANSLATION_DOMAIN;
 
     /**
      * Dependencies.
@@ -91,7 +90,7 @@ final readonly class FormController
                 }
             } catch (LockConflictException $conflict) {
                 $form->addError(new FormError($this->t('artifact_kit.form.lock_conflict')));
-                $status = 409;
+                $status  = 409;
                 $headers = ['X-Conflict-Code' => $conflict->conflictCode];
             }
         } elseif ($form->isSubmitted()) {
@@ -134,7 +133,7 @@ final readonly class FormController
                     return new JsonResponse(['error' => 'version_conflict', 'currentVersion' => $stale->currentVersion, 'open' => $conflict['open'], 'new' => $conflict['new'], 'title' => $view->artifact->title], 409);
                 }
                 // Without JavaScript the file must be chosen again: the form now offers to publish over the new version.
-                $form = $this->forms->create(PublishType::class, ['base' => (string) $stale->currentVersion], ['with_base' => true, 'max_bytes' => $this->settings->settings()->maxBytes]);
+                $form   = $this->forms->create(PublishType::class, ['base' => (string) $stale->currentVersion], ['with_base' => true, 'max_bytes' => $this->settings->settings()->maxBytes]);
                 $status = 409;
             } catch (ContentRefusedException $refused) {
                 [$status, $response] = $this->refused($request, $form, $refused);
@@ -177,9 +176,6 @@ final readonly class FormController
             } catch (TitleChangedException) {
                 $form->addError(new FormError($this->t('artifact_kit.form.title_changed')));
                 $status = 409;
-            } catch (InvalidValueException|ContentRefusedException) {
-                $form->get('title')->addError(new FormError($this->t('artifact_kit.refused.title')));
-                $status = 422;
             } catch (LockConflictException $lock) {
                 $form->addError(new FormError($this->t('artifact_kit.form.lock_conflict')));
                 $status  = 409;
@@ -190,7 +186,7 @@ final readonly class FormController
         }
 
         return new Response($this->twig->render('@NowoArtifactKitBundle/rename.html.twig', [
-            'page' => new FormPage(new PageHeader(new Label('artifact_kit.rename.title', self::D)), $form->createView(), new Label('artifact_kit.rename.submit', self::D), $viewUrl, new Label('artifact_kit.form.cancel', self::D), bundle: NowoArtifactKitBundle::TWIG_NAMESPACE),
+            'page' => new FormPage(new PageHeader(new Label('artifact_kit.rename.title', self::D)), $form->createView(), new Label('artifact_kit.rename.submit', self::D), $viewUrl, new Label('artifact_kit.form.cancel', self::D), bundle: UiNames::TWIG_NAMESPACE),
         ]), $status, $headers ?? []);
     }
 
@@ -233,7 +229,7 @@ final readonly class FormController
     private function page(FormInterface $form, PageHeader $header, string $cancel, int $status, array $headers, ?array $conflict): Response
     {
         return new Response($this->twig->render('@NowoArtifactKitBundle/publish.html.twig', [
-            'page'      => new FormPage($header, $form->createView(), new Label('artifact_kit.publish.submit', self::D), $cancel, new Label('artifact_kit.form.cancel', self::D), bundle: NowoArtifactKitBundle::TWIG_NAMESPACE),
+            'page'      => new FormPage($header, $form->createView(), new Label('artifact_kit.publish.submit', self::D), $cancel, new Label('artifact_kit.form.cancel', self::D), bundle: UiNames::TWIG_NAMESPACE),
             'conflict'  => $conflict,
             'max_bytes' => $this->settings->settings()->maxBytes,
         ]), $status, $headers);
@@ -272,11 +268,9 @@ final readonly class FormController
      */
     private static function source(mixed $file): ArtifactContentSource
     {
-        if (!$file instanceof UploadedFile || !$file->isValid() || !is_string($path = $file->getRealPath())) {
-            throw new ContentRefusedException(ContentRefusedException::EMPTY);
-        }
+        $path = $file instanceof UploadedFile && $file->isValid() ? $file->getRealPath() : false;
 
-        return new ArtifactContentSource($path, (int) $file->getSize());
+        return new ArtifactContentSource(is_string($path) ? $path : throw new ContentRefusedException(ContentRefusedException::EMPTY), $file instanceof UploadedFile ? (int) $file->getSize() : 0);
     }
 
     /**

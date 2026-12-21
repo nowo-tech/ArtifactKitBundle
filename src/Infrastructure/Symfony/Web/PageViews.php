@@ -9,7 +9,6 @@ use Nowo\ArtifactKitBundle\Domain\Artifact\ArtifactPage;
 use Nowo\ArtifactKitBundle\Domain\Artifact\ArtifactRecord;
 use Nowo\ArtifactKitBundle\Domain\Artifact\ArtifactView;
 use Nowo\ArtifactKitBundle\Infrastructure\Symfony\Routing\ArtifactKitRouteLoader as R;
-use Nowo\ArtifactKitBundle\NowoArtifactKitBundle;
 use Nowo\UiKitBundle\View\Action;
 use Nowo\UiKitBundle\View\Column;
 use Nowo\UiKitBundle\View\Confirm;
@@ -36,7 +35,7 @@ use function max;
 final readonly class PageViews
 {
     /** Translation domain. */
-    private const D = NowoArtifactKitBundle::TRANSLATION_DOMAIN;
+    private const D = UiNames::TRANSLATION_DOMAIN;
 
     /**
      * Dependencies.
@@ -63,7 +62,7 @@ final readonly class PageViews
     {
         $publish = $page->mayPublish ? Action::create($this->urls->generate(R::PUBLISH_NEW, ['scope' => $scope]), new Label('artifact_kit.list.publish', self::D)) : null;
         $actions = [Action::view($this->urls->generate(R::TRASH, ['scope' => $scope]), new Label('artifact_kit.list.trash', self::D))];
-        if ($publish !== null) {
+        if ($publish instanceof Action) {
             $actions = [$publish, ...$actions];
         }
 
@@ -75,7 +74,7 @@ final readonly class PageViews
             [],
             $this->pagination($page, R::LIST, ['scope' => $scope]),
             new EmptyState(new Label('artifact_kit.list.empty.title', self::D), new Label($page->mayPublish ? 'artifact_kit.list.empty.publish' : 'artifact_kit.list.empty.no_publish', self::D), $publish),
-            bundle: NowoArtifactKitBundle::TWIG_NAMESPACE,
+            bundle: UiNames::TWIG_NAMESPACE,
         );
     }
 
@@ -98,7 +97,7 @@ final readonly class PageViews
             ],
             $this->pagination($page, R::TRASH, ['scope' => $scope]),
             new EmptyState(new Label('artifact_kit.trash.empty', self::D)),
-            bundle: NowoArtifactKitBundle::TWIG_NAMESPACE,
+            bundle: UiNames::TWIG_NAMESPACE,
         );
     }
 
@@ -107,7 +106,7 @@ final readonly class PageViews
      */
     public function admin(ArtifactPage $page): ListPage
     {
-        $rows = array_map(fn (ArtifactRecord $artifact): array => [
+        $rows = array_map(static fn (ArtifactRecord $artifact): array => [
             'id'      => $artifact->publicId,
             'title'   => $artifact->title,
             'scope'   => $artifact->scopeKey,
@@ -127,7 +126,7 @@ final readonly class PageViews
             ],
             $this->pagination($page, R::ADMIN, []),
             new EmptyState(new Label('artifact_kit.admin.empty', self::D)),
-            bundle: NowoArtifactKitBundle::TWIG_NAMESPACE,
+            bundle: UiNames::TWIG_NAMESPACE,
         );
     }
 

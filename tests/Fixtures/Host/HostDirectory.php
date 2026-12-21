@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Nowo\ArtifactKitBundle\Tests\Fixtures\Host;
 
+use Nowo\ArtifactKitBundle\Domain\Model\ArtifactSubject;
 use Nowo\ArtifactKitBundle\Domain\Port\ArtifactMarkdownRendererInterface;
 use Nowo\ArtifactKitBundle\Domain\Port\ArtifactPersonDirectoryInterface;
 use Nowo\ArtifactKitBundle\Domain\Port\ArtifactStorageLimitsInterface;
 use Nowo\ArtifactKitBundle\Domain\Port\ArtifactViewContextProviderInterface;
-use Nowo\ArtifactKitBundle\Domain\Model\ArtifactSubject;
 
 use function htmlspecialchars;
 

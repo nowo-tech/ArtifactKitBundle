@@ -13,6 +13,7 @@ use Nowo\ArtifactKitBundle\Domain\Exception\DownloadRefusedException;
 use Nowo\ArtifactKitBundle\Domain\Exception\StoreUnavailableException;
 use Nowo\ArtifactKitBundle\Domain\Model\ArtifactKind;
 use Nowo\ArtifactKitBundle\Domain\Port\ArtifactPageAddressInterface;
+use Nowo\ArtifactKitBundle\Infrastructure\Symfony\EventSubscriber\ContentIsolationSubscriber;
 use Nowo\ArtifactKitBundle\Infrastructure\Symfony\Http\ContentHeaders;
 use Nowo\ArtifactKitBundle\Infrastructure\Symfony\Http\ContentSender;
 use Nowo\ArtifactKitBundle\Infrastructure\Symfony\Http\FixedPages;
@@ -26,7 +27,7 @@ use const PHP_URL_HOST;
 
 /**
  * The content route `GET|HEAD {content base}/{prefix}/r/{ticket}` (contract 4.1 to 4.3, 4.6). No session and no
- * current user ({@see \Nowo\ArtifactKitBundle\Infrastructure\Symfony\EventSubscriber\ContentIsolationSubscriber}).
+ * current user ({@see ContentIsolationSubscriber}).
  *
  * - `Sec-Fetch-Dest: iframe`: the content, with the exact headers of 4.3.
  * - `document`: a redirect to the artifact's page (only for a live ticket; else the 404 page).
@@ -63,13 +64,13 @@ final readonly class ContentController
         $dest = $request->headers->get('Sec-Fetch-Dest');
         if ($dest === 'document') {
             $live = $this->gateway->ticket($ticket);
-            if ($live === null || $live->purpose !== Ticket::PURPOSE_CONTENT) {
+            if (!$live instanceof Ticket || $live->purpose !== Ticket::PURPOSE_CONTENT) {
                 return $this->fixed->notFound($request, $ancestors);
             }
 
             return new RedirectResponse($this->pages->webUrl($live->scopeKey, $live->artifactId, $live->version), 302, ContentHeaders::base(ContentHeaders::staticPolicy($ancestors)));
         }
-        if ($dest !== 'iframe' && !($dest === null && !$settings->requireFetchMetadata)) {
+        if ($dest !== 'iframe' && ($dest !== null || $settings->requireFetchMetadata)) {
             return $this->fixed->openFromPage($request, $ancestors);
         }
         try {

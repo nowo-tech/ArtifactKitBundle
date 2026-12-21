@@ -45,7 +45,7 @@ final class DownloadRefusedException extends RuntimeException implements Artifac
     {
         return match ($this->limit) {
             self::PERSON, self::TICKET, self::RATE => 429,
-            default => 503,
+            default                                => 503,
         };
     }
 }

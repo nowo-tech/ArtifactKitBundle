@@ -30,8 +30,8 @@ use function random_bytes;
 use function rename;
 use function scandir;
 use function sort;
-use function stream_copy_to_stream;
 use function strcmp;
+use function stream_copy_to_stream;
 use function unlink;
 
 use const SORT_STRING;
@@ -73,7 +73,7 @@ final readonly class FilesystemContentStore implements ArtifactContentStoreInter
                 throw new StoreUnavailableException();
             }
             $in  = $source->open();
-            $out = @fopen($partial, 'xb');
+            $out = @fopen($partial, 'x');
             if ($out === false) {
                 fclose($in);
 
@@ -113,7 +113,7 @@ final readonly class FilesystemContentStore implements ArtifactContentStoreInter
             throw new StoreUnavailableException();
         }
         $path   = $this->directory . '/' . $match[1] . '/' . $match[2];
-        $handle = is_link($path) ? false : @fopen($path, 'rb');
+        $handle = is_link($path) ? false : @fopen($path, 'r');
         if ($handle === false) {
             throw new StoreUnavailableException();
         }
@@ -180,4 +180,3 @@ final readonly class FilesystemContentStore implements ArtifactContentStoreInter
         return $found;
     }
 }
-

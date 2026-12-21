@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Nowo\ArtifactKitBundle\Application\Settings;
 
+use Nowo\ArtifactKitBundle\Application\Ticket\TicketKeyring;
 use Nowo\ArtifactKitBundle\Domain\Exception\InvalidValueException;
 
 use function intdiv;
@@ -13,7 +14,7 @@ use function preg_match;
 /**
  * The runtime settings (contract 5.2, "Configuration"; REQ-RUNTIME-004). `scripts`, `contentBaseUrl`,
  * `downloadsTotal`, `downloadsWorkers` and `requireFetchMetadata` come only from the environment; the ticket key is not
- * here ({@see \Nowo\ArtifactKitBundle\Application\Ticket\TicketKeyring}). The `sandbox` value is not a setting.
+ * here ({@see TicketKeyring}). The `sandbox` value is not a setting.
  */
 final readonly class ArtifactKitSettings
 {

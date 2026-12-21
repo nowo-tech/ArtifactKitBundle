@@ -17,7 +17,6 @@ use Nowo\ArtifactKitBundle\Domain\Artifact\PublishResult;
 use Nowo\ArtifactKitBundle\Domain\Artifact\VersionRecord;
 use Nowo\ArtifactKitBundle\Domain\Content\ArtifactContentOwner;
 use Nowo\ArtifactKitBundle\Domain\Content\ArtifactContentSource;
-use Nowo\ArtifactKitBundle\Domain\Exception\ActionForbiddenException;
 use Nowo\ArtifactKitBundle\Domain\Event\ArtifactBlocked;
 use Nowo\ArtifactKitBundle\Domain\Event\ArtifactPublished;
 use Nowo\ArtifactKitBundle\Domain\Event\ArtifactPurged;
@@ -25,6 +24,7 @@ use Nowo\ArtifactKitBundle\Domain\Event\ArtifactRenamed;
 use Nowo\ArtifactKitBundle\Domain\Event\ArtifactRestoredFromTrash;
 use Nowo\ArtifactKitBundle\Domain\Event\ArtifactTrashed;
 use Nowo\ArtifactKitBundle\Domain\Event\ArtifactUnblocked;
+use Nowo\ArtifactKitBundle\Domain\Exception\ActionForbiddenException;
 use Nowo\ArtifactKitBundle\Domain\Exception\ArtifactNotFoundException;
 use Nowo\ArtifactKitBundle\Domain\Exception\ContentRefusedException;
 use Nowo\ArtifactKitBundle\Domain\Exception\InvalidValueException;
@@ -36,7 +36,6 @@ use Nowo\ArtifactKitBundle\Domain\Model\ArtifactAction;
 use Nowo\ArtifactKitBundle\Domain\Model\ArtifactActor;
 use Nowo\ArtifactKitBundle\Domain\Model\ArtifactKind;
 use Nowo\ArtifactKitBundle\Domain\Model\ArtifactTarget;
-use Nowo\ArtifactKitBundle\Domain\Model\Channel;
 use Nowo\ArtifactKitBundle\Domain\Port\ArtifactContentStoreInterface;
 use Nowo\ArtifactKitBundle\Domain\Port\ArtifactMarkdownRendererInterface;
 use Nowo\ArtifactKitBundle\Domain\Port\ArtifactRepositoryInterface;
@@ -52,6 +51,7 @@ use function array_diff;
 use function array_reverse;
 use function array_unique;
 use function array_values;
+use function count;
 use function fclose;
 use function hash;
 use function max;
@@ -108,14 +108,15 @@ final readonly class ArtifactOperations
     {
         $title = self::title($title);
         $this->access->requireScope($actor, ArtifactAction::Publish, $scopeKey);
-        $artifactId = $this->ids->newId();
+        $artifactId           = $this->ids->newId();
         [$kind, $bytes, $sha] = $this->prepare($scopeKey, $source);
-        $reference = $this->put($source, new ArtifactContentOwner($scopeKey, $artifactId, $actor->subject->key, $bytes, $sha));
+        $reference            = $this->put($source, new ArtifactContentOwner($scopeKey, $artifactId, $actor->subject->key, $bytes, $sha));
 
         $this->writeAfterPut($reference, function () use ($actor, $scopeKey, $title, $artifactId, $kind, $reference, $bytes, $sha): void {
             $this->access->requireScope($actor, ArtifactAction::Publish, $scopeKey);
             $now = $this->clock->now();
             $id  = $this->artifacts->create($artifactId, $scopeKey, $title, $kind, $actor->subject->key, $now);
+            // @igor-ignore - a database write through the repository or the gate; neither keeps state between requests.
             $this->artifacts->addVersion($id, new NewVersion(1, $kind, $reference, $bytes, $sha, $actor->subject->key, $actor->channel, $actor->tokenId, null, null, $now));
         });
         $this->keep([$reference]);
@@ -142,7 +143,7 @@ final readonly class ArtifactOperations
             throw new VersionConflictException($artifact->currentVersion);
         }
         [$kind, $bytes, $sha] = $this->prepare($scopeKey, $source);
-        $reference = $this->put($source, new ArtifactContentOwner($scopeKey, $artifactId, $actor->subject->key, $bytes, $sha));
+        $reference            = $this->put($source, new ArtifactContentOwner($scopeKey, $artifactId, $actor->subject->key, $bytes, $sha));
 
         /** @var array{0: ArtifactPublished, 1: list<string>} $done */
         $done = $this->writeAfterPut($reference, fn (): array => $this->replace($actor, $scopeKey, $artifactId, $baseVersion, ArtifactAction::Edit, static fn (int $number, DateTimeImmutable $now, array $versions): NewVersion => new NewVersion($number, $kind, $reference, $bytes, $sha, $actor->subject->key, $actor->channel, $actor->tokenId, null, null, $now)));
@@ -164,10 +165,12 @@ final readonly class ArtifactOperations
     public function restore(ArtifactActor $actor, string $scopeKey, string $artifactId, int $number, int $baseVersion): PublishResult
     {
         /** @var array{0: ArtifactPublished, 1: list<string>, 2: string} $done */
+        // @igor-ignore - the write runner calls the closure inside one write unit and keeps nothing.
         $done = $this->writes->write(function () use ($actor, $scopeKey, $artifactId, $number, $baseVersion): array {
             $reference = '';
-            $result    = $this->replace($actor, $scopeKey, $artifactId, $baseVersion, ArtifactAction::Restore, function (int $next, DateTimeImmutable $now, array $versions) use ($actor, $number, &$reference): NewVersion {
-                $source = self::version($versions, $number) ?? throw new ArtifactNotFoundException();
+            // @igor-ignore - the write runner calls the closure inside one write unit and keeps nothing.
+            $result = $this->replace($actor, $scopeKey, $artifactId, $baseVersion, ArtifactAction::Restore, static function (int $next, DateTimeImmutable $now, array $versions) use ($actor, $number, &$reference): NewVersion {
+                $source    = self::version($versions, $number) ?? throw new ArtifactNotFoundException();
                 $reference = $source->contentReference;
 
                 return new NewVersion($next, $source->kind, $source->contentReference, $source->bytes, $source->sha256, $actor->subject->key, $actor->channel, $actor->tokenId, null, $number, $now);
@@ -192,6 +195,7 @@ final readonly class ArtifactOperations
     public function rename(ArtifactActor $actor, string $scopeKey, string $artifactId, string $readTitle, string $title): void
     {
         $title = self::title($title);
+        // @igor-ignore - the write runner calls the closure inside one write unit and keeps nothing.
         $this->writes->write(function () use ($actor, $scopeKey, $artifactId, $readTitle, $title): void {
             $artifact = $this->live($scopeKey, $artifactId, true);
             $this->access->require($actor, ArtifactAction::Edit, $artifact);
@@ -212,9 +216,11 @@ final readonly class ArtifactOperations
      */
     public function trash(ArtifactActor $actor, string $scopeKey, string $artifactId): void
     {
+        // @igor-ignore - the write runner calls the closure inside one write unit and keeps nothing.
         $this->writes->write(function () use ($actor, $scopeKey, $artifactId): void {
             $artifact = $this->live($scopeKey, $artifactId, true);
             $this->access->require($actor, ArtifactAction::Delete, $artifact);
+            // @igor-ignore - a database write through the repository or the gate; neither keeps state between requests.
             $this->artifacts->setDeleted($artifact->id, $this->clock->now(), $actor->subject->key);
         });
         $this->dispatch(new ArtifactTrashed($artifactId, $scopeKey, $actor->channel, $actor->subject->key));
@@ -229,9 +235,11 @@ final readonly class ArtifactOperations
      */
     public function untrash(ArtifactActor $actor, string $scopeKey, string $artifactId): void
     {
+        // @igor-ignore - the write runner calls the closure inside one write unit and keeps nothing.
         $this->writes->write(function () use ($actor, $scopeKey, $artifactId): void {
             $artifact = $this->trashed($scopeKey, $artifactId, true);
             $this->requireTrash($actor, $artifact);
+            // @igor-ignore - a database write through the repository or the gate; neither keeps state between requests.
             $this->artifacts->setDeleted($artifact->id, null, null);
         });
         $this->dispatch(new ArtifactRestoredFromTrash($artifactId, $scopeKey, $actor->channel, $actor->subject->key));
@@ -246,6 +254,7 @@ final readonly class ArtifactOperations
      */
     public function purge(ArtifactActor $actor, string $scopeKey, string $artifactId): void
     {
+        // @igor-ignore - the write runner calls the closure inside one write unit and keeps nothing.
         $references = $this->writes->write(function () use ($actor, $scopeKey, $artifactId): array {
             $artifact = $this->trashed($scopeKey, $artifactId, true);
             $this->requireTrash($actor, $artifact);
@@ -301,17 +310,6 @@ final readonly class ArtifactOperations
     }
 
     /**
-     * Whether the actor may view the artifact on the content channel at this moment: the ticket is made only then
-     * (contract 4.1, rule 6).
-     *
-     * @throws StoreUnavailableException
-     */
-    public function mayLoadContent(ArtifactActor $actor, ArtifactRecord $artifact): bool
-    {
-        return $this->access->allows($actor->on(Channel::CONTENT), ArtifactAction::View, $artifact->target());
-    }
-
-    /**
      * A page of the scope's list (live artifacts the actor may view, blocked ones included as such), and whether the
      * actor may publish.
      *
@@ -341,7 +339,7 @@ final readonly class ArtifactOperations
         $total = $this->artifacts->count($scopeKey, true);
         $rows  = [];
         foreach ($this->artifacts->page($scopeKey, true, ($page - 1) * self::PAGE_SIZE, self::PAGE_SIZE) as $artifact) {
-            if (!$artifact->isBlocked() && $this->access->allows($actor, ArtifactAction::Delete, $artifact->target())) {
+            if ($this->access->allows($actor, ArtifactAction::Delete, $artifact->target())) {
                 $rows[] = $artifact;
             }
         }
@@ -358,7 +356,7 @@ final readonly class ArtifactOperations
     public function adminList(ArtifactActor $actor, int $page): ArtifactPage
     {
         $page  = max(1, $page);
-        $total = $this->artifacts->count(null, false) + $this->artifacts->count(null, true);
+        $total = $this->artifacts->count(null, false);
         $rows  = [];
         foreach ($this->artifacts->page(null, false, ($page - 1) * self::PAGE_SIZE, self::PAGE_SIZE) as $artifact) {
             if ($this->access->allows($actor, ArtifactAction::Block, $artifact->target())) {
@@ -380,10 +378,11 @@ final readonly class ArtifactOperations
         $before = $this->clock->now()->modify('-' . $this->settings->settings()->trashDays . ' days');
         $count  = 0;
         foreach ($this->artifacts->trashedBefore($before, $limit) as $candidate) {
+            // @igor-ignore - the write runner calls the closure inside one write unit and keeps nothing.
             $references = $this->writes->write(function () use ($candidate, $before): array {
                 $artifact = $this->artifacts->find($candidate->publicId, true);
                 // Read again under the lock: taken out of the trash, or blocked, meanwhile.
-                if ($artifact === null || $artifact->isBlocked() || $artifact->deletedAt === null || $artifact->deletedAt > $before) {
+                if (!$artifact instanceof ArtifactRecord || $artifact->isBlocked() || !$artifact->deletedAt instanceof DateTimeImmutable || $artifact->deletedAt > $before) {
                     return [];
                 }
 
@@ -421,7 +420,9 @@ final readonly class ArtifactOperations
         $new      = $make($next, $now, $versions);
 
         $this->artifacts->markReplaced($artifact->id, $previous->number, $now);
+        // @igor-ignore - a database write through the repository or the gate; neither keeps state between requests.
         $this->artifacts->addVersion($artifact->id, $new);
+        // @igor-ignore - a database write through the repository or the gate; neither keeps state between requests.
         $this->artifacts->setCurrent($artifact->id, $next, $new->kind, $now);
 
         $after  = $this->artifacts->versions($artifact->id);
@@ -501,9 +502,9 @@ final readonly class ArtifactOperations
     /**
      * Checks size, plan and kind, and reads the bytes once (bounded by `max_bytes`).
      *
-     * @return array{0: ArtifactKind, 1: int, 2: string} kind, size, SHA-256
-     *
      * @throws ContentRefusedException
+     *
+     * @return array{0: ArtifactKind, 1: int, 2: string} kind, size, SHA-256
      */
     private function prepare(string $scopeKey, ArtifactContentSource $source): array
     {
@@ -511,10 +512,7 @@ final readonly class ArtifactOperations
         if ($source->size > $max) {
             throw new ContentRefusedException(ContentRefusedException::TOO_LARGE);
         }
-        if ($source->size === 0) {
-            throw new ContentRefusedException(ContentRefusedException::EMPTY);
-        }
-        if ($this->limits !== null && !$this->limits->mayStore($scopeKey, $source->size)) {
+        if ($this->limits instanceof ArtifactStorageLimitsInterface && !$this->limits->mayStore($scopeKey, $source->size)) {
             throw new ContentRefusedException(ContentRefusedException::QUOTA);
         }
         try {
@@ -527,10 +525,14 @@ final readonly class ArtifactOperations
         } finally {
             fclose($handle);
         }
+        // The file changed after it was checked (or says 0 bytes and has more): refused, never stored half.
         if ($bytes === false || strlen($bytes) !== $source->size) {
             throw new ContentRefusedException(ContentRefusedException::TOO_LARGE);
         }
-        $kind = $this->detector->detect($bytes, $this->markdown !== null);
+        if ($bytes === '') {
+            throw new ContentRefusedException(ContentRefusedException::EMPTY);
+        }
+        $kind = $this->detector->detect($bytes, $this->markdown instanceof ArtifactMarkdownRendererInterface);
 
         return [$kind, $source->size, hash('sha256', $bytes)];
     }
@@ -601,7 +603,7 @@ final readonly class ArtifactOperations
     private function live(string $scopeKey, string $artifactId, bool $forUpdate): ArtifactRecord
     {
         $artifact = $this->artifacts->find($artifactId, $forUpdate);
-        if ($artifact === null || $artifact->publicId !== $artifactId || $artifact->scopeKey !== $scopeKey || $artifact->isDeleted() || $artifact->isBlocked()) {
+        if (!$artifact instanceof ArtifactRecord || $artifact->publicId !== $artifactId || $artifact->scopeKey !== $scopeKey || $artifact->isDeleted() || $artifact->isBlocked()) {
             throw new ArtifactNotFoundException();
         }
 
@@ -616,7 +618,7 @@ final readonly class ArtifactOperations
     private function trashed(string $scopeKey, string $artifactId, bool $forUpdate): ArtifactRecord
     {
         $artifact = $this->artifacts->find($artifactId, $forUpdate);
-        if ($artifact === null || $artifact->publicId !== $artifactId || $artifact->scopeKey !== $scopeKey || !$artifact->isDeleted() || $artifact->isBlocked()) {
+        if (!$artifact instanceof ArtifactRecord || $artifact->publicId !== $artifactId || $artifact->scopeKey !== $scopeKey || !$artifact->isDeleted() || $artifact->isBlocked()) {
             throw new ArtifactNotFoundException();
         }
 
@@ -644,15 +646,18 @@ final readonly class ArtifactOperations
      */
     private function setBlocked(ArtifactActor $actor, string $artifactId, bool $blocked): void
     {
+        // @igor-ignore - the write runner calls the closure inside one write unit and keeps nothing.
         $artifact = $this->writes->write(function () use ($actor, $artifactId, $blocked): ArtifactRecord {
             $artifact = $this->artifacts->find($artifactId, true);
-            if ($artifact === null || $artifact->publicId !== $artifactId) {
+            if (!$artifact instanceof ArtifactRecord || $artifact->publicId !== $artifactId) {
                 throw new ArtifactNotFoundException();
             }
             $this->access->require($actor, ArtifactAction::Block, $artifact);
             if ($blocked) {
+                // @igor-ignore - a database write through the repository or the gate; neither keeps state between requests.
                 $this->artifacts->setBlocked($artifact->id, $this->clock->now(), $actor->subject->key);
             } else {
+                // @igor-ignore - a database write through the repository or the gate; neither keeps state between requests.
                 $this->artifacts->setBlocked($artifact->id, null, null);
             }
 
@@ -722,9 +727,9 @@ final readonly class ArtifactOperations
     {
         $current = $version;
         // Bounded: a chain is never longer than the versions it walks.
-        for ($i = 0, $n = \count($versions); $i < $n && $current->restoredFrom !== null; ++$i) {
+        for ($i = 0, $n = count($versions); $i < $n && $current->restoredFrom !== null; ++$i) {
             $next = self::version($versions, $current->restoredFrom);
-            if ($next === null) {
+            if (!$next instanceof VersionRecord) {
                 foreach (array_reverse($versions) as $candidate) {
                     if ($candidate->contentReference === $current->contentReference && $candidate->restoredFrom === null) {
                         return $candidate->authorKey;

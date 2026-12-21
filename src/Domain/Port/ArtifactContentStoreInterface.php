@@ -8,6 +8,8 @@ use DateTimeImmutable;
 use Nowo\ArtifactKitBundle\Domain\Content\ArtifactContentOwner;
 use Nowo\ArtifactKitBundle\Domain\Content\ArtifactContentSource;
 use Nowo\ArtifactKitBundle\Domain\Content\ArtifactContentStream;
+use Nowo\ArtifactKitBundle\Domain\Exception\StoreUnavailableException;
+use Nowo\ArtifactKitBundle\Testing\ArtifactContentStoreContractTestCase;
 
 /**
  * Where the bytes live (contract 5.2). Required: without it the container does not build; StorageKit is optional
@@ -21,7 +23,7 @@ use Nowo\ArtifactKitBundle\Domain\Content\ArtifactContentStream;
  *   path never leaves the server.
  * - `open()` returns a stream before the object has arrived; nobody holds it whole, in memory or in a temporary file.
  *
- * Adapter test kit: {@see \Nowo\ArtifactKitBundle\Testing\ArtifactContentStoreContractTestCase}.
+ * Adapter test kit: {@see ArtifactContentStoreContractTestCase}.
  */
 interface ArtifactContentStoreInterface
 {
@@ -40,7 +42,7 @@ interface ArtifactContentStoreInterface
     /**
      * Opens the bytes of a reference of this scope and artifact.
      *
-     * @throws \Nowo\ArtifactKitBundle\Domain\Exception\StoreUnavailableException when the reference is unknown, of another scope or artifact, or the store fails
+     * @throws StoreUnavailableException when the reference is unknown, of another scope or artifact, or the store fails
      */
     public function open(string $reference, string $scopeKey, string $artifactId): ArtifactContentStream;
 

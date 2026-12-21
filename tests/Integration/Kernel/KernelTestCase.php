@@ -60,7 +60,7 @@ abstract class KernelTestCase extends TestCase
     /**
      * @param array<string, mixed> $config
      * @param array<string, bool> $features
-     * @param array<string, string> $env
+     * @param array<string, bool|string> $env
      * @param list<string> $drop
      */
     protected function boot(array $config = [], array $features = [], array $env = [], array $drop = [], bool $schema = true): ContainerInterface
@@ -81,7 +81,7 @@ abstract class KernelTestCase extends TestCase
             $tool->createSchema($classes);
         }
         $this->policy()->reset();
-        $this->policy()->roles = ['s-team-a' => ['alice' => 'manager', 'bob' => 'viewer', 'erin' => 'editor'], 's-team-b' => ['bob' => 'manager']];
+        $this->policy()->roles          = ['s-team-a' => ['alice' => 'manager', 'bob' => 'viewer', 'erin' => 'editor'], 's-team-b' => ['bob' => 'manager']];
         $this->policy()->instanceAdmins = ['root'];
 
         return $this->container();

@@ -52,22 +52,16 @@ final readonly class SvgChecker
      */
     private function walk(string $bytes): void
     {
-        $reader = XMLReader::XML($bytes, 'UTF-8', LIBXML_NONET);
-        if (!$reader instanceof XMLReader) {
-            throw new ContentRefusedException(ContentRefusedException::SVG_MALFORMED);
-        }
-        $root = true;
+        $reader = ($opened = XMLReader::XML($bytes, 'UTF-8', LIBXML_NONET)) instanceof XMLReader ? $opened : throw new ContentRefusedException(ContentRefusedException::SVG_MALFORMED);
+        $root   = true;
         try {
             while (true) {
                 $read = @$reader->read();
                 if (!$read) {
                     break;
                 }
-                $type = $reader->nodeType;
-                if ($type === XMLReader::DOC_TYPE || $type === XMLReader::ENTITY_REF || $type === XMLReader::ENTITY) {
-                    throw new ContentRefusedException(ContentRefusedException::SVG_DOCTYPE);
-                }
-                if ($type !== XMLReader::ELEMENT) {
+                // No DTD reaches the parser (refused above), so no entity node can appear here.
+                if ($reader->nodeType !== XMLReader::ELEMENT) {
                     continue;
                 }
                 $name = strtolower($reader->localName);

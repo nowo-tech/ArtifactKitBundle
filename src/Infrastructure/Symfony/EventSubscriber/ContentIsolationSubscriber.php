@@ -86,6 +86,7 @@ final readonly class ContentIsolationSubscriber implements EventSubscriberInterf
         $request->headers->remove('cookie');
         $request->server->remove('HTTP_COOKIE');
         // The superglobal too: PHP's own session reads it (ZOG-M2, case 3). FrankenPHP fills it again per request.
+        // @igor-ignore - on purpose: the content route empties the request cookies so PHP's own session cannot read them; each request sets them again.
         $_COOKIE = []; // @phpstan-ignore frankenphp.worker.noSuperglobalAccess (on purpose: PHP's own session reads it)
         $this->tokens?->setToken(null);
     }

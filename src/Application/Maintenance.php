@@ -52,7 +52,7 @@ final readonly class Maintenance
                 $this->store->keep(array_values($page));
                 $kept += count($page);
                 end($page);
-                $after = (int) key($page);
+                $after = key($page);
             }
         } while (count($page) === self::PAGE);
 

@@ -52,6 +52,7 @@ final readonly class DbalWriteRunner implements WriteRunnerInterface
                 return $this->writeUnit->run(function () use (&$attempt, $work): mixed {
                     $current = ++$attempt;
 
+                    // @igor-ignore - the write runner calls the closure inside one write unit and keeps nothing.
                     return $this->transactions->run(function () use ($work, $current): mixed {
                         DbalSql::localLockTimeout($this->connection, $this->lockSeconds);
 

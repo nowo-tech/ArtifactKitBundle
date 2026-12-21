@@ -12,14 +12,17 @@ use Nowo\ArtifactKitBundle\Infrastructure\Symfony\Http\ContentHeaders;
 use Nowo\ArtifactKitBundle\Infrastructure\Symfony\Probe\HttpProbeInterface;
 use Nowo\ArtifactKitBundle\Infrastructure\Symfony\Probe\ProbeResponse;
 use Nowo\ArtifactKitBundle\Infrastructure\Symfony\Routing\ArtifactKitRouteLoader;
+use RuntimeException;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use Throwable;
 
+use function array_intersect;
 use function array_keys;
 use function count;
+use function explode;
 use function in_array;
 use function is_numeric;
 use function is_string;
@@ -71,7 +74,8 @@ final class CheckIsolationCommand extends Command
             ->setDescription('Checks the content route behind the real web server: headers, Range, Sec-Fetch-Dest, path tricks and stalled readers.')
             ->addOption('url', null, InputOption::VALUE_REQUIRED, 'Origin the browsers use for the content route (https://app.example, or the content site).')
             ->addOption('skip-stall', null, InputOption::VALUE_NONE, 'Skip the stalled-reader check (it waits downloads.seconds + 30 seconds per HTTP version).')
-            ->addOption('wait', null, InputOption::VALUE_REQUIRED, 'Seconds to wait for the stalled reader (default downloads.seconds + 30).');
+            ->addOption('wait', null, InputOption::VALUE_REQUIRED, 'Seconds to wait for the stalled reader (default downloads.seconds + 30).')
+            ->addOption('http', null, InputOption::VALUE_REQUIRED, 'HTTP versions of the stalled-reader check, comma separated: 1.1 and 2 (2 needs https).', '1.1');
     }
 
     /**
@@ -121,16 +125,14 @@ final class CheckIsolationCommand extends Command
             });
         }
         if (!$input->getOption('skip-stall')) {
-            $wait = $input->getOption('wait');
-            $wait = is_numeric($wait) ? (int) $wait : $settings->placeSeconds();
-            foreach ($this->probe->versions($base) as $version) {
+            $wait     = $input->getOption('wait');
+            $wait     = is_numeric($wait) ? (int) $wait : $settings->placeSeconds();
+            $versions = $input->getOption('http');
+            foreach (array_intersect(['1.1', '2'], explode(',', is_string($versions) ? $versions : '1.1')) as $version) {
                 $failures += $this->check($output, 'stalled reader, HTTP/' . $version . ' (waits ' . $wait . ' s)', function () use ($base, $version, $wait): ?string {
                     $token  = $this->gateway->issueCheck();
-                    $ticket = $this->gateway->ticket($token);
+                    $ticket = $this->gateway->ticket($token) ?? throw new RuntimeException('no ticket');
                     $this->probe->stall($base . $token, ['Sec-Fetch-Dest' => 'iframe'], $version, $wait);
-                    if ($ticket === null) {
-                        return 'no ticket';
-                    }
                     for ($i = 0; $i < 5 && !$this->gate->released($ticket->id); ++$i) {
                         // A console command, never a request: waiting is the point.
                         sleep(1); // @phpstan-ignore frankenphp.hardening.noBlockingSleep

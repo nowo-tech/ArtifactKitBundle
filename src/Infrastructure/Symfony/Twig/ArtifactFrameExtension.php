@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Nowo\ArtifactKitBundle\Infrastructure\Symfony\Twig;
 
 use Nowo\ArtifactKitBundle\Domain\Model\ArtifactKind;
-use Nowo\ArtifactKitBundle\NowoArtifactKitBundle;
+use Nowo\ArtifactKitBundle\Infrastructure\Symfony\Web\UiNames;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Twig\Extension\AbstractExtension;
@@ -19,8 +19,8 @@ use function strtr;
 use function substr;
 use function trim;
 
-use const ENT_QUOTES;
 use const DATE_ATOM;
+use const ENT_QUOTES;
 use const ENT_SUBSTITUTE;
 
 /**
@@ -65,7 +65,7 @@ final class ArtifactFrameExtension extends AbstractExtension
             ? ' src="' . self::e((string) $frame->contentUrl) . '"'
             : ' data-nowo-artifact-kit-src="' . self::e((string) $frame->contentUrl) . '"';
         $frameTitle = $this->t('artifact_kit.frame.title', ['%title%' => $frame->title, '%version%' => (string) $frame->version]);
-        $meta = $this->t('artifact_kit.bar.version', ['%version%' => (string) $frame->version]) . ' · <time datetime="' . self::e($frame->publishedAt->format(DATE_ATOM)) . '">'
+        $meta       = $this->t('artifact_kit.bar.version', ['%version%' => (string) $frame->version]) . ' · <time datetime="' . self::e($frame->publishedAt->format(DATE_ATOM)) . '">'
             . self::e($frame->publishedAt->format('Y-m-d H:i')) . '</time>';
         if ($frame->throughToken) {
             $meta .= ' · ' . self::e($this->t('artifact_kit.bar.through_token'));
@@ -112,9 +112,9 @@ final class ArtifactFrameExtension extends AbstractExtension
     private function warning(FrameView $frame): string
     {
         $key = match (true) {
-            $frame->scripts                                             => 'artifact_kit.warning.scripts',
+            $frame->scripts                                                => 'artifact_kit.warning.scripts',
             $frame->kind === ArtifactKind::Html && !$frame->scriptsSetting => 'artifact_kit.warning.scripts_off',
-            default                                                     => 'artifact_kit.warning.static',
+            default                                                        => 'artifact_kit.warning.static',
         };
         $name = self::cleanName($frame->authorName) ?? $this->t('artifact_kit.person.unknown');
         // The name is escaped and isolated; the rest of the text is escaped as a whole around it.
@@ -142,7 +142,7 @@ final class ArtifactFrameExtension extends AbstractExtension
     {
         $locale = $this->requests?->getCurrentRequest()?->getLocale();
 
-        return $this->translator->trans($key, $params, NowoArtifactKitBundle::TRANSLATION_DOMAIN, $locale);
+        return $this->translator->trans($key, $params, UiNames::TRANSLATION_DOMAIN, $locale);
     }
 
     /**

@@ -55,7 +55,7 @@ final readonly class DbalArtifactRepository implements ArtifactRepositoryInterfa
         }
         $artifact = self::artifact($row);
 
-        return $artifact !== null && $artifact->publicId === $publicId ? $artifact : null;
+        return $artifact instanceof ArtifactRecord && $artifact->publicId === $publicId ? $artifact : null;
     }
 
     /**
@@ -99,7 +99,7 @@ final readonly class DbalArtifactRepository implements ArtifactRepositoryInterfa
      */
     public function setDeleted(int $artifactId, ?DateTimeImmutable $at, ?string $by): void
     {
-        $this->connection->update($this->tables->artifact(), ['deleted_at' => $at === null ? null : DbalSql::time($at), 'deleted_by' => $by], ['id' => $artifactId]);
+        $this->connection->update($this->tables->artifact(), ['deleted_at' => $at instanceof DateTimeImmutable ? DbalSql::time($at) : null, 'deleted_by' => $by], ['id' => $artifactId]);
     }
 
     /**
@@ -107,8 +107,8 @@ final readonly class DbalArtifactRepository implements ArtifactRepositoryInterfa
      */
     public function setBlocked(int $artifactId, ?DateTimeImmutable $at, ?string $by): void
     {
-        $values = ['blocked_at' => $at === null ? null : DbalSql::time($at)];
-        if ($at !== null) {
+        $values = ['blocked_at' => $at instanceof DateTimeImmutable ? DbalSql::time($at) : null];
+        if ($at instanceof DateTimeImmutable) {
             $values['blocked_by'] = $by;
         }
         $this->connection->update($this->tables->artifact(), $values, ['id' => $artifactId]);
@@ -122,7 +122,7 @@ final readonly class DbalArtifactRepository implements ArtifactRepositoryInterfa
         $versions = [];
         foreach ($this->connection->fetchAllAssociative(sprintf('SELECT %s FROM %s WHERE artifact_id = ? ORDER BY number DESC', self::VERSION_COLUMNS, $this->tables->version()), [$artifactId], [ParameterType::INTEGER]) as $row) {
             $version = self::version($row);
-            if ($version !== null) {
+            if ($version instanceof VersionRecord) {
                 $versions[] = $version;
             }
         }
@@ -203,7 +203,7 @@ final readonly class DbalArtifactRepository implements ArtifactRepositoryInterfa
     public function page(?string $scopeKey, bool $trash, int $offset, int $limit): array
     {
         [$where, $params] = $this->listFilter($scopeKey, $trash);
-        $rows = $this->connection->fetchAllAssociative(
+        $rows             = $this->connection->fetchAllAssociative(
             sprintf('SELECT %s FROM %s WHERE %s ORDER BY updated_at DESC, id DESC LIMIT %d OFFSET %d', self::ARTIFACT_COLUMNS, $this->tables->artifact(), $where, $limit, $offset),
             $params,
         );
@@ -217,7 +217,7 @@ final readonly class DbalArtifactRepository implements ArtifactRepositoryInterfa
     public function count(?string $scopeKey, bool $trash): int
     {
         [$where, $params] = $this->listFilter($scopeKey, $trash);
-        $count = $this->connection->fetchOne(sprintf('SELECT COUNT(*) FROM %s WHERE %s', $this->tables->artifact(), $where), $params);
+        $count            = $this->connection->fetchOne(sprintf('SELECT COUNT(*) FROM %s WHERE %s', $this->tables->artifact(), $where), $params);
 
         return is_numeric($count) ? (int) $count : 0;
     }
@@ -264,7 +264,7 @@ final readonly class DbalArtifactRepository implements ArtifactRepositoryInterfa
         foreach ($rows as $row) {
             $artifact = self::artifact($row);
             $version  = self::version(['id' => $row['v_id'], 'kind' => $row['v_kind'], 'created_at' => $row['v_created_at']] + $row);
-            if ($artifact !== null && $version !== null && $version->authorKey === $personKey) {
+            if ($artifact instanceof ArtifactRecord && $version instanceof VersionRecord && $version->authorKey === $personKey) {
                 $result[] = ['artifact' => $artifact, 'version' => $version];
             }
         }
@@ -292,14 +292,14 @@ final readonly class DbalArtifactRepository implements ArtifactRepositoryInterfa
      */
     private function listFilter(?string $scopeKey, bool $trash): array
     {
-        $where  = $trash ? 'deleted_at IS NOT NULL' : 'deleted_at IS NULL';
-        $params = [];
-        if ($scopeKey !== null) {
-            $where .= ' AND scope_key = ?';
-            $params[] = $scopeKey;
+        // The instance list (no scope) shows everything, blocked and in the trash: it is where blocks are lifted.
+        if ($scopeKey === null) {
+            return ['1 = 1', []];
         }
+        // A scope never sees a blocked artifact, in its list or in its trash (contract 3.4).
+        $where = ($trash ? 'deleted_at IS NOT NULL' : 'deleted_at IS NULL') . ' AND blocked_at IS NULL AND scope_key = ?';
 
-        return [$where, $params];
+        return [$where, [$scopeKey]];
     }
 
     /**
@@ -322,7 +322,7 @@ final readonly class DbalArtifactRepository implements ArtifactRepositoryInterfa
         $artifacts = [];
         foreach ($rows as $row) {
             $artifact = self::artifact($row);
-            if ($artifact !== null && ($scopeKey === null || $artifact->scopeKey === $scopeKey)) {
+            if ($artifact instanceof ArtifactRecord && ($scopeKey === null || $artifact->scopeKey === $scopeKey)) {
                 $artifacts[] = $artifact;
             }
         }
@@ -341,7 +341,7 @@ final readonly class DbalArtifactRepository implements ArtifactRepositoryInterfa
         $created = DbalSql::readTime($row['created_at'] ?? null);
         $updated = DbalSql::readTime($row['updated_at'] ?? null);
         if (!is_numeric($row['id'] ?? null) || !is_string($row['public_id'] ?? null) || !is_string($row['scope_key'] ?? null) || !is_string($row['title'] ?? null)
-            || $kind === null || !is_numeric($row['current_version'] ?? null) || $created === null || $updated === null) {
+            || $kind === null || !is_numeric($row['current_version'] ?? null) || !$created instanceof DateTimeImmutable || !$updated instanceof DateTimeImmutable) {
             return null;
         }
 
@@ -372,7 +372,7 @@ final readonly class DbalArtifactRepository implements ArtifactRepositoryInterfa
         $kind    = is_string($row['kind'] ?? null) ? ArtifactKind::tryFrom($row['kind']) : null;
         $created = DbalSql::readTime($row['created_at'] ?? null);
         if (!is_numeric($row['id'] ?? null) || !is_numeric($row['number'] ?? null) || $kind === null || !is_string($row['content_reference'] ?? null)
-            || !is_numeric($row['bytes'] ?? null) || !is_string($row['sha256'] ?? null) || !is_string($row['channel'] ?? null) || $created === null) {
+            || !is_numeric($row['bytes'] ?? null) || !is_string($row['sha256'] ?? null) || !is_string($row['channel'] ?? null) || !$created instanceof DateTimeImmutable) {
             return null;
         }
 

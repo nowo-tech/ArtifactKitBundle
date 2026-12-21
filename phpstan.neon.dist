@@ -1,4 +1,4 @@
-# PHPStan configuration for Artifact Kit Bundle (level max, contract §13 S0).
+# PHPStan configuration for Artifact Kit Bundle (level max).
 #
 # Run: make phpstan
 parameters:
@@ -10,6 +10,8 @@ parameters:
         - demo/*
         - vendor/*
         - tests/Fixtures/bin/*
+        # The web server of the curl probe test (php -S), not code of the kit.
+        - tests/Fixtures/Probe/*
     reportUnmatchedIgnoredErrors: false
     treatPhpDocTypesAsCertain: false
     ignoreErrors: []

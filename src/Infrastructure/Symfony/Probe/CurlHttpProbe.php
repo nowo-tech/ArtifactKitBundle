@@ -31,6 +31,7 @@ use const CURL_HTTP_VERSION_2TLS;
 use const CURL_WRITEFUNC_PAUSE;
 use const CURLINFO_HTTP_VERSION;
 use const CURLINFO_RESPONSE_CODE;
+use const CURLM_CALL_MULTI_PERFORM;
 use const CURLOPT_BUFFERSIZE;
 use const CURLOPT_CUSTOMREQUEST;
 use const CURLOPT_FOLLOWLOCATION;
@@ -38,11 +39,9 @@ use const CURLOPT_HEADERFUNCTION;
 use const CURLOPT_HTTP_VERSION;
 use const CURLOPT_HTTPHEADER;
 use const CURLOPT_NOBODY;
-use const CURLOPT_RETURNTRANSFER;
 use const CURLOPT_TIMEOUT;
 use const CURLOPT_URL;
 use const CURLOPT_WRITEFUNCTION;
-use const CURLM_CALL_MULTI_PERFORM;
 
 /**
  * The probe on ext-curl. The stalled reader pauses the transfer after the first chunk (HTTP/1.1: TCP back-pressure;
@@ -58,9 +57,7 @@ final class CurlHttpProbe implements HttpProbeInterface
      */
     public function __construct()
     {
-        if (!extension_loaded('curl')) {
-            throw new RuntimeException('nowo:artifact-kit:check-isolation needs ext-curl.');
-        }
+        extension_loaded('curl') ?: throw new RuntimeException('nowo:artifact-kit:check-isolation needs ext-curl.');
     }
 
     /**
@@ -90,15 +87,15 @@ final class CurlHttpProbe implements HttpProbeInterface
 
                 return strlen($line);
             },
-            CURLOPT_WRITEFUNCTION  => static function (mixed $curl, string $chunk) use (&$length): int {
+            CURLOPT_WRITEFUNCTION => static function (mixed $curl, string $chunk) use (&$length): int {
                 $length += strlen($chunk);
 
                 return strlen($chunk);
             },
         ]);
         curl_exec($handle);
-        $status  = (int) curl_getinfo($handle, CURLINFO_RESPONSE_CODE);
-        $version = (int) curl_getinfo($handle, CURLINFO_HTTP_VERSION);
+        $status  = curl_getinfo($handle, CURLINFO_RESPONSE_CODE);
+        $version = curl_getinfo($handle, CURLINFO_HTTP_VERSION);
         curl_close($handle);
         if ($status === 0) {
             throw new RuntimeException('No answer from ' . $url);
@@ -110,28 +107,9 @@ final class CurlHttpProbe implements HttpProbeInterface
     /**
      * {@inheritDoc}
      */
-    public function versions(string $url): array
-    {
-        $versions = ['1.1'];
-        if (str_starts_with($url, 'https://')) {
-            $handle = curl_init();
-            curl_setopt_array($handle, [CURLOPT_URL => $url, CURLOPT_NOBODY => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 30, CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_2TLS]);
-            curl_exec($handle);
-            if ((int) curl_getinfo($handle, CURLINFO_HTTP_VERSION) >= 3) {
-                $versions[] = '2';
-            }
-            curl_close($handle);
-        }
-
-        return $versions;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
     public function stall(string $url, array $headers, string $httpVersion, int $holdSeconds): void
     {
-        $url = self::url($url);
+        $url    = self::url($url);
         $handle = curl_init();
         curl_setopt_array($handle, [
             CURLOPT_URL           => $url,
@@ -157,9 +135,9 @@ final class CurlHttpProbe implements HttpProbeInterface
     /**
      * A non-empty URL.
      *
-     * @return non-empty-string
-     *
      * @throws RuntimeException
+     *
+     * @return non-empty-string
      */
     private static function url(string $url): string
     {

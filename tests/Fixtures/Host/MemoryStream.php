@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Nowo\ArtifactKitBundle\Tests\Fixtures\Host;
 
+use Closure;
 use Nowo\ArtifactKitBundle\Domain\Content\ArtifactContentStream;
 
 use function strlen;
@@ -18,7 +19,7 @@ final class MemoryStream implements ArtifactContentStream
 
     private int $offset = 0;
 
-    public function __construct(private readonly string $bytes, private readonly ?int $size = null)
+    public function __construct(private readonly string $bytes, private readonly ?int $size = null, private readonly ?Closure $onRead = null)
     {
     }
 
@@ -29,6 +30,9 @@ final class MemoryStream implements ArtifactContentStream
 
     public function read(int $maxBytes): string
     {
+        if ($this->onRead instanceof Closure) {
+            ($this->onRead)();
+        }
         $chunk = substr($this->bytes, $this->offset, $maxBytes);
         $this->offset += strlen($chunk);
 

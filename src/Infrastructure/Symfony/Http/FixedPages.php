@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Nowo\ArtifactKitBundle\Infrastructure\Symfony\Http;
 
 use Nowo\ArtifactKitBundle\Domain\Exception\DownloadRefusedException;
-use Nowo\ArtifactKitBundle\NowoArtifactKitBundle;
+use Nowo\ArtifactKitBundle\Infrastructure\Symfony\Web\UiNames;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -50,7 +50,7 @@ final readonly class FixedPages
     }
 
     /**
-     * A limit of 4.6: 429 for the person's own, 503 for the shared ones; "Wait a few seconds and press Reload."
+     * A limit of 4.6: 429 for the person's own, 503 for the shared ones; "Wait a few seconds and press Reload.".
      */
     public function limit(Request $request, DownloadRefusedException $refused, string $frameAncestors): Response
     {
@@ -95,7 +95,7 @@ final readonly class FixedPages
      */
     private function t(string $key, string $locale): string
     {
-        return $this->translator?->trans($key, [], NowoArtifactKitBundle::TRANSLATION_DOMAIN, $locale) ?? $key;
+        return $this->translator?->trans($key, [], UiNames::TRANSLATION_DOMAIN, $locale) ?? $key;
     }
 
     /**

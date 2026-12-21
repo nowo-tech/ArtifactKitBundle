@@ -18,13 +18,6 @@ interface HttpProbeInterface
     public function request(string $method, string $url, array $headers): ProbeResponse;
 
     /**
-     * The HTTP versions the server offers for the URL (`1.1`, `2`); HTTP/3 is reported by `Alt-Svc` only.
-     *
-     * @return list<string>
-     */
-    public function versions(string $url): array;
-
-    /**
      * Starts a load as a reader that stops reading after the first bytes, and keeps the connection open, not reading,
      * for `$holdSeconds`; then closes it.
      *

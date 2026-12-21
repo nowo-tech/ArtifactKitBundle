@@ -8,12 +8,12 @@ use Nowo\ArtifactKitBundle\Domain\Exception\ContentRefusedException;
 use Nowo\ArtifactKitBundle\Domain\Model\ArtifactKind;
 
 use function in_array;
+use function ltrim;
 use function mb_check_encoding;
 use function preg_match;
-use function strtolower;
-use function ltrim;
 use function str_starts_with;
 use function strlen;
+use function strtolower;
 use function substr;
 
 /**

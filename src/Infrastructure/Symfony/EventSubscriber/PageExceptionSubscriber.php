@@ -50,15 +50,15 @@ final readonly class PageExceptionSubscriber implements EventSubscriberInterface
         $failure = $event->getThrowable();
         $http    = match (true) {
             $failure instanceof ArtifactNotFoundException, $failure instanceof InvalidValueException => new HttpException(404, 'Not Found'),
-            $failure instanceof ActionForbiddenException => new HttpException(403, 'Forbidden'),
-            $failure instanceof StoreUnavailableException => new HttpException(503, 'Service Unavailable', null, ['Retry-After' => '5']),
-            $failure instanceof DownloadRefusedException => new HttpException($failure->status(), 'Too Many', null, ['Retry-After' => '5']),
-            $failure instanceof ContentRefusedException => new HttpException($failure->status(), 'Refused'),
-            $failure instanceof VersionConflictException, $failure instanceof TitleChangedException => new HttpException(409, 'Conflict'),
-            $failure instanceof LockConflictException => new HttpException(409, 'Conflict', null, ['X-Conflict-Code' => $failure->conflictCode]),
-            default => null,
+            $failure instanceof ActionForbiddenException                                             => new HttpException(403, 'Forbidden'),
+            $failure instanceof StoreUnavailableException                                            => new HttpException(503, 'Service Unavailable', null, ['Retry-After' => '5']),
+            $failure instanceof DownloadRefusedException                                             => new HttpException($failure->status(), 'Too Many', null, ['Retry-After' => '5']),
+            $failure instanceof ContentRefusedException                                              => new HttpException($failure->status(), 'Refused'),
+            $failure instanceof VersionConflictException, $failure instanceof TitleChangedException  => new HttpException(409, 'Conflict'),
+            $failure instanceof LockConflictException                                                => new HttpException(409, 'Conflict', null, ['X-Conflict-Code' => $failure->conflictCode]),
+            default                                                                                  => null,
         };
-        if ($http !== null) {
+        if ($http instanceof HttpException) {
             $event->setThrowable($http);
         }
     }

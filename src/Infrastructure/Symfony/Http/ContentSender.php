@@ -6,6 +6,7 @@ namespace Nowo\ArtifactKitBundle\Infrastructure\Symfony\Http;
 
 use Nowo\ArtifactKitBundle\Application\ContentGateway;
 use Nowo\ArtifactKitBundle\Domain\Artifact\ContentDelivery;
+use Nowo\ArtifactKitBundle\Domain\Content\ArtifactContentStream;
 use Psr\Clock\ClockInterface;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -84,7 +85,7 @@ final readonly class ContentSender
      */
     private function chunk(ContentDelivery $delivery, int $offset, int $length): string
     {
-        if ($delivery->stream !== null) {
+        if ($delivery->stream instanceof ArtifactContentStream) {
             return $delivery->stream->read($length);
         }
         if ($delivery->body !== null) {

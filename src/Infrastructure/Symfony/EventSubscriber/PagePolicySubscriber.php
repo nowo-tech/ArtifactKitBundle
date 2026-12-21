@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Nowo\ArtifactKitBundle\Infrastructure\Symfony\EventSubscriber;
 
-use Nowo\ArtifactKitBundle\Infrastructure\Symfony\Http\ContentHeaders;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\HttpFoundation\Response;
@@ -69,13 +68,5 @@ final readonly class PagePolicySubscriber implements EventSubscriberInterface
             $this->logger?->error('Artifact kit: the second policy of a viewer page was removed by a later listener; the answer is 500.');
             $event->setResponse(new Response('Internal Server Error', 500, ['Content-Type' => 'text/plain; charset=UTF-8', 'Cache-Control' => 'no-store, private']));
         }
-    }
-
-    /**
-     * The policy for a content path (helper for the controllers).
-     */
-    public static function policy(string $contentPath): string
-    {
-        return ContentHeaders::pagePolicy($contentPath);
     }
 }

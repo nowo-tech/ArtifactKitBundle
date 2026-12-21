@@ -9,11 +9,10 @@ use Nowo\ArtifactKitBundle\Domain\Exception\LockConflictException;
 use Nowo\ArtifactKitBundle\Domain\Exception\VersionConflictException;
 use Nowo\ArtifactKitBundle\Infrastructure\Symfony\Routing\ArtifactKitRouteLoader as R;
 use Nowo\ArtifactKitBundle\Infrastructure\Symfony\Web\PageViews;
+use Nowo\ArtifactKitBundle\Infrastructure\Symfony\Web\UiNames;
 use Nowo\ArtifactKitBundle\Infrastructure\Symfony\Web\WebContext;
-use Nowo\ArtifactKitBundle\NowoArtifactKitBundle;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\Session\FlashBagAwareSessionInterface;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
@@ -34,7 +33,7 @@ use function strlen;
 final readonly class ActionController
 {
     /** Translation domain. */
-    private const D = NowoArtifactKitBundle::TRANSLATION_DOMAIN;
+    private const D = UiNames::TRANSLATION_DOMAIN;
 
     /**
      * Dependencies.
@@ -51,7 +50,7 @@ final readonly class ActionController
     /**
      * Restore an old version as a new one (needs `base`, the current version shown).
      */
-    public function restore(Request $request, string $scope, string $id, string $number): Response
+    public function restore(Request $request, string $scope, string $id, string $number): RedirectResponse
     {
         $this->check($request, 'restore', $id);
         $scopeKey = $this->web->scope($scope);
@@ -75,7 +74,7 @@ final readonly class ActionController
     /**
      * Move to the trash.
      */
-    public function trash(Request $request, string $scope, string $id): Response
+    public function trash(Request $request, string $scope, string $id): RedirectResponse
     {
         $this->check($request, 'trash', $id);
         $scopeKey = $this->web->scope($scope);
@@ -93,11 +92,11 @@ final readonly class ActionController
     /**
      * Restore from the trash.
      */
-    public function untrash(Request $request, string $scope, string $id): Response
+    public function untrash(Request $request, string $scope, string $id): RedirectResponse
     {
         $this->check($request, 'untrash', $id);
         $scopeKey = $this->web->scope($scope);
-        $trash    = $this->urls->generate(R::TRASH, ['scope' => $scope]);
+        $this->urls->generate(R::TRASH, ['scope' => $scope]);
         try {
             $this->operations->untrash($this->web->actor($scopeKey), $scopeKey, $id);
         } catch (LockConflictException $lock) {
@@ -111,7 +110,7 @@ final readonly class ActionController
     /**
      * Purge from the trash (never a blocked artifact).
      */
-    public function purge(Request $request, string $scope, string $id): Response
+    public function purge(Request $request, string $scope, string $id): RedirectResponse
     {
         $this->check($request, 'purge', $id);
         $scopeKey = $this->web->scope($scope);
@@ -129,7 +128,7 @@ final readonly class ActionController
     /**
      * Block (administrator; without opening it).
      */
-    public function block(Request $request, string $id): Response
+    public function block(Request $request, string $id): RedirectResponse
     {
         return $this->blocking($request, $id, true);
     }
@@ -137,7 +136,7 @@ final readonly class ActionController
     /**
      * Unblock (administrator).
      */
-    public function unblock(Request $request, string $id): Response
+    public function unblock(Request $request, string $id): RedirectResponse
     {
         return $this->blocking($request, $id, false);
     }
@@ -145,7 +144,7 @@ final readonly class ActionController
     /**
      * Block or unblock.
      */
-    private function blocking(Request $request, string $id, bool $block): Response
+    private function blocking(Request $request, string $id, bool $block): RedirectResponse
     {
         $this->check($request, $block ? 'block' : 'unblock', $id);
         $admin = $this->urls->generate(R::ADMIN);

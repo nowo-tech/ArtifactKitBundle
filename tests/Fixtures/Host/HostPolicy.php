@@ -12,8 +12,10 @@ use Nowo\ArtifactKitBundle\Domain\Model\ArtifactTarget;
 use Nowo\ArtifactKitBundle\Domain\Model\Channel;
 use Nowo\ArtifactKitBundle\Domain\Port\ArtifactAccessPolicyInterface;
 use RuntimeException;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
+use Symfony\Component\Security\Core\User\UserInterface;
 
 use function in_array;
 use function str_starts_with;
@@ -40,8 +42,13 @@ final class HostPolicy implements ArtifactAccessPolicyInterface
     /** @var array<string, array{0: string, 1: string, 2: bool}> grant id => [person, scope, open] */
     public array $grants = [];
 
-
     public string $mode = 'normal';
+
+    /** No right on the content channel (a host that gives none there). */
+    public bool $denyContent = false;
+
+    /** @var int|null after this many more calls, every answer is "no" (a right lost during a request) */
+    public ?int $allowCalls = null;
 
     /** @var list<string> what `spy` found in the session / token storage */
     public array $found = [];
@@ -63,6 +70,8 @@ final class HostPolicy implements ArtifactAccessPolicyInterface
         $this->disabled       = [];
         $this->grants         = [];
         $this->mode           = 'normal';
+        $this->allowCalls     = null;
+        $this->denyContent    = false;
         $this->found          = [];
         $this->calls          = [];
     }
@@ -71,7 +80,10 @@ final class HostPolicy implements ArtifactAccessPolicyInterface
     {
         $this->calls[] = [$actor->channel, $action->value, $actor->subject->key];
         $this->misbehave();
-        if ($actor->subject->kind !== ArtifactSubject::PERSON || !in_array($actor->channel, [Channel::WEB, Channel::CONTENT], true) || in_array($actor->subject->key, $this->disabled, true)) {
+        if ($this->allowCalls !== null && $this->allowCalls-- <= 0) {
+            return false;
+        }
+        if ($actor->subject->kind !== ArtifactSubject::PERSON || !in_array($actor->channel, [Channel::WEB, Channel::API, Channel::CONTENT], true) || in_array($actor->subject->key, $this->disabled, true)) {
             return false;
         }
         if ($action === ArtifactAction::Block) {
@@ -82,20 +94,26 @@ final class HostPolicy implements ArtifactAccessPolicyInterface
             return false;
         }
         if ($actor->channel === Channel::CONTENT) {
-            return $action === ArtifactAction::View;
+            return !$this->denyContent && $action === ArtifactAction::View;
         }
 
         return match ($action) {
-            ArtifactAction::View    => true,
+            ArtifactAction::View                             => true,
             ArtifactAction::Publish, ArtifactAction::Restore => in_array($role, ['editor', 'manager'], true),
-            ArtifactAction::Edit    => in_array($role, ['editor', 'manager'], true),
-            ArtifactAction::Delete  => $role === 'manager' || ($role === 'editor' && $target->creatorKey !== null && $target->creatorKey === $actor->subject->key),
-            default                 => false,
+            ArtifactAction::Edit                             => in_array($role, ['editor', 'manager'], true),
+            ArtifactAction::Delete                           => $role === 'manager' || ($role === 'editor' && $target->creatorKey !== null && $target->creatorKey === $actor->subject->key),
+            default                                          => false,
         };
     }
 
     public function visible(ArtifactActor $actor, array $targets): array
     {
+        if ($this->mode === 'visible_throw') {
+            throw new RuntimeException('list failed');
+        }
+        if ($this->mode === 'visible_unavailable') {
+            throw new StoreUnavailableException();
+        }
         $ids = [];
         foreach ($targets as $target) {
             if ($target->artifactId !== null && $this->allows($actor, ArtifactAction::View, $target)) {
@@ -111,8 +129,8 @@ final class HostPolicy implements ArtifactAccessPolicyInterface
      */
     private function role(ArtifactActor $actor, string $scope): ?string
     {
-        $person = $actor->subject->key;
-        $role   = $this->roles[$scope][$person] ?? null;
+        $person  = $actor->subject->key;
+        $role    = $this->roles[$scope][$person] ?? null;
         $context = $actor->viewContext;
         if ($context === null) {
             return $role;
@@ -146,14 +164,14 @@ final class HostPolicy implements ArtifactAccessPolicyInterface
         }
         if ($this->mode === 'spy') {
             $user = $this->tokens?->getToken()?->getUser();
-            if ($user !== null) {
+            if ($user instanceof UserInterface) {
                 $this->found[] = 'user:' . $user->getUserIdentifier();
             }
             $request = $this->requests?->getCurrentRequest();
-            if ($request !== null && $request->hasSession() && $request->getSession()->isStarted()) {
+            if ($request instanceof Request && $request->hasSession() && $request->getSession()->isStarted()) {
                 $this->found[] = 'session';
             }
-            if ($request !== null && $request->cookies->count() > 0) {
+            if ($request instanceof Request && $request->cookies->count() > 0) {
                 $this->found[] = 'cookies';
             }
         }

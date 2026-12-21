@@ -45,7 +45,7 @@ final readonly class ArtifactContentSource
      */
     public function open()
     {
-        $handle = is_link($this->path) ? false : @fopen($this->path, 'rb');
+        $handle = is_link($this->path) ? false : @fopen($this->path, 'r');
         if ($handle === false) {
             throw new InvalidValueException('content source');
         }

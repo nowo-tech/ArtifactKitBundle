@@ -8,6 +8,7 @@ use Nowo\ArtifactKitBundle\Infrastructure\Symfony\DependencyInjection\Compiler\R
 use Nowo\ArtifactKitBundle\Infrastructure\Symfony\DependencyInjection\ConfigurationTree;
 use Nowo\ArtifactKitBundle\Infrastructure\Symfony\DependencyInjection\ServiceDefinitions;
 use Nowo\ArtifactKitBundle\Infrastructure\Symfony\Form\FormProfile;
+use Nowo\ArtifactKitBundle\Infrastructure\Symfony\Web\UiNames;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Symfony\Component\DependencyInjection\Compiler\PassConfig;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -38,10 +39,10 @@ final class NowoArtifactKitBundle extends AbstractBundle
     public const ALIAS = 'nowo_artifact_kit';
 
     /** Translation domain. */
-    public const TRANSLATION_DOMAIN = 'NowoArtifactKitBundle';
+    public const TRANSLATION_DOMAIN = UiNames::TRANSLATION_DOMAIN;
 
     /** Twig namespace of the templates (REQ-TWIG-002): `@NowoArtifactKitBundle/...`, overrides in `templates/bundles/NowoArtifactKitBundle/`. */
-    public const TWIG_NAMESPACE = 'NowoArtifactKitBundle';
+    public const TWIG_NAMESPACE = UiNames::TWIG_NAMESPACE;
 
     /** FormKit profile of the bundle's forms. */
     public const FORM_PROFILE = FormProfile::NAME;
