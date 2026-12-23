@@ -76,8 +76,9 @@ export const EXPECTED_BLOCKS =
 /** Signs in on the demo login form. */
 export async function signIn(page: Page, user: string): Promise<void> {
   // The page's scripts (UiKit, FormKit) may still enhance the fields after "domcontentloaded" on a slow runner
-  // (seen in WebKit on CI): wait for "load", check the values before submitting, and try a second time if the
-  // first submit came back to the form.
+  // (seen in WebKit on CI): wait for "load", check the values before submitting, and try a second time only when
+  // the first submit came back to the form. A successful sign-in answers with a redirect: wait for that navigation
+  // to land instead of opening the form again while it is still in flight ("interrupted by another navigation").
   for (let attempt = 1; ; attempt++) {
     await page.goto('/login', { waitUntil: 'load' });
     const form = page.getByTestId('login-form');
@@ -87,11 +88,16 @@ export async function signIn(page: Page, user: string): Promise<void> {
     await secret.fill(password);
     await expect(name).toHaveValue(user);
     await expect(secret).toHaveValue(password);
-    const posted = page.waitForResponse((r) => r.request().method() === 'POST' && new URL(r.url()).pathname === '/login');
-    await form.locator('button[type="submit"]').click();
-    await posted;
+    const [posted] = await Promise.all([
+      page.waitForResponse((r) => r.request().method() === 'POST' && new URL(r.url()).pathname === '/login'),
+      form.locator('button[type="submit"]').click(),
+    ]);
+    if (posted.status() >= 300 && posted.status() < 400) {
+      await page.waitForURL((url) => url.pathname !== '/login');
+      break;
+    }
     await page.waitForLoadState('load');
-    if (attempt >= 2 || !/\/login/.test(page.url())) {
+    if (attempt >= 2) {
       break;
     }
   }
