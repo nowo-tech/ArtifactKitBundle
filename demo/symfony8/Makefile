@@ -127,7 +127,7 @@ release-check: update-bundle test verify
 # REQ-DEMO-013: Playwright in the official image (no Node on the host); the demo must be up (make up). The suite runs in
 # Chromium, Firefox and WebKit with two workers (contract 9.1); E2E_PROJECTS narrows it (e.g. --project=chromium).
 # The base address is http://localhost (not 127.0.0.1): browsers send Sec-Fetch-Dest only over HTTPS or to localhost.
-PLAYWRIGHT_IMAGE ?= mcr.microsoft.com/playwright:v1.64.0-jammy
+PLAYWRIGHT_IMAGE ?= mcr.microsoft.com/playwright:v1.66.1-jammy
 E2E_PROJECTS ?= --project=chromium --project=firefox --project=webkit
 
 test-e2e: verify
