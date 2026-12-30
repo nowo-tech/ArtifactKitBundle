@@ -25,7 +25,7 @@ answered, record the answer and move it to [CHANGELOG.md](CHANGELOG.md) or [CONT
 
 ## From the first host's deployment
 
-Part of OP-2, for Beacon's DEVOPS team:
+Part of OP-2, for the host application's DEVOPS team:
 
 | # | Point | Owner | Needed before |
 | --- | --- | --- | --- |
