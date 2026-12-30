@@ -5,6 +5,7 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+  describeElement,
   enhancePublish,
   findTextField,
   guardFocus,
@@ -12,6 +13,7 @@ import {
   serviceWorkerHint,
   setFrameSource,
   stopFrameMessages,
+  wantsDebug,
   watchFields,
 } from './artifact-kit-lib';
 
@@ -134,6 +136,25 @@ describe('fields the browser shows as text, and shadow roots (audit ZOI-L3)', ()
     (document.getElementById('host') as HTMLElement).attachShadow({ mode: 'open' }).innerHTML = '<input>';
     (r.querySelector('[data-nowo-artifact-kit-box]') as HTMLElement).dispatchEvent(new Event('pointerenter'));
     expect((document.querySelector('iframe') as HTMLIFrameElement).hasAttribute('inert')).toBe(true);
+  });
+});
+
+describe('wantsDebug / describeElement', () => {
+  it('is off unless the page asks for debug', () => {
+    expect(wantsDebug(document, undefined)).toBe(false);
+    expect(wantsDebug(document, 'quiet')).toBe(false);
+    expect(wantsDebug(document, 'debug')).toBe(true);
+    document.documentElement.dataset.nowoConsole = 'quiet';
+    expect(wantsDebug(document, undefined)).toBe(false);
+    document.documentElement.dataset.nowoConsole = 'debug';
+    expect(wantsDebug(document, undefined)).toBe(true);
+    delete document.documentElement.dataset.nowoConsole;
+  });
+
+  it('names an element without its value', () => {
+    document.body.innerHTML = '<input id="search" name="q" value="typed by a person"><textarea></textarea>';
+    expect(describeElement(document.querySelector('input') as Element)).toBe('<input id="search" name="q">');
+    expect(describeElement(document.querySelector('textarea') as Element)).toBe('<textarea>');
   });
 });
 
