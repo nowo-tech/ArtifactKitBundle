@@ -20,12 +20,8 @@ never flushes, clears or resets an entity manager. The design and its threat mod
 
 This bundle is **FrankenPHP worker mode friendly**: the kernel is kept alive and not reset between requests.
 
-| The viewer: bar, fixed warning and the sandboxed frame | A team's list of artifacts |
-|---|---|
-| ![Viewer page of the demo: the bar with title, version and author, the warning, and the artifact in its frame](docs/images/demo/viewer.webp) | ![List page of the demo: the team's artifacts with title, kind, version and author, and the publish button](docs/images/demo/list.webp) |
-
-The screenshots come from the demo's Playwright suite (`make -C demo up-symfony8`, then `make demo-screenshots`) and are
-written to `docs/images/demo/`.
+The demo's Playwright suite can take screenshots of the viewer and of a team's list of artifacts (`make -C demo up-symfony8`, then
+`make demo-screenshots`); they are written to `docs/images/demo/`.
 
 ## Features
 
