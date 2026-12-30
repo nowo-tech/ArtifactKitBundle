@@ -7,6 +7,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-30
+
+The browser console is silent by default. Run `assets:install` after updating. See [UPGRADING](https://github.com/nowo-tech/ArtifactKitBundle/blob/v0.1.1/docs/UPGRADING.md#to-011).
+
 ### Fixed
 
 - **The browser console is silent by default** (REQ-ASSETS-005 rule 5): the page script reports a text field outside the

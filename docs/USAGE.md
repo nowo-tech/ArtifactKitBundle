@@ -253,6 +253,7 @@ The kit ships one page script, `artifact-kit.js` (built from TypeScript in `src/
 
   The build value is `builtAt` from the committed `build-info.json` (it changes only when the TS / CSS sources change).
 - **Quiet switch**: nothing is printed with `<html data-nowo-console="quiet">` or `globalThis.NOWO_CONSOLE = 'quiet'`.
+  Use one of the two, not both with different values: if either one says `debug`, the diagnostics are printed.
 - **Debug switch**: diagnostics are off by default. `<html data-nowo-console="debug">` or
   `globalThis.NOWO_CONSOLE = 'debug'`, set before the page is parsed, turns them on. The only diagnostic is the
   text-field warning below; it names the tag, the `id` and the `name`, never the value.

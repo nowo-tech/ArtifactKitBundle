@@ -133,6 +133,7 @@ assets). Audit command: `git ls-files src | wc -l` → **153**. Requirement IDs 
 | `src/Resources/assets/css/artifact-kit.css` | Page script | FR-PAGE-001 |
 | `src/Resources/assets/src/artifact-kit-lib.test.ts` | Page script | FR-PAGE-001 |
 | `src/Resources/assets/src/artifact-kit-lib.ts` | Page script | FR-PAGE-001 |
+| `src/Resources/assets/src/artifact-kit.test.ts` | Page script | FR-PAGE-001 |
 | `src/Resources/assets/src/artifact-kit.ts` | Page script | FR-PAGE-001 |
 | `src/Resources/assets/src/logger.test.ts` | Page script | FR-PAGE-001 |
 | `src/Resources/assets/src/logger.ts` | Page script | FR-PAGE-001 |
