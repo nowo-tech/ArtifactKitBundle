@@ -300,7 +300,7 @@ Other workflows:
 | Workflow | Trigger | What it does |
 |----------|---------|--------------|
 | `demo-smoke.yml` | Weekly schedule, tags `v*`, manual | The same demo smoke on a schedule and on release tags (catches upstream image changes) |
-| `e2e.yml` (Demo e2e) | Push to `main`, PRs (except docs / deps-only paths), manual | Starts `demo/symfony8` and runs the Playwright suite of `demo/symfony8/e2e` (REQ-DEMO-013); holds no required check |
+| `e2e.yml` (Demo e2e) | Push to `main`, every PR, manual | Starts `demo/symfony8` and runs the Playwright suite of `demo/symfony8/e2e` (REQ-DEMO-013); its job is a required check, so it has no path filter |
 | `pr-lint.yml` | `pull_request` | Semantic PR title (`amannn/action-semantic-pull-request`) |
 | `release.yml` | Tag `v*` | Shared workflow `nowo-tech/ci-actions/.github/workflows/release.yml@v1`: GitHub Release from the tag message and the changelog entry (REQ-REL-001) |
 | `sync-releases.yml` | Weekly schedule, manual | Shared workflow `nowo-tech/ci-actions/.github/workflows/sync-releases.yml@v1`: releases for tags without one, missing changelog bodies (REQ-REL-002) |
