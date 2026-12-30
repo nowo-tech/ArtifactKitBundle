@@ -115,14 +115,40 @@ mapping). The client API, MCP and idempotency are 0.2.0; the card and embed page
 | FR-PRIVACY-001 | Export and erasure of a person; ticket redaction from logs. |
 | FR-I18N-001 | Translations of the pages, the warning and the fixed pages in 10 locales (domain `NowoArtifactKitBundle`). |
 
+## Key entities
+
+- **Artifact**: one published HTML, SVG or Markdown file of a scope, with its title, blocking state and trash state.
+- **Version**: the stored bytes of an artifact at one version number.
+- **Ticket**: the encrypted, short-lived address of the content route.
+- **Tables**: `<prefix>artifact_kit_{artifact,version,open_read,gate}`.
+
+## Assumptions
+
+- The host application provides the required ports: it owns scopes, permissions, people and storage.
+- The web server and the host application leave the headers of the content route as the kit sends them (`check-isolation` verifies the isolation).
+- The `ARTIFACT_KIT_*` settings, including the secret keys, come from the environment.
+
 ## Success criteria
 
-- PHPUnit 100 % line coverage of `src/`; database suite on SQLite, MySQL 8.4 and 9.7, MariaDB 11.4 and PostgreSQL 17.
-- Vitest 100 % coverage of the page script's TypeScript.
-- PHPStan max with the FrankenPHP rulesets, Deptrac 0 violations, Igor clean.
-- Demo e2e in Chromium, Firefox and WebKit: every attempt of the hostile fixtures blocked; the isolation fails with
+- **SC-001**: PHPUnit 100 % line coverage of `src/`; database suite on SQLite, MySQL 8.4 and 9.7, MariaDB 11.4 and PostgreSQL 17.
+- **SC-002**: Vitest 100 % coverage of the page script's TypeScript.
+- **SC-003**: PHPStan max with the FrankenPHP rulesets, Deptrac 0 violations, Igor clean.
+- **SC-004**: Demo e2e in Chromium, Firefox and WebKit: every attempt of the hostile fixtures blocked; the isolation fails with
   `frame-src` missing or `'self'`.
-- `check-isolation` passes against the demo's web server.
+- **SC-005**: `check-isolation` passes against the demo's web server.
+- **SC-006**: **154/154** files under `src/` mapped in [`code-inventory.md`](code-inventory.md) (`git ls-files src`).
+
+## Validation
+
+```bash
+composer qa                 # code style check and tests
+composer phpstan
+composer deptrac
+composer test-coverage
+make release-check          # full pre-release gate (Docker)
+bin/console nowo:artifact-kit:check-isolation   # in the host application or the demo
+git ls-files src | wc -l    # must equal the inventory total
+```
 
 ## Non-goals
 
