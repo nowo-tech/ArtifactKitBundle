@@ -2,6 +2,7 @@
 
 ## Table of contents
 
+- [To 0.1.1](#to-011)
 - [To 0.1.0](#to-010)
   - [First release](#first-release)
   - [Tables](#tables)
@@ -9,6 +10,12 @@
   - [Before production](#before-production)
   - [Breaking changes](#breaking-changes)
 - [Planned: to 0.2.0](#planned-to-020)
+
+## To 0.1.1
+
+Run `php bin/console assets:install`: the page script changed. The `console.warn` about a text field on a viewer page is
+now off by default. To find that field while you develop, set `<html data-nowo-console="debug">` in your layout
+([USAGE.md](USAGE.md#browser-console)).
 
 ## To 0.1.0
 

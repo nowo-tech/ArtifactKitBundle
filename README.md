@@ -161,8 +161,8 @@ The kit's page script logs one line when it loads (REQ-ASSETS-005):
 ```
 
 Set `<html data-nowo-console="quiet">` or `globalThis.NOWO_CONSOLE = 'quiet'` to silence it. When a text field sits
-outside the bar of a viewer page, the script keeps the frame inert and logs the element with `console.warn` (contract
-4.4); that warning is not behind a debug flag. See [docs/USAGE.md](docs/USAGE.md#browser-console).
+outside the bar of a viewer page, the script keeps the frame inert; with `<html data-nowo-console="debug">` it also
+names the element with `console.warn` (contract 4.4). See [docs/USAGE.md](docs/USAGE.md#browser-console).
 
 ## Demo
 

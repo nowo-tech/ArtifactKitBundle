@@ -253,11 +253,14 @@ The kit ships one page script, `artifact-kit.js` (built from TypeScript in `src/
 
   The build value is `builtAt` from the committed `build-info.json` (it changes only when the TS / CSS sources change).
 - **Quiet switch**: nothing is printed with `<html data-nowo-console="quiet">` or `globalThis.NOWO_CONSOLE = 'quiet'`.
+  Use one of the two, not both with different values: if either one says `debug`, the diagnostics are printed.
+- **Debug switch**: diagnostics are off by default. `<html data-nowo-console="debug">` or
+  `globalThis.NOWO_CONSOLE = 'debug'`, set before the page is parsed, turns them on. The only diagnostic is the
+  text-field warning below; it names the tag, the `id` and the `name`, never the value.
 - **Text-field warning**: when an `input` that takes text, a `textarea`, a `select` or a `contenteditable` element
   exists outside the bar of a viewer page, the frame stays inert, the bar shows "Open the content in its own window",
-  and the script logs the element once with `console.warn` (contract 4.4). This warning is always on: the kit's script
-  has no debug flag, and the quiet switch silences only the script-loaded line. Remove the field (a search box in your
-  navigation, for example) from the viewer layout to get rid of it.
+  and, with the debug switch on, the script names the element once with `console.warn` (contract 4.4). Remove the field
+  (a search box in your navigation, for example) from the viewer layout.
   The script asks the browser for the type (`<input type="foo">` is a text field) and looks into **open** shadow roots. It
   cannot see into a closed shadow root or another frame of your page: put no field there.
 - **Web Profiler toolbar**: the toolbar itself has no text field and does not stop the viewer. An extension of it may: Twig

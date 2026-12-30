@@ -152,13 +152,37 @@ export function setFrameSource(region: HTMLElement, pathname: string): boolean {
 }
 
 /**
+ * Whether the page asks for the kit's diagnostics: `<html data-nowo-console="debug">` or
+ * `globalThis.NOWO_CONSOLE = 'debug'` (REQ-ASSETS-005 rule 5: off by default).
+ *
+ * @param doc - The page.
+ * @param requested - `globalThis.NOWO_CONSOLE`, when the page sets it.
+ * @returns True when diagnostics are wanted.
+ */
+export function wantsDebug(doc: Document, requested: unknown): boolean {
+  return requested === 'debug' || doc.documentElement.dataset.nowoConsole === 'debug';
+}
+
+/**
+ * Names an element for a log line by its tag, id and name. Never its value: a person may have typed there.
+ *
+ * @param element - The element.
+ * @returns For example `<input id="search" name="q">`.
+ */
+export function describeElement(element: Element): string {
+  const names = ['id', 'name'].filter((name) => element.hasAttribute(name)).map((name) => ` ${name}="${element.getAttribute(name)}"`);
+
+  return `<${element.localName}${names.join('')}>`;
+}
+
+/**
  * The focus guard of one frame region (contract 4.4): the frame is `inert` until the pointer enters its box or the
  * person chooses "Enter the content"; `inert` again when the focus goes to anything outside it (and the frame cannot
  * take it back); always `inert`, with the "own window" notice, while a text field exists outside the region.
  *
  * @param region - The frame region.
  * @param doc - The page.
- * @param warn - Where a found text field is reported (the console).
+ * @param warn - Where a found text field is reported (the bundle logger, silent unless the page asks for debug).
  * @returns A function that checks the page again (called on every change of the page).
  */
 export function guardFocus(region: HTMLElement, doc: Document, warn: (message: string, element: Element) => void): () => void {
@@ -184,7 +208,7 @@ export function guardFocus(region: HTMLElement, doc: Document, warn: (message: s
     }
     if (field !== null && field !== reported) {
       reported = field;
-      warn('ArtifactKit: a text field is on this page, so the artifact frame stays inert. Open the content in its own window.', field);
+      warn('A text field is on this page, so the artifact frame stays inert. Open the content in its own window.', field);
     }
   };
   const release = (): void => {
