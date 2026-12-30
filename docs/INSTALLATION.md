@@ -69,7 +69,7 @@ Three variables are **required**; the settings service fails on first use withou
 ```dotenv
 # 32 random bytes in base64: bin/console nowo:artifact-kit:generate-key. A secret: keep it in your secret store.
 ARTIFACT_KIT_TICKET_KEY=
-# All PHP workers that serve requests, over every server (Beacon: 16 per server).
+# All PHP workers that serve requests, over every server (the host application: 16 per server).
 ARTIFACT_KIT_DOWNLOADS_WORKERS=16
 # Loads of all servers together; at most a quarter of the workers (contract 4.6).
 ARTIFACT_KIT_DOWNLOADS_TOTAL=4
@@ -390,7 +390,7 @@ has ended.
 
 ## Deployment notes from the first host
 
-Facts from Beacon, the first host application (for its DEVOPS team; open items are in
+Facts from the first host application (for its DEVOPS team; open items are in
 [OPEN-POINTS.md](OPEN-POINTS.md)):
 
 - **Workers**: 16 FrankenPHP workers per server (2 × CPU). `ARTIFACT_KIT_DOWNLOADS_WORKERS` is the sum over all
@@ -401,7 +401,7 @@ Facts from Beacon, the first host application (for its DEVOPS team; open items a
 - **HTTP versions**: Caddy speaks HTTP/1.1 and HTTP/2 on Docker Compose, HTTP/1.1 and h2c on the Helm chart, no
   HTTP/3. Run `check-isolation --http=1.1,2` where browsers reach HTTP/2 over TLS; h2c behind the Ingress is not
   covered by the command's `2` (which needs https), so the check through the Ingress is the one that counts.
-- **Large answers**: Beacon excludes the content, download and API content routes from its Caddy large-answer
+- **Large answers**: the host application excludes the content, download and API content routes from its Caddy large-answer
   hand-over (the kit sends no internal redirect or "sendfile" in 0.1.0, contract 4.6) and adds a Caddy write limit on
   those paths.
 

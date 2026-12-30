@@ -206,7 +206,7 @@ find src -type f | wc -l
 
 The **Total production sources** row in `code-inventory.md` must match this count.
 
-In **ArtifactKitBundle**, the baseline inventory covers **150/150** files under `src/` (117 PHP classes, interfaces and enums, four Doctrine XML mappings, nine Twig templates, ten translation catalogues, seven TypeScript files, two CSS files and one built JavaScript file) — see [`specs/001-baseline/code-inventory.md`](../specs/001-baseline/code-inventory.md).
+In **ArtifactKitBundle**, the baseline inventory covers **153/153** files under `src/` (120 PHP classes, interfaces and enums, four Doctrine XML mappings, nine Twig templates, ten translation catalogues, seven TypeScript files, two CSS files and one built JavaScript file) — see [`specs/001-baseline/code-inventory.md`](../specs/001-baseline/code-inventory.md).
 
 ---
 
