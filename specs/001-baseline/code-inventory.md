@@ -2,11 +2,11 @@
 
 **Baseline spec**: [`spec.md`](spec.md)  
 **Package**: `nowo-tech/artifact-kit-bundle`  
-**Last audited**: 2026-12-21 (0.1.0, branch `feat/0.1.0-initial`)
+**Last audited**: 2026-12-30 (0.1.0)
 
 Scope: every file under `src/` (PHP classes, interfaces and enums, the Doctrine XML mappings, the Twig templates, the
-translation catalogues, the TypeScript and CSS sources of the page script with their Vitest files, and the built
-assets). Audit command: `find src -type f | wc -l` → **150**. Requirement IDs are defined in
+translation catalogues, the content store contract test case, the TypeScript and CSS sources of the page script with their Vitest files, and the built
+assets). Audit command: `git ls-files src | wc -l` → **153**. Requirement IDs are defined in
 [`spec.md`](spec.md#functional-requirements).
 
 | Source file | Spec section | Requirement IDs |
@@ -163,6 +163,7 @@ assets). Audit command: `find src -type f | wc -l` → **150**. Requirement IDs 
 | `src/Resources/views/trash.html.twig` | Pages | FR-PAGE-001 |
 | `src/Resources/views/view.html.twig` | Pages | FR-PAGE-001 |
 | `src/Resources/views/window.html.twig` | Pages | FR-PAGE-001 |
+| `src/Testing/ArtifactContentStoreContractTestCase.php` | Content store | FR-STORE-001 |
 
-| Total production sources | 150 / 150 |
+| Total production sources | 153 / 153 |
 | --- | --- |
